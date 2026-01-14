@@ -28,7 +28,9 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
+
+// import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Transform2d;
 
@@ -59,7 +61,7 @@ public class RobotContainer {
 
     // Operator input device(s)
     // Replace with CommandPS4Controller or CommandXboxController if you change controllers
-    private final CommandJoystick driverController;
+    private final CommandXboxController driverController;
 
     // Drive default command instance
     private static DriveCommand _driveCommand;
@@ -145,7 +147,7 @@ public class RobotContainer {
         /****************************************************************
          * Initialize driver controller for manual input
          *****************************************************************/
-        driverController = new CommandJoystick(OperatorConstants.DriveController);
+        driverController = new CommandXboxController(OperatorConstants.DriveController);
 
         /****************************************************************
          * Register named commands for PathPlanner auto routines
@@ -185,19 +187,10 @@ public class RobotContainer {
     *****************************************************************/
     private void configureBindings() {
         // Zero Gyro on Drive B press
-        this.driverController.button(2).onTrue(new InstantCommand(() -> this._shooter_subsystem.AllowShooting(true)));
-        this.driverController.button(2).onFalse(new InstantCommand(() -> this._shooter_subsystem.AllowShooting(false)));
-        this.driverController.button(3).onFalse(new InstantCommand(() -> this._shooter_subsystem.change_target(Constants.HopperPose)));
-        // this.driverController.b().onTrue(new InstantCommand(() -> _drive.resetPoseRotation())); // changed this to reset
-        //                                                                                         // pose rotation, so
-        //                                                                                         // that field centric
-        //                                                                                         // can tie to pose info
-        
-        // this.driverController.start().onTrue(new InstantCommand(() -> toggleCameraPoseUpdate())); // added this to give  
-        //                                                                                           // driver a means of
-        //                                                                                           // disabling camera
-        //                                                                                           // updates IE bad
-        //                                                                                           // camera
+        this.driverController.rightTrigger().onTrue(new InstantCommand(() -> this._shooter_subsystem.AllowShooting(true)));
+        this.driverController.rightTrigger().onFalse(new InstantCommand(() -> this._shooter_subsystem.AllowShooting(false)));
+        this.driverController.b().onTrue(new InstantCommand(() -> _drive.resetPoseRotation())); // changed this to reset pose rotation, so that field centric can tie to pose info
+        this.driverController.start().onTrue(new InstantCommand(() -> toggleCameraPoseUpdate())); // added this to give   driver a means of disabling camera updates IE bad camera
         
         
 

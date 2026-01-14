@@ -17,9 +17,9 @@ import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.subsystems.Locomotion.Drive;
 
-import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
+// import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 
-// import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 // Processes gamepad input for teleoperated swerve drive control.
 // Handles joystick scaling, field/robot-centric mode selection, dead zone filtering, and speed ramping.
@@ -27,7 +27,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 public class DriveCommand extends Command {
 
     private Drive _drive;
-    private CommandJoystick _driveController; // Primary input device for driving (left stick: forward/strafe, right stick: rotation)
+    private CommandXboxController _driveController; // Primary input device for driving (left stick: forward/strafe, right stick: rotation)
     private JoystickButton _leftBumper;  // Turbo mode (100% speed)
     private JoystickButton _rightBumper; // Precision mode (25% speed)
 
@@ -47,7 +47,7 @@ public class DriveCommand extends Command {
 
     // Constructor: Initializes the drive command with the swerve drive subsystem and input controller.
     // Sets up bumper buttons for speed mode selection: left bumper (turbo) and right bumper (precision).
-    public DriveCommand(Drive drive, CommandJoystick driveController) {
+    public DriveCommand(Drive drive, CommandXboxController driveController) {
         this._drive = drive;
         this._driveController = driveController;
         this._leftBumper = new JoystickButton(this._driveController.getHID(), XboxController.Button.kLeftBumper.value);
@@ -71,7 +71,7 @@ public class DriveCommand extends Command {
     @Override
     public void execute() {
         // Get field-centric mode toggle: Button 1 enables field-centric; when false, use robot-centric
-        boolean stickFieldCentric = _driveController.button(1).getAsBoolean();
+        boolean stickFieldCentric = this._rightBumper.getAsBoolean();
 
         // Speed mode selection via bumpers:
         // - Left bumper: 100% speed (turbo mode)
@@ -89,9 +89,9 @@ public class DriveCommand extends Command {
         // Extract raw joystick inputs and apply speed scaling.
         // Inverted (negated) to align drive directions with PathPlanner's coordinate system.
         // Deadzone filtering prevents motor noise from stick centering errors.
-        double stickForward = -MathUtil.applyDeadband(this._driveController.getY() * speedMultiplier, DEADZONE_LSTICK);
-        double stickStrafe = -MathUtil.applyDeadband(this._driveController.getX() * speedMultiplier, DEADZONE_LSTICK);
-        double stickOmega = -MathUtil.applyDeadband(this._driveController.getTwist() * speedMultiplier, DEADZONE_RSTICK);
+        double stickForward = -MathUtil.applyDeadband(this._driveController.getLeftY() * speedMultiplier, DEADZONE_LSTICK);
+        double stickStrafe = -MathUtil.applyDeadband(this._driveController.getLeftX() * speedMultiplier, DEADZONE_LSTICK);
+        double stickOmega = -MathUtil.applyDeadband(this._driveController.getRightX() * speedMultiplier, DEADZONE_RSTICK);
 
         // Apply joystick curve exponents to enable fine control near center and sharp response at extremes.
         // Math.pow(|value|, exponent) raises magnitude to a power, then Math.signum restores the sign.
