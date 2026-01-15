@@ -71,7 +71,7 @@ public class DriveCommand extends Command {
     @Override
     public void execute() {
         // Get field-centric mode toggle: Button 1 enables field-centric; when false, use robot-centric
-        boolean stickFieldCentric = this._rightBumper.getAsBoolean();
+        boolean stickFieldCentric = this._driveController.leftTrigger().getAsBoolean();
 
         // Speed mode selection via bumpers:
         // - Left bumper: 100% speed (turbo mode)

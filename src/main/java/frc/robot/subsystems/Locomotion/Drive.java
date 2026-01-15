@@ -1,9 +1,9 @@
 package frc.robot.subsystems.Locomotion;
 
 /*
- * ╔════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
- * ║  DRIVE SUBSYSTEM: Swerve Kinematics, Pose Estimation, and Sensor Fusion                                   ║
- * ╚════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+ * 
+ *   DRIVE SUBSYSTEM: Swerve Kinematics, Pose Estimation, and Sensor Fusion                                   
+ * 
  * 
  * PURPOSE:
  * --------
@@ -77,16 +77,7 @@ package frc.robot.subsystems.Locomotion;
  * 
  * Extended Kalman Filter Equations:
  * 
- *   PREDICTION STEP (periodic):
- *     x̂⁻(k+1) = f(x̂(k), u(k))          [predict pose from odometry]
- *     P⁻(k+1)  = F·P(k)·Fᵀ + Q          [predict covariance, Q = process noise]
- * 
- *   MEASUREMENT UPDATE (from Camera.periodic() → addVisionMeasurement):
- *     y(k)     = z(k) - h(x̂⁻(k))        [innovation: vision vs prediction]
- *     S(k)     = H·P⁻(k)·Hᵀ + R          [innovation covariance, R = measurement noise]
- *     K(k)     = P⁻(k)·Hᵀ / S(k)        [Kalman gain (depends on R = camera stddev)]
- *     x̂(k)     = x̂⁻(k) + K(k)·y(k)      [correct prediction with vision measurement]
- *     P(k)     = (I - K(k)·H) · P⁻(k)   [reduce uncertainty after measurement]
+
  * 
  * The Camera subsystem reports measurement uncertainty as a standard deviation matrix:
  *   • Single tag: stddev = [2.0, 2.0, 4.0] → low confidence, small correction
@@ -172,9 +163,10 @@ import frc.robot.commands.flowerTest;
 import frc.robot.subsystems.ultilities.FollowPathCommand103;
 import frc.robot.subsystems.ultilities.Gyros.Gyro;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructArrayPublisher;
 
 import java.util.Optional;
-// import edu.wpi.first.units.measure.LinearVelocity;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.PPLibTelemetry;
@@ -192,6 +184,12 @@ import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 
 public class Drive extends SubsystemBase {
+    // ================================================================================================
+    //
+    //  BEGINNING OF CLASS VARIABLE DECLARATION
+    //
+    // ================================================================================================
+
     // Singleton instance for drive subsystem
     private static Drive instance;
 
@@ -202,6 +200,7 @@ public class Drive extends SubsystemBase {
     // Robot configuration loaded from Path Planner
     public RobotConfig robotConfig;
 
+    private StructArrayPublisher<SwerveModuleState> swerveModulePublisher;
     // Swerve module instances for each corner
     private static SwerveModule frontLeft;
     private static SwerveModule backLeft;
@@ -301,6 +300,14 @@ public class Drive extends SubsystemBase {
     @SuppressWarnings("unused")
     private double lastInputTime = 0;
 
+    // ================================================================================================
+    //
+    //  END OF VARIABLE DECLARATION
+    //
+    //  BEGINNING OF CLASS CONSTRUCTORS
+    //
+    // ================================================================================================
+
     // Factory method for singleton access
     public static Drive getInstance(Gyro gyro) {
         if (instance == null) {
@@ -375,7 +382,19 @@ public class Drive extends SubsystemBase {
             e.printStackTrace();
         }
         angleCommandNotSet = true;
+        swerveModulePublisher = 
+        NetworkTableInstance.getDefault()
+            .getStructArrayTopic("modules", SwerveModuleState.struct)
+            .publish();
+    
     }
+    // ================================================================================================
+    //
+    //  END OF CLASS CONSTRUCTORS
+    //
+    //  BEGINNING OF PERIODIC FUNCTION, AND PROCESS INPUT
+    //
+    // ================================================================================================
     /**
      * Periodic update - runs once per scheduler cycle (20 ms)
      */
@@ -395,6 +414,7 @@ public class Drive extends SubsystemBase {
                 backRight.getSimPosition()
             };
             robotPoseEstimate.update(simangle, sim_positions);
+            swerveModulePublisher.set(getModuleStates());
         }
 
         // Publish pose data to PathPlanner and SmartDashboard
@@ -459,7 +479,7 @@ public class Drive extends SubsystemBase {
         DangleErr = angleErr - lastAngleError;
         SmartDashboard.putNumber("angle error", angleErr/Math.PI*180);
         
-        if(directOmega){
+        if(directOmega || RobotBase.isSimulation()){
             omega_out = omega;
         }else{
             // P control for angle: gain of 4 rad/s per radian error
@@ -473,11 +493,13 @@ public class Drive extends SubsystemBase {
         omegaW2 = omega_out * (DriveConstants.FrameConstants.kTrackWidth / 2.0);
 
         // Intermediate kinematics calculations
+
         A = strafe - omegaL2;
         B = strafe + omegaL2;
         C = forward - omegaW2;
         D = forward + omegaW2;
-
+        SmartDashboard.putNumber("omegaL2", omegaL2);
+        SmartDashboard.putNumber("omegaW2", omegaW2);
         // Calculate required module drive speeds from kinematics
         speedFL = speed(B, C);
         speedBL = speed(A, C);
@@ -528,7 +550,6 @@ public class Drive extends SubsystemBase {
         angleBL = angle(A, C);
         angleFR = angle(B, D);
         angleBR = angle(A, D);
-
         // Find maximum speed and normalize all speeds if needed
         maxSpeed = Collections.max(Arrays.asList(Math.abs(speedFL), Math.abs(speedBL), Math.abs(speedFR), Math.abs(speedBR)));
         if(maxSpeed > DriveConstants.FrameConstants.kPhysicalMaxSpeedMetersPerSecond){
@@ -578,6 +599,14 @@ public class Drive extends SubsystemBase {
         return Math.toDegrees(Math.atan2(val1, val2));
     }
 
+    // ================================================================================================
+    //
+    //  END OF CLASS PERIODIC PROCESSING
+    //
+    //  BEGINNING OF VISION AND OTHER LINKING FUNCTIONS
+    //
+    // ================================================================================================
+
     // Send vision measurement to pose estimator with optional confidence weighting
     public void addVisionMeasurement(Pose2d poseEst, double timestamp) {
         robotPoseEstimate.addVisionMeasurement(poseEst, timestamp);
@@ -586,6 +615,30 @@ public class Drive extends SubsystemBase {
     public void addVisionMeasurement(Pose2d poseEst, double timestamp, Matrix<N3, N1> stdDevs) {
         robotPoseEstimate.addVisionMeasurement(poseEst, timestamp, stdDevs);    
     }
+
+    public void addPIDTUNING(flowerTest PIDTUN){
+        this.PID_TUNING = PIDTUN;
+    }
+    public void startPIDTuning(boolean run){
+        PID_TUNING.setRunning(run);
+        if(run){
+            CommandScheduler.getInstance().schedule(PID_TUNING);
+        }
+    }
+    // Link shooter solver to drive for auto-aiming
+    public void setup_shooter_solver_link(Supplier<Double> ShooterSolverYawSupplier,
+        Supplier<Boolean> ShooterSolverSolutionFoundSupplier){
+        this.ShooterSolverYawSupplier = ShooterSolverYawSupplier;
+        this.ShooterSolverSolutionFoundSupplier = ShooterSolverSolutionFoundSupplier;
+    }
+
+    // ================================================================================================
+    //
+    //  END OF LINKING FUNCIONS
+    //
+    //  BEGINNING OF MODULE CONTROLS
+    //
+    // ================================================================================================
 
     // Stop all swerve modules (lock steering, zero drive)
     public void stopModules() {
@@ -637,21 +690,14 @@ public class Drive extends SubsystemBase {
     public boolean toggleMode() {
         return isCoastMode;
     }
-    public void addPIDTUNING(flowerTest PIDTUN){
-        this.PID_TUNING = PIDTUN;
-    }
-    public void startPIDTuning(boolean run){
-        PID_TUNING.setRunning(run);
-        if(run){
-            CommandScheduler.getInstance().schedule(PID_TUNING);
-        }
-    }
-    // Link shooter solver to drive for auto-aiming
-    public void setup_shooter_solver_link(Supplier<Double> ShooterSolverYawSupplier,
-        Supplier<Boolean> ShooterSolverSolutionFoundSupplier){
-        this.ShooterSolverYawSupplier = ShooterSolverYawSupplier;
-        this.ShooterSolverSolutionFoundSupplier = ShooterSolverSolutionFoundSupplier;
-    }
+    
+    // ================================================================================================
+    //
+    //  END OF MODULE CONTROLS
+    //
+    //  RESETTERS
+    //
+    // ================================================================================================
 
     // Reset estimated robot pose to known value
     public void resetPose(Pose2d pose) {
@@ -677,6 +723,14 @@ public class Drive extends SubsystemBase {
         robotPoseEstimate.resetRotation(Rotation2d.fromDegrees(0));
     }
     
+    // ================================================================================================
+    //
+    //  END OF RESETTERS
+    //
+    //  BEGINNING GETTERS
+    //
+    // ================================================================================================
+
     // Get simulated rotation for pose estimation in sim
     public Rotation2d getSimRotation2d(){
         return new Rotation2d(angleCommand);
@@ -729,6 +783,14 @@ public class Drive extends SubsystemBase {
         );
     }
     
+    // ================================================================================================
+    //
+    //  END OF GETTERS
+    //
+    //  BEGINNING OF PATH COMMAND / AUTONOMOUS UTILITIES
+    //
+    // ================================================================================================
+
     // Build PathPlanner command with tunable controllers
     public FollowPathCommand103 PathCommandBuilder103(PathPlannerPath path, Optional<TunableHolonomicController> inputCtrl){
         TunableHolonomicController ctrl = new TunableHolonomicController(

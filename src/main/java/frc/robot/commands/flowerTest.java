@@ -125,6 +125,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.Constants.DriveConstants.FrameConstants;
 import frc.robot.subsystems.Locomotion.Drive;
 import frc.robot.subsystems.ultilities.FollowPathCommand103;
@@ -390,7 +391,7 @@ public class flowerTest extends Command {
       return;
     }
     activeCmd = drive.PathCommandBuilder103(paths.get(idx), tunableController);
-    activeCmd.schedule();
+    CommandScheduler.getInstance().schedule(activeCmd);
   }
 
   // Push genome's PID gains into controller before path execution

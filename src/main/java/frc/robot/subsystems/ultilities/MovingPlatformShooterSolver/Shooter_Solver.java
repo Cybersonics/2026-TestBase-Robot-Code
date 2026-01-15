@@ -1,10 +1,10 @@
 
 package frc.robot.subsystems.ultilities.MovingPlatformShooterSolver;
 
-/*
- * ╔════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
- * ║  SHOOTER SOLVER: 2D Ballistic Trajectory Computation for Moving Robot → Fixed Target                       ║
- * ╚════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+/* 
+ * 
+ *   SHOOTER SOLVER: 2D Ballistic Trajectory Computation for Moving Robot → Fixed Target                       
+ * 
  * 
  * PURPOSE:
  * --------
@@ -570,9 +570,9 @@ public class Shooter_Solver extends SubsystemBase {
                 if(trajectoryvis[i].getZ() < 0){
                     trajectoryvis[i] = new Translation3d(trajectoryvis[i].getX(), trajectoryvis[i].getY(), 0);
                     trajectoryvis_prime[i] = new Translation3d(
-                        trajectoryvis_prime[i].getX() * 0.5, 
-                        trajectoryvis_prime[i].getY() * 0.5, 
-                        -trajectoryvis_prime[i].getZ() * 0.5
+                        trajectoryvis_prime[i].getX() * 0.8, 
+                        trajectoryvis_prime[i].getY() * 0.8, 
+                        -trajectoryvis_prime[i].getZ() * 0.8
                     );
                 }
             }

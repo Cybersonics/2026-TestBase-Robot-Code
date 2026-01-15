@@ -1,9 +1,9 @@
 package frc.robot.subsystems.ultilities;
 
 /*
- * ╔════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
- * ║  CAMERA SUBSYSTEM: Vision-Based Robot Localization and Sensor Fusion                                      ║
- * ╚════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+ * 
+ *   CAMERA SUBSYSTEM: Vision-Based Robot Localization and Sensor Fusion                                      
+ * 
  * 
  * PURPOSE:
  * --------
@@ -106,7 +106,8 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.function.Supplier;
 import java.util.List;
@@ -118,8 +119,6 @@ import frc.robot.Constants;
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
-import org.photonvision.PhotonPoseEstimator.PoseStrategy;
-import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
 
 
@@ -138,28 +137,20 @@ public class Camera extends SubsystemBase {
     private final EstimateConsumer estConsumer;
     // Transform from robot center to camera lens
     private Transform3d robotToCam;
-    // Calibrated camera transform derived from vision measurements
-    private Transform3d GuessedRobotToCam;
     // Flag to pause periodic vision updates
     private boolean periodic_paused = false;
     // Supplier for current robot pose to validate vision estimates
     private Supplier<Pose2d> robotPoseGetter;
-    // Tracks whether auto-calibration is active
-    @SuppressWarnings("unused")
-    private boolean robotPoseGuessing = false;
-    // Timestamp of last camera calibration attempt
-    @SuppressWarnings("unused")
-    private double lastTimeRELocalized;
-    // Delay interval for periodic camera calibration
-    @SuppressWarnings("unused")
-    private double RelocalizationRandomAdd;
+    private StructArrayPublisher<Translation3d> newTransformPublisher;
+        
+    
     // Standard deviation for single AprilTag detections (higher uncertainty)
     public static final Matrix<N3, N1> kSingleTagStdDevs = VecBuilder.fill(2, 2, 4);
     // Standard deviation for multiple AprilTag detections (lower uncertainty)
     public static final Matrix<N3, N1> kMultiTagStdDevs = VecBuilder.fill(.5, .5, 1);
 
     public Camera(String cameraName, Transform3d robotToCam_in, EstimateConsumer estconsumer) {
-        System.out.printf("befoore %s\n", cameraName);
+        // System.out.printf("before %s\n", cameraName);
         // Initialize PhotonVision camera connection
         this.camera = new PhotonCamera(cameraName);
         System.out.printf("in %s\n", cameraName);
@@ -167,16 +158,17 @@ public class Camera extends SubsystemBase {
         this.estConsumer = estconsumer;
         // Store the physical mounting position of the camera relative to robot center
         robotToCam = robotToCam_in;
-        lastTimeRELocalized = Timer.getFPGATimestamp();
-        // Random delay for staggered calibration attempts
-        RelocalizationRandomAdd = 15+ (Math.random()-.5) * Constants.CAMERA_RELOCALIZE_GUESS_OWN_LOC_INTERVAL/ 2 ;
         // Create pose estimator using AprilTag field layout and multi-tag strategy
-        photonPoseEstimator = new PhotonPoseEstimator(Constants.aprilTagFieldLayout,
-                PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR,
-                robotToCam);
+        photonPoseEstimator = new PhotonPoseEstimator(Constants.aprilTagFieldLayout, robotToCam_in);
+        // for (var tag : Constants.aprilTagFieldLayout.getTags()) {
+        //     System.out.printf("Tag ID %d at %s\n", tag.ID, tag.pose.toString());
+        // }
 
         // Fallback strategy when primary pose estimation fails
-        photonPoseEstimator.setMultiTagFallbackStrategy((PoseStrategy.LOWEST_AMBIGUITY));
+        newTransformPublisher = 
+        NetworkTableInstance.getDefault()
+            .getStructArrayTopic("newTransform" + name, Translation3d.struct)
+            .publish();
     }
 
     public static Camera getInstance(String cameraName, Transform3d robotToCam, EstimateConsumer estConsumer) {
@@ -198,13 +190,11 @@ public class Camera extends SubsystemBase {
     }
     
     // Set up the supplier to provide current robot pose for validation
-    public void startGuessingOwnLoca(Supplier <Pose2d> robotPoseSup){
-        this.robotPoseGetter = robotPoseSup;
-    }
+    
     @Override
     public void periodic() {
         // Skip vision processing if paused
-        if (this.periodic_paused ) {
+        if (this.periodic_paused) {
             return;
         }
 
@@ -217,72 +207,94 @@ public class Camera extends SubsystemBase {
             }
             // Skip frames without multi-tag detection results
             if(!change.multitagResult.isPresent()){
-                continue;
+                visionEst = photonPoseEstimator.estimateCoprocMultiTagPose(change);
+            }else{
+                visionEst = photonPoseEstimator.estimateLowestAmbiguityPose(change);
             }
+            
             // Estimate robot pose from detected AprilTags
-            visionEst = photonPoseEstimator.update(change);
             // Calculate confidence level based on number and distance of visible tags
             updateEstimationStdDevs(visionEst, change.getTargets());
-
-            // Validate and send pose to drive subsystem
-            visionEst.ifPresent(
-                    est -> {
-                        // Adjust confidence based on tag detection quality
-                        var estStdDevs = getEstimationStdDevs();
-                        // Calculate difference between vision and odometry estimates
-                        var err = robotPoseGetter.get().minus(est.estimatedPose.toPose2d());
-                        double distErr = Math.abs(Math.hypot(err.getX(),err.getY()));
-                        // Only use vision updates that are close to our current position estimate
-                        if(distErr < Constants.ACCEPTABLE_CAMERA_POSE_UPDATE_DISTANCE){
-                            estConsumer.accept(est.estimatedPose.toPose2d(), est.timestampSeconds, estStdDevs);
-                        }
-                    });
-            if(visionEst.isPresent()){
-                break;
+            boolean calibration_targets_found = false;
+            for(var tgt : change.getTargets()){
+                 if(tgt.getFiducialId() >= 100){
+                     calibration_targets_found = true;
+                 }
+            }
+            if(!calibration_targets_found){
+                // Validate and send pose to drive subsystem
+                visionEst.ifPresent(
+                        est -> {
+                            // Adjust confidence based on tag detection quality
+                            var estStdDevs = getEstimationStdDevs();
+                            // Calculate difference between vision and odometry estimates
+                            var err = robotPoseGetter.get().minus(est.estimatedPose.toPose2d());
+                            double distErr = Math.abs(Math.hypot(err.getX(),err.getY()));
+                            // Only use vision updates that are close to our current position estimate
+                            if(distErr < Constants.ACCEPTABLE_CAMERA_POSE_UPDATE_DISTANCE){
+                                estConsumer.accept(est.estimatedPose.toPose2d(), est.timestampSeconds, estStdDevs);
+                            }
+                        });
+                if(visionEst.isPresent()){
+                    break;
+                }
+            }else{
+                guessMyOwnLocation(Constants.ROBOT_POSE_FOR_CALIBRATION, visionEst);
             }
 
         }
     }
-    // Temporary variables for pose guessing algorithm
-    private List<PhotonPipelineResult> results;
-    private Pose3d RobotTransform;
-    private Optional<EstimatedRobotPose> visionEst;
-    private Transform3d errorTransform3d;
+
     
     // Auto-calibrate camera mount transform using current robot odometry and vision detections
-    public void guessMyOwnLocation(Pose2d RobotPose){
-        results.clear();
-        results = camera.getAllUnreadResults();
-        // No new frames to analyze
-        if(results.isEmpty()){
+    Transform3d NewEstimatedRobotToCamera = null;
+    // Auto-calibrate the camera's mounting position relative to the robot by comparing vision-estimated
+    // pose (derived from AprilTag detections) against the true odometry pose. Refines robotToCam transform
+    // using exponential smoothing (0.7 old / 0.3 new) to filter out measurement noise.
+    public void guessMyOwnLocation(Pose2d RobotPose, Optional<EstimatedRobotPose> lastVisionEst){
+        if(lastVisionEst.isEmpty()){
             return;
         }
-        // Convert robot odometry to 3D pose
-        RobotTransform = new Pose3d(new Translation3d(RobotPose.getX(),RobotPose.getY(),0),new Rotation3d(0,0,RobotPose.getRotation().getRadians()));
-        visionEst = Optional.empty();
-        errorTransform3d = new Transform3d();
-        // Analyze each camera frame for calibration
-        for(var change : results){
-            // Estimate pose from AprilTag detections
-            visionEst = photonPoseEstimator.update(change);
-
-            if (visionEst.isPresent()){
-                // Actual vision detection found - calculate calibration error
-                // Convert vision result back to camera pose in field coordinates
-                Pose3d cameraPose = visionEst.get().estimatedPose.transformBy(robotToCam.inverse());
-                // Determine the difference between expected and actual camera position
-                GuessedRobotToCam = cameraPose.minus(RobotTransform);
-                // Calculate the mounting error
-                errorTransform3d = robotToCam.plus(GuessedRobotToCam.inverse());
-
-                // Apply a portion of the error (0.3) to smoothly correct camera calibration
-                robotToCam = GuessedRobotToCam.plus(errorTransform3d.times(0.3));
-                photonPoseEstimator.setRobotToCameraTransform(robotToCam);
-
-                break;
-            }      
-
+        var est = lastVisionEst.get();
+        
+        // Convert vision-estimated pose to 3D for transform math
+        Pose2d EstimatedRobotPose = est.estimatedPose.toPose2d();
+        Transform3d EstimatedRobot3DTransform = new Transform3d(
+            new Translation3d(EstimatedRobotPose.getX(), EstimatedRobotPose.getY(), 0),
+            new Rotation3d(0, 0, EstimatedRobotPose.getRotation().getRadians())
+        );
+        // Convert true odometry pose to 3D for transform math
+        Transform3d ActualRobot3DTransform = new Transform3d(
+            new Translation3d(RobotPose.getX(), RobotPose.getY(), 0),
+            new Rotation3d(0, 0, RobotPose.getRotation().getRadians())
+        );
+        
+        // Derive estimated camera location: invert estimated robot pose, then apply known camera mounting
+        Transform3d estimatedCameraTransform3d = EstimatedRobot3DTransform.inverse().plus(robotToCam);
+        // Recalibrate robotToCam: invert actual pose, then add the estimated camera location
+        Transform3d NewEstimatedRobotToCameraTemp = ActualRobot3DTransform.inverse().plus(estimatedCameraTransform3d);
+        
+        if(NewEstimatedRobotToCamera == null){ 
+            // First calibration: accept measurement as baseline
+            NewEstimatedRobotToCamera = NewEstimatedRobotToCameraTemp;
+        }else{  
+            // Subsequent updates: apply exponential smoothing (70% old, 30% new) to dampen noise
+            NewEstimatedRobotToCamera = new Transform3d(
+                NewEstimatedRobotToCamera.getTranslation().times(0.7).plus(NewEstimatedRobotToCameraTemp.getTranslation().times(0.3)),
+                new Rotation3d(
+                    NewEstimatedRobotToCamera.getRotation().getX() * 0.7 + NewEstimatedRobotToCameraTemp.getRotation().getX() * 0.3,
+                    NewEstimatedRobotToCamera.getRotation().getY() * 0.7 + NewEstimatedRobotToCameraTemp.getRotation().getY() * 0.3,
+                    NewEstimatedRobotToCamera.getRotation().getZ() * 0.7 + NewEstimatedRobotToCameraTemp.getRotation().getZ() * 0.3
+                )
+            );
+            // Publish calibration result for diagnostics
+            newTransformPublisher.set(
+                new Translation3d[] {
+                    NewEstimatedRobotToCamera.getTranslation()
+                }
+            );
         }
+
     }
     // Cache for AprilTag field poses during estimation calculations
     private Optional<Pose3d> tagPose;

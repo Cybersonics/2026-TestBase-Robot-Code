@@ -103,16 +103,12 @@ public class RobotContainer {
          * Initialize Camera Subsystems
          *****************************************************************/
         _cameras.add(new Camera(Constants.CameraConstants.CAMERA1.getName(),
-        Constants.CameraConstants.CAMERA1.getRobotToCamera(),
-        _drive::addVisionMeasurement));
+                Constants.CameraConstants.CAMERA1.getRobotToCamera(),
+                _drive::addVisionMeasurement));
         _cameras.add(new Camera(Constants.CameraConstants.CAMERA2.getName(),
-        Constants.CameraConstants.CAMERA2.getRobotToCamera(),
-        _drive::addVisionMeasurement));
+                Constants.CameraConstants.CAMERA2.getRobotToCamera(),
+                _drive::addVisionMeasurement));
         
-        Supplier <Pose2d> robPoseGetter = () ->_drive.getPose();
-        _cameras.get(0).startGuessingOwnLoca(robPoseGetter);
-        _cameras.get(1).startGuessingOwnLoca(robPoseGetter);
-
         
          /****************************************************************
          * Initialize Field Visualization

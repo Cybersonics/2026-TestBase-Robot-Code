@@ -21,17 +21,25 @@
           "incKey": 83
         },
         {
+          "incKey": 90
+        },
+        {
+          "incKey": 76
+        },
+        {
           "decKey": 81,
           "incKey": 69
         }
       ],
-      "axisCount": 4,
-      "buttonCount": 4,
+      "axisCount": 6,
+      "buttonCount": 6,
       "buttonKeys": [
-        90,
-        76,
+        -1,
+        -1,
         67,
-        86
+        86,
+        -1,
+        -1
       ],
       "povConfig": [
         {

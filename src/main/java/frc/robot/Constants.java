@@ -5,15 +5,22 @@ import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.apriltag.AprilTag;
+
 // import edu.wpi.first.units.measure.LinearVelocity;
 // import frc.robot.Constants.DriveConstants.FrameConstants;
 //import frc.robot.utility.AprilTag;
@@ -22,22 +29,8 @@ import edu.wpi.first.math.util.Units;
 
 
 public class Constants {
-    public static final Transform3d RED_ALLIANCE_COORDINATE_TRANSFORM = new Transform3d(
-        new Translation3d(16.54175, 8.0137, 0.0),
-        new Rotation3d(0.0, 0.0, Math.toRadians(180.0))
-        );
-    public static final double FIELD_LENGTH = Units.inchesToMeters(651.25);
-    public static final double FIELD_WIDTH = Units.inchesToMeters(317.69);
-    public static final Pose3d HopperPose = new Pose3d(new Translation3d(Units.inchesToMeters(181.56),
-                                                                    FIELD_WIDTH/2, 
-                                                                    Units.inchesToMeters(50)),new Rotation3d(0,0,0));
-    public static final Pose3d nearfieldLeftPose = new Pose3d(new Translation3d(Units.inchesToMeters(110),
-                                                                    Units.inchesToMeters(210.32), 
-                                                                    Units.inchesToMeters(0)),new Rotation3d(0,0,0));
-    public static final Pose3d nearfieldRightPose = new Pose3d(new Translation3d(Units.inchesToMeters(110),
-                                                                    Units.inchesToMeters(90.32), 
-                                                                    Units.inchesToMeters(0)),new Rotation3d(0,0,0));
-    public static final double LOCAL_ZONE_X_LIMIT = Units.inchesToMeters(156);
+    
+    
     public static final int NAVXGYROENUM = 0;
     public static final int PIGEONGYROENUM =1;
     public static final double PP103DistErrorLim = 2;
@@ -133,11 +126,11 @@ public class Constants {
             public static final double bumper_length = Units.inchesToMeters(30);  // Comp Bot is 22;
             public static final double backtoWheelsCenter = Units.inchesToMeters(11.625);  // Comp Bot is 22;
             public static final double bumpercentertoWheelCenter = Units.inchesToMeters(5.625);  // Comp Bot is 22;
-            public static final double WHEEL_BASE_WIDTH = 21.375;  // Comp Bot is 22;
+            private static final double WHEEL_BASE_WIDTH = 21.375;  // Comp Bot is 22;
             public static final double kTrackWidth = Units.inchesToMeters(WHEEL_BASE_WIDTH);
 
             // Distance between front and back wheels
-            public static final double WHEEL_BASE_LENGTH = 17.3125; //Comp bot is 22;
+            private static final double WHEEL_BASE_LENGTH = 17.3125; //Comp bot is 22;
             public static final double kWheelBase = Units.inchesToMeters(WHEEL_BASE_LENGTH);
 
             public static final Translation2d flModuleOffset = new Translation2d(kWheelBase / 2, kTrackWidth / 2);
@@ -176,14 +169,83 @@ public class Constants {
     public static final class VortexMotorConstants {
         public static final double kFreeSpeedRpm = 6784;
     }
-    public static final AprilTagFieldLayout aprilTagFieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2025ReefscapeWelded);
-
     
+
+    private static final AprilTagFieldLayout realFieldAprilTagLayout = loadAprilTagFieldLayout("april_tag_fields/2026-rebuilt-welded.json");
+    private static final AprilTagFieldLayout calibrationFieldAprilTagLayout = loadAprilTagFieldLayout("april_tag_fields/calibration_tags.json");
+    private static final AprilTag[] AllAprilTags = concatenateAprilTags(realFieldAprilTagLayout, calibrationFieldAprilTagLayout);
+    
+    private static AprilTag[] concatenateAprilTags(AprilTagFieldLayout realLayout, AprilTagFieldLayout calibLayout) {
+        var realTags = realLayout.getTags();
+        var calibTags = calibLayout.getTags();
+        
+        AprilTag[] combined = new AprilTag[realTags.size() + calibTags.size()];
+        int index = 0;
+        
+        // Add real field tags
+        for (AprilTag tag : realTags) {
+            combined[index++] = tag;
+        }
+        
+        // Add calibration tags
+        for (AprilTag tag : calibTags) {
+            combined[index++] = tag;
+        }
+        
+        return combined;
+    }
+    
+    public static final AprilTagFieldLayout aprilTagFieldLayout = new AprilTagFieldLayout(java.util.List.of(AllAprilTags), realFieldAprilTagLayout.getFieldLength(), realFieldAprilTagLayout.getFieldWidth());
+    
+    private static AprilTagFieldLayout loadAprilTagFieldLayout(String relativePath) {
+    try {
+        String fullPath = Filesystem.getDeployDirectory().toPath().resolve(relativePath).toString();
+        System.out.printf("Loading AprilTag field layout from %s\n", fullPath);
+        return new AprilTagFieldLayout(fullPath);
+    } catch (IOException e) {
+        throw new UncheckedIOException("Failed to load AprilTag field layout from " + relativePath, e);
+    }
+}
+    public static final double FIELD_LENGTH = realFieldAprilTagLayout.getFieldLength();
+    public static final double FIELD_WIDTH = realFieldAprilTagLayout.getFieldWidth();
+    
+    
+    // Target information 2026
+    
+    public static final Transform3d RED_ALLIANCE_COORDINATE_TRANSFORM = new Transform3d(
+        new Translation3d(16.54175, 8.0137, 0.0),
+        new Rotation3d(0.0, 0.0, Math.toRadians(180.0))
+        );
+    public static final Pose3d HopperPose = new Pose3d(new Translation3d(Units.inchesToMeters(181.56),
+                                                                    Constants.FIELD_WIDTH/2, 
+                                                                    Units.inchesToMeters(50)),new Rotation3d(0,0,0));
+    public static final Pose3d nearfieldLeftPose = new Pose3d(new Translation3d(Units.inchesToMeters(110),
+                                                                    Units.inchesToMeters(210.32), 
+                                                                    Units.inchesToMeters(0)),new Rotation3d(0,0,0));
+    public static final Pose3d nearfieldRightPose = new Pose3d(new Translation3d(Units.inchesToMeters(110),
+                                                                    Units.inchesToMeters(90.32), 
+                                                                    Units.inchesToMeters(0)),new Rotation3d(0,0,0));
+    public static final double LOCAL_ZONE_X_LIMIT = Units.inchesToMeters(156);
+
+
+
+
+
+
+
+
+    // Camera Constants
+
+
+
     // At the risk of complicating this camera related part of the constants, 
     // I have made it so that multiple camera parameters can be added here,
     //  and there should not be any other changes elsewhere in the code. CMR
-    public static final double CAMERA_RELOCALIZE_GUESS_OWN_LOC_INTERVAL = 1.0; // seconds between relocalize when guessing own location
     public static final double ACCEPTABLE_CAMERA_POSE_UPDATE_DISTANCE = 20.0; // meters
+    public static final Pose2d ROBOT_POSE_FOR_CALIBRATION = new Pose2d(
+        new Translation2d(0.0, 0.0),
+        new Rotation2d(0.0)
+        );
     public enum CameraConstants{
         // initialize values for first camera, copy for second camera and so on
         CAMERA1("Arducam_OV9281_USB_Camera", 
@@ -202,10 +264,10 @@ public class Constants {
                 0,                                      // y rbt to cam in meters
                 .36)                                    // z rbt to cam in meters
             , new Rotation3d(
-                0.001,        // roll
-                -.062,        // pitch
-                 -3.01058        // yaw
-            )));
+                0.001,                              // roll
+                -0.062,                                  // pitch
+                 -3.01058                               // yaw
+            ))),
             
             ;
         // cameraConstants underlying constructor and getters

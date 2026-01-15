@@ -1,0 +1,26 @@
+"filename", "language", "JSON", "Java", "JSON with Comments", "comment", "blank", "total"
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\deploy\april_tag_fields\2026-rebuilt-andymark.json", "JSON", 584, 0, 0, 0, 1, 585
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\deploy\april_tag_fields\2026-rebuilt-welded.json", "JSON", 584, 0, 0, 0, 1, 585
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\deploy\april_tag_fields\calibration_tags.json", "JSON", 116, 0, 0, 0, 2, 118
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\deploy\pathplanner\navgrid.json", "JSON", 1, 0, 0, 0, 0, 1
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\deploy\pathplanner\settings.json", "JSON with Comments", 0, 0, 38, 0, 0, 38
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\Constants.java", "Java", 0, 194, 0, 27, 52, 273
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\Main.java", "Java", 0, 9, 0, 16, 5, 30
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\Robot.java", "Java", 0, 53, 0, 51, 25, 129
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\RobotContainer.java", "Java", 0, 119, 0, 90, 50, 259
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\commands\DriveCommand.java", "Java", 0, 81, 0, 45, 29, 155
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\commands\TunableHolonomicController.java", "Java", 0, 69, 0, 10, 16, 95
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\commands\autos\DoNothingCommand.java", "Java", 0, 8, 0, 1, 4, 13
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\commands\autos\DriveForwardSlow.java", "Java", 0, 24, 0, 9, 10, 43
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\commands\flowerTest.java", "Java", 0, 337, 0, 211, 74, 622
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\simulation\ShooterSolverSimulation.java", "Java", 0, 131, 0, 23, 22, 176
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\subsystems\Locomotion\Drive.java", "Java", 0, 439, 0, 285, 91, 815
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\subsystems\Locomotion\SwerveModule.java", "Java", 0, 194, 0, 100, 64, 358
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\subsystems\shooter.java", "Java", 0, 83, 0, 44, 25, 152
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\subsystems\ultilities\Camera.java", "Java", 0, 182, 0, 145, 32, 359
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\subsystems\ultilities\FollowPathCommand103.java", "Java", 0, 181, 0, 58, 42, 281
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\subsystems\ultilities\Gyros\Gyro.java", "Java", 0, 14, 0, 10, 13, 37
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\subsystems\ultilities\Gyros\NavXGyro.java", "Java", 0, 68, 0, 16, 19, 103
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\subsystems\ultilities\Gyros\PigeonGyro.java", "Java", 0, 68, 0, 14, 18, 100
+"c:\Users\chris.reckner\Documents\pythontests\cyber2026github\2026-TestBase-Robot-Code\src\main\java\frc\robot\subsystems\ultilities\MovingPlatformShooterSolver\Shooter_Solver.java", "Java", 0, 285, 0, 271, 65, 621
+"Total", "-", 1285, 2539, 38, 1426, 660, 5948

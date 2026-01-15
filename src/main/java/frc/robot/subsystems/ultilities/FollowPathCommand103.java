@@ -1,10 +1,7 @@
 package frc.robot.subsystems.ultilities;
 
 import com.pathplanner.lib.config.ModuleConfig;
-// import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
-// import com.pathplanner.lib.controllers.PPHolonomicDriveController;
-// import com.pathplanner.lib.controllers.PathFollowingController;
 import com.pathplanner.lib.events.EventScheduler;
 import com.pathplanner.lib.path.*;
 import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
@@ -20,7 +17,6 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.Subsystem;
-// import frc.robot.Constants;
 import frc.robot.commands.TunableHolonomicController;
 
 import java.util.*;
@@ -132,7 +128,6 @@ public class FollowPathCommand103 extends Command {
         trajectory = path.getIdealTrajectory(robotConfig).orElseThrow();
       } else {
         // We need to regenerate
-        // System.out.printf("%f,%f,%f\n\n",currentSpeeds.vxMetersPerSecond, currentSpeeds.vyMetersPerSecond,currentPose.getRotation().getDegrees());
         trajectory = path.generateTrajectory(currentSpeeds, currentPose.getRotation(), robotConfig);
       }
     } else {
@@ -181,28 +176,8 @@ public class FollowPathCommand103 extends Command {
     CostFunctionAccumulator += 1.5* Math.pow(DistanceError, 2) 
                              + 1.5* Math.pow(transform.getRotation().getRadians(), 2)
                              + 1* Math.pow(currentVel - targetState.linearVelocity, 2);
-                                     
-    // System.out.printf("%f %f\n",currentVel, targetState.linearVelocity);
-    // if(DistanceError > Constants.PP103DistErrorLim){ // if farther than limit from point target, do not move to the next target, instead drive towards it
-        
-    //     timer.stop(); // stop the trajectory and event timer
-    //     double omega = .1*transform.getRotation().getRadians();
-        
-    //     // create new vector towards target point with same speed as current speed
-    //     targetSpeeds = new ChassisSpeeds(distanceMod*Math.cos(anlge),
-    //                                      distanceMod*Math.sin(anlge),
-    //                                      omega);                            
-    // }else{
-    //     if(!timer.isRunning()){
-    //         timer.start();
-    //     }
-    // }
-
-    // PPLibTelemetry.setCurrentPose(currentPose);
-    // PathPlannerLogging.logCurrentPose(currentPose);
 
     PPLibTelemetry.setTargetPose(targetState.pose);
-    // PathPlannerLogging.logTargetPose(targetState.pose);
 
     PPLibTelemetry.setVelocities(
         currentVel,
@@ -232,8 +207,6 @@ public class FollowPathCommand103 extends Command {
     if (!interrupted && path.getGoalEndState().velocityMPS() < 0.1) {
       output.accept(new ChassisSpeeds(), DriveFeedforwards.zeros(robotConfig.numModules));
     }
-
-    // PathPlannerLogging.logActivePath(null);
 
     eventScheduler.end();
   }
