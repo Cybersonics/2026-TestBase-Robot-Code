@@ -7,6 +7,7 @@ package frc.robot;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.subsystems.Locomotion.Drive;
 import frc.robot.subsystems.ultilities.Camera;
+import frc.robot.subsystems.ultilities.test_motors;
 import frc.robot.subsystems.ultilities.Gyros.Gyro;
 import frc.robot.subsystems.ultilities.Gyros.NavXGyro;
 import frc.robot.subsystems.ultilities.Gyros.PigeonGyro;
@@ -47,7 +48,7 @@ public class RobotContainer {
     // Field used for visualizing robot pose / path planner data on Shuffleboard
     
     private final Field2d field;
-
+    private test_motors test_motor;
     // Subsystem singletons (exposed as statics for convenience in this project)
     public static Gyro _gyro; // the chosen gyro implementation
     public static Drive _drive; // drivetrain subsystem
@@ -98,7 +99,7 @@ public class RobotContainer {
          * Initialize Drive subsystem
          *****************************************************************/
         _drive = Drive.getInstance(_gyro);
-        
+        test_motor = new test_motors();
          /****************************************************************
          * Initialize Camera Subsystems
          *****************************************************************/
@@ -175,6 +176,7 @@ public class RobotContainer {
         Supplier<Double> ShooterSolverYawSupplier = () -> _shooter_subsystem.getRobotRequiredYawRad();
         Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _shooter_subsystem.isShootingAllowed();
         _drive.setup_shooter_solver_link(ShooterSolverYawSupplier, ShooterSolverSolutionFoundSupplier);
+
         
     }
 
@@ -189,6 +191,8 @@ public class RobotContainer {
         this.driverController.start().onTrue(new InstantCommand(() -> toggleCameraPoseUpdate())); // added this to give   driver a means of disabling camera updates IE bad camera
         
         
+        this.driverController.a().onTrue(new InstantCommand(()-> test_motor.setIntakeSpeed()));
+        this.driverController.a().onFalse(new InstantCommand(()-> test_motor.stopIntake()));
 
 
     }
