@@ -34,7 +34,7 @@
       "axisCount": 6,
       "buttonCount": 6,
       "buttonKeys": [
-        -1,
+        77,
         -1,
         67,
         86,
@@ -68,7 +68,7 @@
       "axisCount": 2,
       "buttonCount": 4,
       "buttonKeys": [
-        77,
+        -1,
         44,
         46,
         47

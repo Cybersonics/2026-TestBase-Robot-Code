@@ -15,6 +15,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import frc.robot.Constants.VortexMotorConstants;
 
 public class test_motors {
     private final int IntakeCANID = 25;
@@ -31,19 +32,20 @@ public class test_motors {
         intakeConfig.smartCurrentLimit(55);
         intakeConfig.encoder.velocityConversionFactor(1);
         intakeConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        intakeConfig.closedLoop.pid(5,0,0);
-        intakeConfig.closedLoop.outputRange(0, 1);
+        intakeConfig.closedLoop.pid(5/VortexMotorConstants.kFreeSpeedRpm,0,0);
+        intakeConfig.closedLoop.outputRange(-1, 1);
 
         Intake.configure(intakeConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
         intakeEncoder = Intake.getEncoder();
         intakePIClosedLoopController = Intake.getClosedLoopController();
-        SmartDashboard.putNumber("Intake RPM", 0);
+        SmartDashboard.putNumber("Intake RPM", 1000);
     }    
     
     public void setIntakeSpeed(){
-        double RPM = SmartDashboard.getNumber("Intake RPM", 0);
+        double RPM = SmartDashboard.getNumber("Intake RPM", 1000);
         intakePIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
+        SmartDashboard.putNumber("Intake Motor PID Setpoint", Intake.get());
         SmartDashboard.putNumber("Intake RPM Actual", intakeEncoder.getVelocity());
     }
     public void stopIntake(){
