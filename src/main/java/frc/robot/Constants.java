@@ -38,7 +38,9 @@ public class Constants {
         public static final int DriveController = 0;
         public static final int OpController = 1;
     }
-
+    public static final int SHOOTER_FLYWHEEL_CAN_ID = 30;
+    public static final int SHOOTER_FEEDER_CAN_ID = 31;
+    public static final int INTAKE_CAN_ID = 35;
 
     public static class DriveConstants {
         public static final int PigeonCANId = 5;

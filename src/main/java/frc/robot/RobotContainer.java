@@ -7,7 +7,8 @@ package frc.robot;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.subsystems.Locomotion.Drive;
 import frc.robot.subsystems.ultilities.Camera;
-import frc.robot.subsystems.ultilities.test_motors;
+import frc.robot.subsystems.ultilities.IntakeMotor;
+import frc.robot.subsystems.ultilities.shooterMotors;
 import frc.robot.subsystems.ultilities.Gyros.Gyro;
 import frc.robot.subsystems.ultilities.Gyros.NavXGyro;
 import frc.robot.subsystems.ultilities.Gyros.PigeonGyro;
@@ -48,7 +49,9 @@ public class RobotContainer {
     // Field used for visualizing robot pose / path planner data on Shuffleboard
     
     private final Field2d field;
-    private test_motors test_motor;
+    private IntakeMotor _intake;
+    private shooterMotors _shooterMotors;
+
     // Subsystem singletons (exposed as statics for convenience in this project)
     public static Gyro _gyro; // the chosen gyro implementation
     public static Drive _drive; // drivetrain subsystem
@@ -99,7 +102,16 @@ public class RobotContainer {
          * Initialize Drive subsystem
          *****************************************************************/
         _drive = Drive.getInstance(_gyro);
-        test_motor = new test_motors();
+        /****************************************************************
+         * Initialize Motor Subsystems
+         *****************************************************************/
+        _intake = new IntakeMotor();
+        _shooterMotors = new shooterMotors();
+
+        _shooter_subsystem = shooter.getInstance(robotPoseSupplier, robotVelocitySupplier);
+        Supplier<Double> ShooterSolverYawSupplier = () -> _shooter_subsystem.getRobotRequiredYawRad();
+        Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _shooter_subsystem.isShootingAllowed();
+        _drive.setup_shooter_solver_link(ShooterSolverYawSupplier, ShooterSolverSolutionFoundSupplier);
          /****************************************************************
          * Initialize Camera Subsystems
          *****************************************************************/
@@ -169,13 +181,7 @@ public class RobotContainer {
                 .setDefaultCommand(_drive, _driveCommand);
         _drive.angleCommandNotSet = true;  
         
-        /****************************************************************
-         * Initialize shooter subsystem, and link to drive subsystem
-         *****************************************************************/
-        _shooter_subsystem = shooter.getInstance(robotPoseSupplier, robotVelocitySupplier);
-        Supplier<Double> ShooterSolverYawSupplier = () -> _shooter_subsystem.getRobotRequiredYawRad();
-        Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _shooter_subsystem.isShootingAllowed();
-        _drive.setup_shooter_solver_link(ShooterSolverYawSupplier, ShooterSolverSolutionFoundSupplier);
+        
 
         
     }
@@ -185,15 +191,18 @@ public class RobotContainer {
     *****************************************************************/
     private void configureBindings() {
         // Zero Gyro on Drive B press
-        this.driverController.rightTrigger().onTrue(new InstantCommand(() -> this._shooter_subsystem.AllowShooting(true)));
-        this.driverController.rightTrigger().onFalse(new InstantCommand(() -> this._shooter_subsystem.AllowShooting(false)));
+        // this.driverController.rightTrigger().onTrue(new InstantCommand(() -> this._shooter_subsystem.AllowAiming(true)));
+        // this.driverController.rightTrigger().onFalse(new InstantCommand(() -> this._shooter_subsystem.AllowAiming(false)));
         this.driverController.b().onTrue(new InstantCommand(() -> _drive.resetPoseRotation())); // changed this to reset pose rotation, so that field centric can tie to pose info
         this.driverController.start().onTrue(new InstantCommand(() -> toggleCameraPoseUpdate())); // added this to give   driver a means of disabling camera updates IE bad camera
         
-        
-        this.driverController.a().onTrue(new InstantCommand(()-> test_motor.setIntakeSpeed()));
-        this.driverController.a().onFalse(new InstantCommand(()-> test_motor.stopIntake()));
+        this.driverController.a().onTrue(new InstantCommand(()-> _intake.setIntakeSpeed()));
+        this.driverController.a().onFalse(new InstantCommand(()-> _intake.stopIntake()));
 
+        this.driverController.rightTrigger().onTrue(new InstantCommand(() -> _shooterMotors.setFeederSpeed()));
+        this.driverController.rightTrigger().onFalse(new InstantCommand(() -> _shooterMotors.stopFeeder()));
+
+        this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.toggleFlywheel()));
 
     }
     /****************************************************************
@@ -213,8 +222,8 @@ public class RobotContainer {
         /****************************************************************
          * Shooter Commands
         *****************************************************************/
-        NamedCommands.registerCommand("ShootAtTarget", new InstantCommand(() -> this._shooter_subsystem.AllowShooting(true)));
-        NamedCommands.registerCommand("StopShoot",     new InstantCommand(() -> this._shooter_subsystem.AllowShooting(false)));
+        NamedCommands.registerCommand("ShootAtTarget", new InstantCommand(() -> this._shooter_subsystem.AllowAiming(true)));
+        NamedCommands.registerCommand("StopShoot",     new InstantCommand(() -> this._shooter_subsystem.AllowAiming(false)));
         
         NamedCommands.registerCommand("ChangeTargetHopper", new InstantCommand(() -> this._shooter_subsystem.change_target(Constants.HopperPose)));
         

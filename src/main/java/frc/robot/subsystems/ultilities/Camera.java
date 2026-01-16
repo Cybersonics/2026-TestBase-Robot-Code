@@ -160,9 +160,6 @@ public class Camera extends SubsystemBase {
         robotToCam = robotToCam_in;
         // Create pose estimator using AprilTag field layout and multi-tag strategy
         photonPoseEstimator = new PhotonPoseEstimator(Constants.aprilTagFieldLayout, robotToCam_in);
-        // for (var tag : Constants.aprilTagFieldLayout.getTags()) {
-        //     System.out.printf("Tag ID %d at %s\n", tag.ID, tag.pose.toString());
-        // }
 
         // Fallback strategy when primary pose estimation fails
         newTransformPublisher = 
@@ -293,6 +290,7 @@ public class Camera extends SubsystemBase {
                     NewEstimatedRobotToCamera.getTranslation()
                 }
             );
+            System.out.println("Camera:" + this.name + "R_T_Cam: " + NewEstimatedRobotToCamera.toString());
         }
 
     }

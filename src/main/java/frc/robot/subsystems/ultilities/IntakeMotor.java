@@ -1,0 +1,55 @@
+package frc.robot.subsystems.ultilities;
+
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.PersistMode;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.ResetMode;
+import com.revrobotics.spark.FeedbackSensor;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkBase.ControlType;
+import com.revrobotics.spark.config.SparkMaxConfig;
+
+
+
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import frc.robot.Constants;
+import frc.robot.Constants.VortexMotorConstants;
+
+public class IntakeMotor {
+    private final int IntakeCANID = Constants.INTAKE_CAN_ID;
+    private SparkMax Intake;
+    private SparkMaxConfig intakeConfig;
+    private RelativeEncoder intakeEncoder;
+    private final SparkClosedLoopController intakePIClosedLoopController;
+
+    public IntakeMotor(){
+        Intake = new SparkMax(IntakeCANID, MotorType.kBrushless);
+        intakeConfig = new SparkMaxConfig();
+        intakeConfig.openLoopRampRate(0.5);
+        intakeConfig.idleMode(IdleMode.kCoast);
+        intakeConfig.smartCurrentLimit(55);
+        intakeConfig.encoder.velocityConversionFactor(1);
+        intakeConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
+        intakeConfig.closedLoop.pid(5/VortexMotorConstants.kFreeSpeedRpm,0,0);
+        intakeConfig.closedLoop.outputRange(-1, 1);
+
+        Intake.configure(intakeConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+        intakeEncoder = Intake.getEncoder();
+        intakePIClosedLoopController = Intake.getClosedLoopController();
+        SmartDashboard.putNumber("Intake RPM", 1000);
+    }    
+    
+    public void setIntakeSpeed(){
+        double RPM = SmartDashboard.getNumber("Intake RPM", 1000);
+        intakePIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
+        SmartDashboard.putNumber("Intake Motor PID Setpoint", Intake.get());
+        SmartDashboard.putNumber("Intake RPM Actual", intakeEncoder.getVelocity());
+    }
+    public void stopIntake(){
+        intakePIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
+    }
+}

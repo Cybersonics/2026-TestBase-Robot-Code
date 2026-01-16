@@ -74,7 +74,7 @@ public class shooter {
      * Function to allow or disallow shooting based on robot position. Function also takes position into account 
      * to set target pose based on where the robot is on the field.
     *****************************************************************/
-    public void AllowShooting(boolean allow){
+    public void AllowAiming(boolean allow){
         // Determine the current alliance
         var alliance = DriverStation.getAlliance();
         boolean isRed = false;
