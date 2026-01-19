@@ -24,6 +24,8 @@ import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.util.PathPlannerLogging;
 import frc.robot.subsystems.shooter;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -47,7 +49,7 @@ import edu.wpi.first.math.geometry.Transform2d;
  */
 public class RobotContainer {
     // Field used for visualizing robot pose / path planner data on Shuffleboard
-    
+    private ShuffleboardTab tab = Shuffleboard.getTab("Main");
     private final Field2d field;
     private IntakeMotor _intake;
     private shooterMotors _shooterMotors;

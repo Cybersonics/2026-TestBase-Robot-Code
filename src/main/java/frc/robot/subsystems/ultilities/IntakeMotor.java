@@ -10,11 +10,13 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
+import edu.wpi.first.networktables.GenericEntry;
 
 
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Constants;
 import frc.robot.Constants.VortexMotorConstants;
 
@@ -24,6 +26,9 @@ public class IntakeMotor {
     private SparkMaxConfig intakeConfig;
     private RelativeEncoder intakeEncoder;
     private final SparkClosedLoopController intakePIClosedLoopController;
+
+    private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
+    private GenericEntry IntakeMotorRPM = tab.add("IntakeRPM" , 1000).getEntry();
 
     public IntakeMotor(){
         Intake = new SparkMax(IntakeCANID, MotorType.kBrushless);
@@ -40,14 +45,13 @@ public class IntakeMotor {
 
         intakeEncoder = Intake.getEncoder();
         intakePIClosedLoopController = Intake.getClosedLoopController();
-        SmartDashboard.putNumber("Intake RPM", 1000);
     }    
     
     public void setIntakeSpeed(){
-        double RPM = SmartDashboard.getNumber("Intake RPM", 1000);
+        double RPM = IntakeMotorRPM.getDouble(1000.0);
         intakePIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
-        SmartDashboard.putNumber("Intake Motor PID Setpoint", Intake.get());
-        SmartDashboard.putNumber("Intake RPM Actual", intakeEncoder.getVelocity());
+        tab.add("Intake RPM Actual", intakeEncoder.getVelocity());
+        
     }
     public void stopIntake(){
         intakePIClosedLoopController.setSetpoint(0, ControlType.kVelocity);

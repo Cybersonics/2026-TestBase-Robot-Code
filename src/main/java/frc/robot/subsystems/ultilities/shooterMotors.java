@@ -11,11 +11,12 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
-
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
+import edu.wpi.first.networktables.GenericEntry;
 
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Constants.VortexMotorConstants;
 
 public class shooterMotors {
@@ -29,6 +30,10 @@ public class shooterMotors {
     private SparkMaxConfig FeederConfig;
     private RelativeEncoder FeederEncoder;
     private final SparkClosedLoopController FeederPIClosedLoopController;
+
+    private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
+    private GenericEntry ShooterMotorRPM = tab.add("ShooterRPM" , 1000).getEntry();
+    private GenericEntry FeederMotorRPM = tab.add("FeederRPM" , 1000).getEntry();
 
     public shooterMotors(){
         // Flywheel setup
@@ -46,7 +51,6 @@ public class shooterMotors {
 
         FlywheelEncoder = Flywheel.getEncoder();
         FlywheelPIClosedLoopController = Flywheel.getClosedLoopController();
-        SmartDashboard.putNumber("Flywheel RPM", 1000);
         // Feeder setup
         Feeder = new SparkMax(FeederCANID, MotorType.kBrushless);
         FeederConfig = new SparkMaxConfig();
@@ -62,14 +66,12 @@ public class shooterMotors {
 
         FeederEncoder = Feeder.getEncoder();
         FeederPIClosedLoopController = Feeder.getClosedLoopController();
-        SmartDashboard.putNumber("Feeder RPM", 1000);
     }    
     
     public void setFlywheelSpeed(){
-        double RPM = SmartDashboard.getNumber("Flywheel RPM", 1000);
+        double RPM = ShooterMotorRPM.getDouble(1000.0);
         FlywheelPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
-        SmartDashboard.putNumber("Flywheel Motor PID Setpoint", Flywheel.get());
-        SmartDashboard.putNumber("Flywheel RPM Actual", FlywheelEncoder.getVelocity());
+        tab.add("Flywheel RPM Actual", FlywheelEncoder.getVelocity());
     }
     public void stopFlywheel(){
         FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
@@ -78,16 +80,17 @@ public class shooterMotors {
         if(Flywheel.get() > 0){
             FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
         }else{
-            double RPM = SmartDashboard.getNumber("Flywheel RPM", 1000);
+            double RPM = ShooterMotorRPM.getDouble(1000.0);
             FlywheelPIClosedLoopController.setSetpoint(RPM, ControlType.kVelocity);
+            tab.add("Flywheel RPM Actual", FlywheelEncoder.getVelocity());
         }
     }
 
     public void setFeederSpeed(){
-        double RPM = SmartDashboard.getNumber("Feeder RPM", 1000);
+        double RPM = FeederMotorRPM.getDouble(1000.0);
         FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
-        SmartDashboard.putNumber("Feeder Motor PID Setpoint", Feeder.get());
-        SmartDashboard.putNumber("Feeder RPM Actual", FeederEncoder.getVelocity());
+        
+        tab.add("Feeder RPM Actual", FeederEncoder.getVelocity());
     }
     public void stopFeeder(){
         FeederPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);

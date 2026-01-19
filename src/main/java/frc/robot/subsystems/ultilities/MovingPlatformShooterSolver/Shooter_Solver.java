@@ -194,16 +194,18 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 
 import java.util.function.Supplier;
 
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Shooter_Solver extends SubsystemBase {
+    private ShuffleboardTab tab = Shuffleboard.getTab("shooterSolver");
     // Network table publisher for trajectory visualization in simulation
     private StructArrayPublisher<Translation3d> trajectoryPublisher;
     // Supplier for current robot pose (x, y, rotation)
@@ -431,7 +433,7 @@ public class Shooter_Solver extends SubsystemBase {
        
         // Required robot rotation accounting for shooter offset mount angle
         double requiredRobotYawRad = shooter_xy_vector_required.getAngle().getRadians() + robotToShooter.get().getRotation().getZ();  
-        SmartDashboard.putNumber(this.shooter_number+"SS required angle RobotRel", Math.toDegrees(requiredRobotYawRad-this.robotPoseGetter.get().getRotation().getRadians()));
+        tab.add(this.shooter_number+"SS required angle RobotRel", Math.toDegrees(requiredRobotYawRad-this.robotPoseGetter.get().getRotation().getRadians()));
 
         // Rate limit the yaw change to prevent sudden jerky movements
         double delta = Math.atan2(Math.sin(requiredRobotYawRad - filteredRequiredRobotYawRad),
@@ -525,9 +527,9 @@ public class Shooter_Solver extends SubsystemBase {
 
         // Return solution or error state
         if (_best_solution.status.equals("Solution Found")) {
-            SmartDashboard.putNumber(this.shooter_number+"SS required yaw", Math.toDegrees(_best_solution.requiredRobotYawRad));
-            SmartDashboard.putNumber(this.shooter_number+"SS required pitch", Math.toDegrees(_best_solution.requiredShooterPitchRad));
-            SmartDashboard.putNumber(this.shooter_number+"SS time of flight", _best_solution.timeOfFlight);
+            tab.add(this.shooter_number+"SS required yaw", Math.toDegrees(_best_solution.requiredRobotYawRad));
+            tab.add(this.shooter_number+"SS required pitch", Math.toDegrees(_best_solution.requiredShooterPitchRad));
+            tab.add(this.shooter_number+"SS time of flight", _best_solution.timeOfFlight);
             
             return _best_solution;
         } else {
@@ -546,7 +548,7 @@ public class Shooter_Solver extends SubsystemBase {
         double timeBeforeSolving = Timer.getFPGATimestamp();
         solveKinematics();
         double timeAfterSolving = Timer.getFPGATimestamp();
-        SmartDashboard.putNumber(this.shooter_number+"SS Solve Time (ms)", (timeAfterSolving - timeBeforeSolving)*1000.0);
+        tab.add(this.shooter_number+"SS Solve Time (ms)", (timeAfterSolving - timeBeforeSolving)*1000.0);
         
         // Safety: disable shooting after watchdog timeout
         if(currentTime - shooting_watchdog > 100){

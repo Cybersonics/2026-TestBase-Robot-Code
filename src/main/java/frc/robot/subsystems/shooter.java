@@ -8,8 +8,10 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.networktables.GenericEntry;
 import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import frc.robot.subsystems.ultilities.MovingPlatformShooterSolver.Shooter_Solver;
 import frc.robot.Constants;
 
@@ -122,8 +124,9 @@ public class shooter {
         /****************************************************************
          * Get Supplier for muzzle velocity from SmartDashboard
         *****************************************************************/
-        SmartDashboard.putNumber("Shooter Solver Muzzle V0", shooterMuzzleV0);
-        Supplier<Double> shooterMuzzleV0Supplier = () -> SmartDashboard.getNumber("Shooter Solver Muzzle V0", shooterMuzzleV0);
+        ShuffleboardTab tab = Shuffleboard.getTab("Main");
+        GenericEntry shooterV0 = tab.add("Shooter Solver Muzzle V0", shooterMuzzleV0).getEntry();
+        Supplier<Double> shooterMuzzleV0Supplier = () ->shooterV0.getDouble(shooterMuzzleV0);
         
         // Create the Shooter_Solver instance
         _Shooter_Solver = Shooter_Solver.getInstance(1,
