@@ -124,7 +124,7 @@ public class shooter {
         /****************************************************************
          * Get Supplier for muzzle velocity from SmartDashboard
         *****************************************************************/
-        ShuffleboardTab tab = Shuffleboard.getTab("Main");
+        ShuffleboardTab tab = Shuffleboard.getTab("shooterSolver");
         GenericEntry shooterV0 = tab.add("Shooter Solver Muzzle V0", shooterMuzzleV0).getEntry();
         Supplier<Double> shooterMuzzleV0Supplier = () ->shooterV0.getDouble(shooterMuzzleV0);
         

@@ -24,6 +24,7 @@ import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.util.PathPlannerLogging;
 import frc.robot.subsystems.shooter;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
@@ -201,8 +202,20 @@ public class RobotContainer {
         this.driverController.a().onTrue(new InstantCommand(()-> _intake.setIntakeSpeed()));
         this.driverController.a().onFalse(new InstantCommand(()-> _intake.stopIntake()));
 
-        this.driverController.rightTrigger().onTrue(new InstantCommand(() -> _shooterMotors.setFeederSpeed()));
-        this.driverController.rightTrigger().onFalse(new InstantCommand(() -> _shooterMotors.stopFeeder()));
+        this.driverController.rightTrigger().onTrue(new InstantCommand(() -> {
+                                                                            _shooterMotors.setFeederSpeed();
+                                                                            if(RobotBase.isSimulation()){
+                                                                                _shooter_subsystem.AllowAiming(true);
+                                                                            }
+
+        }));
+        this.driverController.rightTrigger().onFalse(new InstantCommand(() -> {
+                                                                            _shooterMotors.stopFeeder();
+                                                                            if(RobotBase.isSimulation()){
+                                                                                _shooter_subsystem.AllowAiming(false);
+                                                                            }
+
+        }));
 
         this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.toggleFlywheel()));
 

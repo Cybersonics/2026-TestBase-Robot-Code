@@ -45,12 +45,12 @@ public class IntakeMotor {
 
         intakeEncoder = Intake.getEncoder();
         intakePIClosedLoopController = Intake.getClosedLoopController();
+        tab.addDouble("Intake RPM Actual",()-> intakeEncoder.getVelocity());
     }    
     
     public void setIntakeSpeed(){
         double RPM = IntakeMotorRPM.getDouble(1000.0);
         intakePIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
-        tab.add("Intake RPM Actual", intakeEncoder.getVelocity());
         
     }
     public void stopIntake(){

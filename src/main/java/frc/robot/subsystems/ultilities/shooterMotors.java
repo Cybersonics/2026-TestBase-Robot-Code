@@ -66,12 +66,15 @@ public class shooterMotors {
 
         FeederEncoder = Feeder.getEncoder();
         FeederPIClosedLoopController = Feeder.getClosedLoopController();
+
+        tab.addDouble("Flywheel RPM Actual", ()-> FlywheelEncoder.getVelocity());
+        tab.addDouble("Feeder RPM Actual", ()-> FeederEncoder.getVelocity());
     }    
     
     public void setFlywheelSpeed(){
         double RPM = ShooterMotorRPM.getDouble(1000.0);
         FlywheelPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
-        tab.add("Flywheel RPM Actual", FlywheelEncoder.getVelocity());
+        
     }
     public void stopFlywheel(){
         FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
@@ -82,7 +85,6 @@ public class shooterMotors {
         }else{
             double RPM = ShooterMotorRPM.getDouble(1000.0);
             FlywheelPIClosedLoopController.setSetpoint(RPM, ControlType.kVelocity);
-            tab.add("Flywheel RPM Actual", FlywheelEncoder.getVelocity());
         }
     }
 
@@ -90,7 +92,6 @@ public class shooterMotors {
         double RPM = FeederMotorRPM.getDouble(1000.0);
         FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
         
-        tab.add("Feeder RPM Actual", FeederEncoder.getVelocity());
     }
     public void stopFeeder(){
         FeederPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);

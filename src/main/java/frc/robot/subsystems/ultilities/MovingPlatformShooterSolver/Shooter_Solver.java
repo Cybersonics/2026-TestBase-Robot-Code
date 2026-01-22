@@ -191,11 +191,11 @@ import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.networktables.GenericEntry;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.math.geometry.Translation2d;
-
-
+import java.util.Random;
 import java.util.function.Supplier;
 
 import edu.wpi.first.wpilibj.RobotBase;
@@ -205,6 +205,7 @@ import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Shooter_Solver extends SubsystemBase {
+    private Random random = new Random();
     private ShuffleboardTab tab = Shuffleboard.getTab("shooterSolver");
     // Network table publisher for trajectory visualization in simulation
     private StructArrayPublisher<Translation3d> trajectoryPublisher;
@@ -240,6 +241,10 @@ public class Shooter_Solver extends SubsystemBase {
     private int ball_index = 0;
     // Timestamp of the last shot in simulation
     private double last_shot_time = 0.0;
+    // for shuffleboard
+    private double SSRequiredAngleRobotrel = 0;
+    private double solve_time = 0;
+    private GenericEntry simulatedV0NoiseSTD;
 
     // Internal class representing a projectile trajectory solution
     private static class Trajectory {
@@ -328,6 +333,14 @@ public class Shooter_Solver extends SubsystemBase {
         NetworkTableInstance.getDefault()
             .getStructArrayTopic("trajectoryvis" + number, Translation3d.struct)
             .publish();
+
+        tab.addDouble(this.shooter_number+"SS required angle RobotRel", (() -> this.SSRequiredAngleRobotrel));
+        tab.addDouble(this.shooter_number+"SS required yaw",   (()->Math.toDegrees(_best_solution.requiredRobotYawRad)));
+        tab.addDouble(this.shooter_number+"SS required pitch", (()->Math.toDegrees(_best_solution.requiredShooterPitchRad)));
+        tab.addDouble(this.shooter_number+"SS time of flight", (()->_best_solution.timeOfFlight));
+        tab.addDouble(this.shooter_number+"SS Solve Time (ms)", ()->this.solve_time);
+        simulatedV0NoiseSTD = tab.add("Sim MuzzleV0 STD", 0.2).getEntry();
+        
     }
     
     // Factory method for creating solver instances
@@ -433,8 +446,7 @@ public class Shooter_Solver extends SubsystemBase {
        
         // Required robot rotation accounting for shooter offset mount angle
         double requiredRobotYawRad = shooter_xy_vector_required.getAngle().getRadians() + robotToShooter.get().getRotation().getZ();  
-        tab.add(this.shooter_number+"SS required angle RobotRel", Math.toDegrees(requiredRobotYawRad-this.robotPoseGetter.get().getRotation().getRadians()));
-
+        this.SSRequiredAngleRobotrel = Math.toDegrees(requiredRobotYawRad-this.robotPoseGetter.get().getRotation().getRadians());
         // Rate limit the yaw change to prevent sudden jerky movements
         double delta = Math.atan2(Math.sin(requiredRobotYawRad - filteredRequiredRobotYawRad),
                                   Math.cos(requiredRobotYawRad - filteredRequiredRobotYawRad));
@@ -463,18 +475,19 @@ public class Shooter_Solver extends SubsystemBase {
             if(this.shooting_permisive == true && (Timer.getFPGATimestamp() - last_shot_time) > 0.05){
                 // Store initial position and velocity for trajectory visualization
                 trajectoryvis[ball_index] = new Translation3d(shooterPoseWorld.getX(), shooterPoseWorld.getY()-Units.inchesToMeters(5), shooterPoseWorld.getZ());
+                double randomVelocityNoise = random.nextGaussian(1,simulatedV0NoiseSTD.getDouble(0.2));
                 trajectoryvis_prime[ball_index] = new Translation3d(
-                    shooterVelocityCheck.getX(),
-                    shooterVelocityCheck.getY(),
-                    shooterVelocityCheck.getZ()
+                    shooterVelocityCheck.getX()*randomVelocityNoise,
+                    shooterVelocityCheck.getY()*randomVelocityNoise,
+                    shooterVelocityCheck.getZ()*randomVelocityNoise
                 );
-                
+                randomVelocityNoise = random.nextGaussian(1,simulatedV0NoiseSTD.getDouble(.2));
                 // Add second trajectory for dual shooter visualization
                 trajectoryvis[ball_index+1] = new Translation3d(shooterPoseWorld.getX(), shooterPoseWorld.getY()+Units.inchesToMeters(5), shooterPoseWorld.getZ());
                 trajectoryvis_prime[ball_index+1] = new Translation3d(
-                    shooterVelocityCheck.getX(),
-                    shooterVelocityCheck.getY(),
-                    shooterVelocityCheck.getZ()
+                    shooterVelocityCheck.getX()*randomVelocityNoise,
+                    shooterVelocityCheck.getY()*randomVelocityNoise,
+                    shooterVelocityCheck.getZ()*randomVelocityNoise
                 );
                 ball_index = (ball_index + 2) % num_balls_vis;
 
@@ -527,9 +540,7 @@ public class Shooter_Solver extends SubsystemBase {
 
         // Return solution or error state
         if (_best_solution.status.equals("Solution Found")) {
-            tab.add(this.shooter_number+"SS required yaw", Math.toDegrees(_best_solution.requiredRobotYawRad));
-            tab.add(this.shooter_number+"SS required pitch", Math.toDegrees(_best_solution.requiredShooterPitchRad));
-            tab.add(this.shooter_number+"SS time of flight", _best_solution.timeOfFlight);
+            
             
             return _best_solution;
         } else {
@@ -548,7 +559,8 @@ public class Shooter_Solver extends SubsystemBase {
         double timeBeforeSolving = Timer.getFPGATimestamp();
         solveKinematics();
         double timeAfterSolving = Timer.getFPGATimestamp();
-        tab.add(this.shooter_number+"SS Solve Time (ms)", (timeAfterSolving - timeBeforeSolving)*1000.0);
+        this.solve_time = (timeAfterSolving - timeBeforeSolving)*1000.0;
+        
         
         // Safety: disable shooting after watchdog timeout
         if(currentTime - shooting_watchdog > 100){

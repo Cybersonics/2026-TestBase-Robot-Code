@@ -388,6 +388,11 @@ public class Drive extends SubsystemBase {
         NetworkTableInstance.getDefault()
             .getStructArrayTopic("modules", SwerveModuleState.struct)
             .publish();
+        // Pose2d RobotPose = robotPoseEstimate.getEstimatedPosition();
+        tab.addDouble("x_field",     () -> robotPoseEstimate.getEstimatedPosition().getX());
+        tab.addDouble("y_field",     () -> robotPoseEstimate.getEstimatedPosition().getY());
+        tab.addDouble("theta_field", () -> robotPoseEstimate.getEstimatedPosition().getRotation().getDegrees());
+        getSteerEncoderVal();
     
     }
     // ================================================================================================
@@ -421,10 +426,7 @@ public class Drive extends SubsystemBase {
 
         // Publish pose data to PathPlanner and Shuffleboard
         PPLibTelemetry.setCurrentPose(getPose());
-        Pose2d RobotPose = robotPoseEstimate.getEstimatedPosition();
-        tab.add("x_field", RobotPose.getX());
-        tab.add("y_field", RobotPose.getY());
-        tab.add("theta_field", RobotPose.getRotation().getDegrees());
+        Shuffleboard.update();
     }
 
     // Convert field-relative speeds to module commands for autonomous
@@ -474,12 +476,10 @@ public class Drive extends SubsystemBase {
                 directOmega = false;
             }
         }
-        tab.add("angle Command", angleCommand/Math.PI*180);
 
         // Calculate rotational error and apply proportional control
         angleErr = MathUtil.angleModulus(this.angleCommand - this.getPose().getRotation().getRadians());
         DangleErr = angleErr - lastAngleError;
-        tab.add("angle error", angleErr/Math.PI*180);
         
         if(directOmega || RobotBase.isSimulation()){
             omega_out = omega;
@@ -488,7 +488,6 @@ public class Drive extends SubsystemBase {
             omega_out = angleErr * 4;
         }
         
-        tab.add("omegaOut", omega_out);
         
         // Calculate kinematics values for each module
         omegaL2 = omega_out * (DriveConstants.FrameConstants.kWheelBase / 2.0);
@@ -500,8 +499,6 @@ public class Drive extends SubsystemBase {
         B = strafe + omegaL2;
         C = forward - omegaW2;
         D = forward + omegaW2;
-        tab.add("omegaL2", omegaL2);
-        tab.add("omegaW2", omegaW2);
         // Calculate required module drive speeds from kinematics
         speedFL = speed(B, C);
         speedBL = speed(A, C);
@@ -745,10 +742,10 @@ public class Drive extends SubsystemBase {
     
     // Publish steer encoder values to shuffleboard for debugging
     public void getSteerEncoderVal() {
-        tab.add("angleLF", frontLeft.getTurningPosition());
-        tab.add("angleRF", frontRight.getTurningPosition());
-        tab.add("angleLB", backLeft.getTurningPosition());
-        tab.add("angleRB", backRight.getTurningPosition());
+        tab.addDouble("angleLF",() -> frontLeft.getTurningPosition());
+        tab.addDouble("angleRF",() -> frontRight.getTurningPosition());
+        tab.addDouble("angleLB",() -> backLeft.getTurningPosition());
+        tab.addDouble("angleRB",() -> backRight.getTurningPosition());
     }
 
     // Get position of each swerve module (used for odometry)
