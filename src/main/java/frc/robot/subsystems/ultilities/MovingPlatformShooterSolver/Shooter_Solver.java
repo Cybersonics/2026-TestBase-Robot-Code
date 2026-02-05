@@ -443,7 +443,9 @@ public class Shooter_Solver extends SubsystemBase {
         Translation2d vector_xy_required = new Translation2d(vx_mag_required, 0).rotateBy(new Rotation2d(requiredYawWorld));
         // Remove shooter velocity to get required velocity from shooter mechanism
         Translation2d shooter_xy_vector_required = vector_xy_required.minus(new Translation2d(shooterVelWorld.getX(), shooterVelWorld.getY()));
-       
+        if(shooter_xy_vector_required.getSquaredNorm() <=0){
+            return 1e8;
+        }
         // Required robot rotation accounting for shooter offset mount angle
         double requiredRobotYawRad = shooter_xy_vector_required.getAngle().getRadians() + robotToShooter.get().getRotation().getZ();  
         this.SSRequiredAngleRobotrel = Math.toDegrees(requiredRobotYawRad-this.robotPoseGetter.get().getRotation().getRadians());

@@ -1,5 +1,7 @@
 package frc.robot.subsystems.Locomotion;
 
+import com.revrobotics.spark.config.SparkParameters;
+
 /*
  * 
  *   DRIVE SUBSYSTEM: Swerve Kinematics, Pose Estimation, and Sensor Fusion                                   
@@ -301,6 +303,7 @@ public class Drive extends SubsystemBase {
     private double maxSpeed;
     @SuppressWarnings("unused")
     private double lastInputTime = 0;
+    private double input_velocity_magnitude = 0;
 
     // ================================================================================================
     //
@@ -388,10 +391,18 @@ public class Drive extends SubsystemBase {
         NetworkTableInstance.getDefault()
             .getStructArrayTopic("modules", SwerveModuleState.struct)
             .publish();
-        // Pose2d RobotPose = robotPoseEstimate.getEstimatedPosition();
+            // Pose2d RobotPose = robotPoseEstimate.getEstimatedPosition();
         tab.addDouble("x_field",     () -> robotPoseEstimate.getEstimatedPosition().getX());
         tab.addDouble("y_field",     () -> robotPoseEstimate.getEstimatedPosition().getY());
         tab.addDouble("theta_field", () -> robotPoseEstimate.getEstimatedPosition().getRotation().getDegrees());
+        this.input_velocity_magnitude = 0;
+        tab.addDouble("input V_Mag", () -> this.input_velocity_magnitude);
+        tab.addDouble("output_V_mag", ()-> {
+            var speeds = this.getSpeedsWorld();
+            return Math.sqrt(Math.pow(speeds.vxMetersPerSecond, 2)+
+                             Math.pow(speeds.vyMetersPerSecond, 2));
+        });
+        
         getSteerEncoderVal();
     
     }
@@ -450,14 +461,14 @@ public class Drive extends SubsystemBase {
     // Core input processing: convert command values to swerve module states
     public void processInput(double forward, double strafe, double omega, boolean deadStick, boolean directOmega, boolean useAngleCommandForOmega) {
         double dt = 0.02;
-    
+        
         // Reset input if dead stick engaged
         if(deadStick){
             forward = 0;
             strafe = 0;
             this.angleCommand = getPose().getRotation().getRadians();
         }
-        
+        this.input_velocity_magnitude = Math.sqrt(forward*forward + strafe*strafe);
         this._driveCorrect = false;
         
         // Calculate angle command from angular velocity or direct angle

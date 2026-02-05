@@ -108,8 +108,8 @@ public class RobotContainer {
         /****************************************************************
          * Initialize Motor Subsystems
          *****************************************************************/
-        _intake = new IntakeMotor();
-        _shooterMotors = new shooterMotors();
+        // _intake = new IntakeMotor();
+        // _shooterMotors = new shooterMotors();
 
         _shooter_subsystem = shooter.getInstance(robotPoseSupplier, robotVelocitySupplier);
         Supplier<Double> ShooterSolverYawSupplier = () -> _shooter_subsystem.getRobotRequiredYawRad();
@@ -199,25 +199,25 @@ public class RobotContainer {
         this.driverController.b().onTrue(new InstantCommand(() -> _drive.resetPoseRotation())); // changed this to reset pose rotation, so that field centric can tie to pose info
         this.driverController.start().onTrue(new InstantCommand(() -> toggleCameraPoseUpdate())); // added this to give   driver a means of disabling camera updates IE bad camera
         
-        this.driverController.a().onTrue(new InstantCommand(()-> _intake.setIntakeSpeed()));
-        this.driverController.a().onFalse(new InstantCommand(()-> _intake.stopIntake()));
+        // this.driverController.a().onTrue(new InstantCommand(()-> _intake.setIntakeSpeed()));
+        // this.driverController.a().onFalse(new InstantCommand(()-> _intake.stopIntake()));
 
         this.driverController.rightTrigger().onTrue(new InstantCommand(() -> {
-                                                                            _shooterMotors.setFeederSpeed();
+                                                                            // _shooterMotors.setFeederSpeed();
                                                                             if(RobotBase.isSimulation()){
                                                                                 _shooter_subsystem.AllowAiming(true);
                                                                             }
 
         }));
         this.driverController.rightTrigger().onFalse(new InstantCommand(() -> {
-                                                                            _shooterMotors.stopFeeder();
+                                                                            // _shooterMotors.stopFeeder();
                                                                             if(RobotBase.isSimulation()){
                                                                                 _shooter_subsystem.AllowAiming(false);
                                                                             }
 
         }));
 
-        this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.toggleFlywheel()));
+        // this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.toggleFlywheel()));
 
     }
     /****************************************************************

@@ -89,7 +89,10 @@ public class SwerveModule extends SubsystemBase {
         // you
         // may need to tune them for your own robot!
         driveConfig.closedLoop.pid(ModuleConstants.kDrivingP, ModuleConstants.kDrivingI, ModuleConstants.kDrivingD);
-        
+        // driveConfig.closedLoop.feedForward.sva(.1, 3, 0.05);
+        // driveConfig.closedLoop.feedForward.kV(3);
+        // driveConfig.closedLoop.feedForward.kA(.05);
+
         driveConfig.closedLoop.outputRange(ModuleConstants.kDrivingMinOutput,
                 ModuleConstants.kDrivingMaxOutput);
 

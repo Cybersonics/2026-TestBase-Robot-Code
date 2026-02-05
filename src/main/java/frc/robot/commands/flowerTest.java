@@ -246,12 +246,9 @@ public class flowerTest extends Command {
 
     try {
       // Load evaluation paths from PathPlanner files
-      paths.add(PathPlannerPath.fromPathFile("W_1"));
-      paths.add(PathPlannerPath.fromPathFile("W_2"));
-      paths.add(PathPlannerPath.fromPathFile("W_3"));
-      paths.add(PathPlannerPath.fromPathFile("W_4"));
-      paths.add(PathPlannerPath.fromPathFile("W_5"));
-      paths.add(PathPlannerPath.fromPathFile("W_6"));
+      paths.add(PathPlannerPath.fromPathFile("PID_1"));
+      paths.add(PathPlannerPath.fromPathFile("PID_2"));
+      
 
       // Verify correct number of paths loaded
       if (paths.size() != NUM_PATHS) {
