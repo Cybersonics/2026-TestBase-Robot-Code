@@ -461,7 +461,11 @@ public class Drive extends SubsystemBase {
     // Core input processing: convert command values to swerve module states
     public void processInput(double forward, double strafe, double omega, boolean deadStick, boolean directOmega, boolean useAngleCommandForOmega) {
         double dt = 0.02;
-        
+        if(ShooterSolverSolutionFoundSupplier.get()){
+            useAngleCommandForOmega = true;
+            omega = ShooterSolverYawSupplier.get();
+            deadStick = false;
+        }
         // Reset input if dead stick engaged
         if(deadStick){
             forward = 0;

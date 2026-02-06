@@ -204,16 +204,16 @@ public class RobotContainer {
 
         this.driverController.rightTrigger().onTrue(new InstantCommand(() -> {
                                                                             // _shooterMotors.setFeederSpeed();
-                                                                            if(RobotBase.isSimulation()){
+                                                                            // if(RobotBase.isSimulation()){
                                                                                 _shooter_subsystem.AllowAiming(true);
-                                                                            }
+                                                                            // }
 
         }));
         this.driverController.rightTrigger().onFalse(new InstantCommand(() -> {
                                                                             // _shooterMotors.stopFeeder();
-                                                                            if(RobotBase.isSimulation()){
+                                                                            // if(RobotBase.isSimulation()){
                                                                                 _shooter_subsystem.AllowAiming(false);
-                                                                            }
+                                                                            // }
 
         }));
 
