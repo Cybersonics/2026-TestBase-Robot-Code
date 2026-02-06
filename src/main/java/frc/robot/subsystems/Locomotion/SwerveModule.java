@@ -22,6 +22,7 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.pathplanner.lib.config.ModuleConfig;
 import com.revrobotics.AbsoluteEncoder;
 
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -88,10 +89,7 @@ public class SwerveModule extends SubsystemBase {
         // Set the PID gains for the driving motor. Note these are example gains, and
         // you
         // may need to tune them for your own robot!
-        driveConfig.closedLoop.pid(ModuleConstants.kDrivingP, ModuleConstants.kDrivingI, ModuleConstants.kDrivingD);
-        // driveConfig.closedLoop.feedForward.sva(.1, 3, 0.05);
-        // driveConfig.closedLoop.feedForward.kV(3);
-        // driveConfig.closedLoop.feedForward.kA(.05);
+        driveConfig.closedLoop.pidf(ModuleConstants.kDrivingP, ModuleConstants.kDrivingI, ModuleConstants.kDrivingD,ModuleConstants.kDrivingFF);
 
         driveConfig.closedLoop.outputRange(ModuleConstants.kDrivingMinOutput,
                 ModuleConstants.kDrivingMaxOutput);
@@ -138,7 +136,7 @@ public class SwerveModule extends SubsystemBase {
         // Create the built in motor encoders
         driveMotorEncoder = driveMotor.getEncoder();
         drivePIDController = driveMotor.getClosedLoopController();
-
+        
         // Create the built in motor encoders
         steerMotorEncoder = steerMotor.getAbsoluteEncoder();
         steerPIDController = steerMotor.getClosedLoopController();

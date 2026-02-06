@@ -120,10 +120,10 @@ public class RobotContainer {
          *****************************************************************/
         _cameras.add(new Camera(Constants.CameraConstants.CAMERA1.getName(),
                 Constants.CameraConstants.CAMERA1.getRobotToCamera(),
-                _drive::addVisionMeasurement));
+                _drive::addVisionMeasurement,_drive::getPose));
         _cameras.add(new Camera(Constants.CameraConstants.CAMERA2.getName(),
                 Constants.CameraConstants.CAMERA2.getRobotToCamera(),
-                _drive::addVisionMeasurement));
+                _drive::addVisionMeasurement,_drive::getPose));
         
         
          /****************************************************************
@@ -273,6 +273,7 @@ public class RobotContainer {
     @SuppressWarnings("unused")
     private void toggleCameraPoseUpdate() {
         this.cameras_paused = !this.cameras_paused;
+        // System.out.printf("Cameras paused = %b", this.cameras_paused);
         for (var camera : _cameras) {
             camera.pause_periodic(this.cameras_paused);
         }

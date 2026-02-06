@@ -3,9 +3,10 @@
   "robotLength": 0.55,
   "holonomicMode": true,
   "pathFolders": [
-    "collect and shoot",
+    "ramp testing",
     "PID Tuning",
-    "Shoot back to our side"
+    "Shoot back to our side",
+    "collect and shoot"
   ],
   "autoFolders": [
     "Calibration Autos"

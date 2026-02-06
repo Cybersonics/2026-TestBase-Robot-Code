@@ -149,9 +149,10 @@ public class Camera extends SubsystemBase {
     // Standard deviation for multiple AprilTag detections (lower uncertainty)
     public static final Matrix<N3, N1> kMultiTagStdDevs = VecBuilder.fill(.5, .5, 1);
 
-    public Camera(String cameraName, Transform3d robotToCam_in, EstimateConsumer estconsumer) {
+    public Camera(String cameraName, Transform3d robotToCam_in, EstimateConsumer estconsumer,Supplier<Pose2d> robotPoseGetter) {
         // System.out.printf("before %s\n", cameraName);
         // Initialize PhotonVision camera connection
+        this.robotPoseGetter = robotPoseGetter;
         this.camera = new PhotonCamera(cameraName);
         System.out.printf("in %s\n", cameraName);
         this.name = cameraName;
@@ -166,12 +167,13 @@ public class Camera extends SubsystemBase {
         NetworkTableInstance.getDefault()
             .getStructArrayTopic("newTransform" + name, Translation3d.struct)
             .publish();
+        System.out.println("out of cam");
     }
 
-    public static Camera getInstance(String cameraName, Transform3d robotToCam, EstimateConsumer estConsumer) {
+    public static Camera getInstance(String cameraName, Transform3d robotToCam, EstimateConsumer estConsumer,Supplier<Pose2d> robotPoseGetter) {
         // Create singleton instance on first call
         if (instance == null) {
-            instance = new Camera(cameraName, robotToCam, estConsumer);
+            instance = new Camera(cameraName, robotToCam, estConsumer,robotPoseGetter);
         }
         return instance;
     }
@@ -194,19 +196,24 @@ public class Camera extends SubsystemBase {
         if (this.periodic_paused) {
             return;
         }
-
         Optional<EstimatedRobotPose> visionEst = Optional.empty();
         // Process all new camera frames since last update
         for (var change : camera.getAllUnreadResults()) {
             // Skip frames with no detected AprilTags
             if(!change.hasTargets()){
+                
+                // System.out.println("camera_periodic");
                 continue;
             }
             // Skip frames without multi-tag detection results
-            if(!change.multitagResult.isPresent()){
+            if(change.multitagResult.isPresent()){
                 visionEst = photonPoseEstimator.estimateCoprocMultiTagPose(change);
+                // System.out.println(change.getBestTarget().fiducialId);
+                // System.out.println(visionEst.toString());
             }else{
                 visionEst = photonPoseEstimator.estimateLowestAmbiguityPose(change);
+                // System.out.println(change.getBestTarget().fiducialId);
+                // System.out.println(visionEst.toString());
             }
             
             // Estimate robot pose from detected AprilTags
