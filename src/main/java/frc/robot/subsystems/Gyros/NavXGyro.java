@@ -1,22 +1,26 @@
-package frc.robot.subsystems.ultilities.Gyros;
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
 
-import com.ctre.phoenix6.hardware.Pigeon2;
+package frc.robot.subsystems.Gyros;
+
 // import frc.robot.subsystems.Gyro;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants.DriveConstants;
+import com.studica.frc.AHRS;
+import com.studica.frc.AHRS.NavXComType;
 
-public class PigeonGyro extends SubsystemBase implements Gyro {
+import edu.wpi.first.math.geometry.Rotation2d;
 
-    private static PigeonGyro instance;
+public class NavXGyro extends SubsystemBase implements Gyro {
 
-    public static Pigeon2 pigeon;
+    private static NavXGyro instance;
+    public static AHRS navX;
     public static double zeroHeading;
     public static double zeroAngle;
 
-    /** Creates a new PigeonGyro. */
-    private PigeonGyro() {
-        pigeon = new Pigeon2(DriveConstants.PigeonCANId);
+    /** Creates a new NavXGyro. */
+    private NavXGyro() {
+        navX = new AHRS(NavXComType.kMXP_SPI);
 
         zeroHeading = getGyroHeading();
         zeroAngle = getGyroAngle();
@@ -27,32 +31,32 @@ public class PigeonGyro extends SubsystemBase implements Gyro {
 
     public static Gyro getInstance() {
         if (instance == null) {
-            instance = new PigeonGyro();
+            instance = new NavXGyro();
         }
         return instance;
     }
 
     @Override
     public double getGyroHeading() {
-        double heading = pigeon.getYaw().getValueAsDouble();
+        double heading = -navX.getFusedHeading();
         return heading;
     }
 
     @Override
     public double getGyroAngle() {
-        double angle = pigeon.getYaw().getValueAsDouble();
+        double angle = -navX.getAngle();
         return angle;
     }
 
     @Override
     public void setGyroAngleOffset(double offset) {
-        pigeon.setYaw(offset);
+        navX.setAngleAdjustment(offset);
     }
 
     @Override
     public void zeroGyroHeading() {
         // navX.zeroYaw();
-        pigeon.reset();
+        navX.reset();
         zeroHeading = getGyroHeading();
         zeroAngle = getGyroAngle();
         System.out.println("ZeroHeading: " + zeroHeading);
@@ -71,8 +75,8 @@ public class PigeonGyro extends SubsystemBase implements Gyro {
 
     @Override
     public Rotation2d getGyroRotation2D() {
-        return pigeon.getRotation2d();
-        // return Rotation2d.fromDegrees(getHeading());
+        // return Rotation2d.fromDegrees(navX.getAngle());
+        return Rotation2d.fromDegrees(-navX.getAngle());
     }
 
     /*
@@ -84,7 +88,6 @@ public class PigeonGyro extends SubsystemBase implements Gyro {
      */
     @Override
     public double getHeading() {
-        // return Math.IEEEremainder(-getNavAngle(), 360);
         return Math.IEEEremainder(getGyroAngle(), 360);
     }
 
@@ -95,6 +98,6 @@ public class PigeonGyro extends SubsystemBase implements Gyro {
 
     @Override
     public double getPitchAngle() {
-        return pigeon.getPitch().getValueAsDouble();
+        return navX.getPitch();
     }
 }

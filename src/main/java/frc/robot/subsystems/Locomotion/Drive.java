@@ -160,9 +160,9 @@ import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.DriveConstants.FrameConstants;
 import frc.robot.Constants.DriveConstants.ModuleConstants;
 import frc.robot.commands.TunableHolonomicController;
-import frc.robot.commands.flowerTest;
-import frc.robot.subsystems.ultilities.FollowPathCommand103;
-import frc.robot.subsystems.ultilities.Gyros.Gyro;
+import frc.robot.commands.FollowPathCommand103;
+import frc.robot.commands.GeneticPP_PIDTuning;
+import frc.robot.subsystems.Gyros.Gyro;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
@@ -225,7 +225,7 @@ public class Drive extends SubsystemBase {
     // Supplier for shooter solver yaw requirement
     private Supplier<Double> ShooterSolverYawSupplier;
     // Supplier for shooter solver solution validity
-    private Supplier<Boolean> ShooterSolverSolutionFoundSupplier;
+    private Supplier<Boolean> AutoAimRequestedFlag;
     // Flag indicating shooter solver is providing valid commands
     private boolean _driveCorrect = false;
 
@@ -238,7 +238,7 @@ public class Drive extends SubsystemBase {
     // Previous angle error for derivative calculation
     private double lastAngleError = 0;
     // PID tuning utility reference
-    public flowerTest PID_TUNING;
+    public GeneticPP_PIDTuning PID_TUNING;
     
     // Previous module speeds for acceleration calculation
     private double lastSpeedFL, lastSpeedFR, lastSpeedBL, lastSpeedBR;
@@ -459,11 +459,11 @@ public class Drive extends SubsystemBase {
     }
     
     // Core input processing: convert command values to swerve module states
-    public void processInput(double forward, double strafe, double omega, boolean deadStick, boolean directOmega, boolean useAngleCommandForOmega) {
+    public void processInput(double forward, double strafe, double omegain_or_anglein, boolean deadStick, boolean directOmega, boolean useAngleCommandNotOmega) {
         double dt = 0.02;
-        if(ShooterSolverSolutionFoundSupplier.get()){
-            useAngleCommandForOmega = true;
-            omega = ShooterSolverYawSupplier.get();
+        if(AutoAimRequestedFlag.get()){ // if Trigger is pulled to auto aim, use shooter solver yaw as angle command instead of supplying an omega
+            useAngleCommandNotOmega = true;
+            omegain_or_anglein = ShooterSolverYawSupplier.get();
             deadStick = false;
         }
         // Reset input if dead stick engaged
@@ -476,14 +476,14 @@ public class Drive extends SubsystemBase {
         this._driveCorrect = false;
         
         // Calculate angle command from angular velocity or direct angle
-        if(useAngleCommandForOmega){
-            this.angleCommand = omega;
+        if(useAngleCommandNotOmega){
+            this.angleCommand = omegain_or_anglein;
         }else{
-            this.angleCommand = MathUtil.angleModulus(this.angleCommand + 0.02*omega*0.6);
+            this.angleCommand = MathUtil.angleModulus(this.angleCommand + 0.02*omegain_or_anglein*0.6);
         }
         
         // Override angle command with shooter solver if available
-        if(this.ShooterSolverSolutionFoundSupplier.get()){
+        if(this.AutoAimRequestedFlag.get()){
             double solverYaw = this.ShooterSolverYawSupplier.get();
             if(!Double.isNaN(solverYaw)){
                 this.angleCommand = solverYaw;
@@ -497,7 +497,7 @@ public class Drive extends SubsystemBase {
         DangleErr = angleErr - lastAngleError;
         
         if(directOmega || RobotBase.isSimulation()){
-            omega_out = omega;
+            omega_out = omegain_or_anglein;
         }else{
             // P control for angle: gain of 4 rad/s per radian error
             omega_out = angleErr * 4;
@@ -630,7 +630,7 @@ public class Drive extends SubsystemBase {
         robotPoseEstimate.addVisionMeasurement(poseEst, timestamp, stdDevs);    
     }
 
-    public void addPIDTUNING(flowerTest PIDTUN){
+    public void addPIDTUNING(GeneticPP_PIDTuning PIDTUN){
         this.PID_TUNING = PIDTUN;
     }
     public void startPIDTuning(boolean run){
@@ -641,9 +641,9 @@ public class Drive extends SubsystemBase {
     }
     // Link shooter solver to drive for auto-aiming
     public void setup_shooter_solver_link(Supplier<Double> ShooterSolverYawSupplier,
-        Supplier<Boolean> ShooterSolverSolutionFoundSupplier){
+        Supplier<Boolean> AutoAimRequestedFlag){
         this.ShooterSolverYawSupplier = ShooterSolverYawSupplier;
-        this.ShooterSolverSolutionFoundSupplier = ShooterSolverSolutionFoundSupplier;
+        this.AutoAimRequestedFlag = AutoAimRequestedFlag;
     }
 
     // ================================================================================================

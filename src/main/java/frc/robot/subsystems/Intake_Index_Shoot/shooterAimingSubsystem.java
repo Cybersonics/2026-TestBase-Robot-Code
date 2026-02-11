@@ -1,4 +1,4 @@
-package frc.robot.subsystems;
+package frc.robot.subsystems.Intake_Index_Shoot;
 
 import java.util.function.Supplier;
 
@@ -12,33 +12,60 @@ import edu.wpi.first.networktables.GenericEntry;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
-import frc.robot.subsystems.ultilities.MovingPlatformShooterSolver.Shooter_Solver;
 import frc.robot.Constants;
 
 /****************************************************************
  * Shooter Subsystem Definition
 *****************************************************************/
-public class shooter {
+public class shooterAimingSubsystem {
     /****************************************************************
      * Shooter Solver Instance
     *****************************************************************/
-    private Shooter_Solver _Shooter_Solver;
+    private aimingCalculator _Shooter_Solver;
     private Pose3d targetPose = Constants.HopperPose;   
     /****************************************************************
      * Supplier definitions
     *****************************************************************/
     private Supplier<Pose2d> robotPoseSupplier;
+    private boolean PosePredictionFaulted = false; // if true, will cause the shooter solver to pause pose prediction and use last known pose. Used to prevent pose prediction from going crazy when camera updates are paused.
     @SuppressWarnings("unused")
     private Supplier<Transform2d> robotVelocitySupplier;
+    
+    /****************************************************************
+     *  Backup Pose Definitions 
+    ****************************************************************/
+   // TODO: get backup poses working
+    private Pose2d BackupPoses[] = {new Pose2d(), new Pose2d(), new Pose2d()};
+    public int backupPoseIndex = 0;
 
     /****************************************************************
      *  Initialization Functions
     *****************************************************************/
-    public shooter(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier){
+    public shooterAimingSubsystem(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier){
         setupShooterSolver(robotPoseSupplier, robotVelocitySupplier);
+        setup_BackupPoses();
     }
-    public static shooter getInstance(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier){
-        return new shooter(robotPoseSupplier, robotVelocitySupplier);
+    public static shooterAimingSubsystem getInstance(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier){
+        return new shooterAimingSubsystem(robotPoseSupplier, robotVelocitySupplier);
+    }
+    public void setup_BackupPoses(){
+
+        var alliance = DriverStation.getAlliance();
+        
+        // Initialize with identity transform (no change for Blue alliance)
+        Transform3d allianceTransform = new Transform3d(new Translation3d(0,0,0), new Rotation3d(0,0,0));
+        
+        // Apply Red alliance coordinate transform if applicable
+        if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
+            System.out.println("Red Alliance Target Transform Applied");
+            allianceTransform = Constants.RED_ALLIANCE_COORDINATE_TRANSFORM;
+        }
+
+        for(int i = 0; i < BackupPoses.length; i++){
+            Transform3d fieldPoseTransform3d = new Transform3d(new Translation3d(BackupPoses[i].getTranslation()), new Rotation3d(0,0,0));
+            fieldPoseTransform3d = allianceTransform.plus(fieldPoseTransform3d);
+            BackupPoses[i] = new Pose2d(fieldPoseTransform3d.getTranslation().toTranslation2d(), fieldPoseTransform3d.getRotation().toRotation2d());
+        }
     }
     /****************************************************************
      * Used to change the target pose, with transform based on alliance
@@ -83,12 +110,13 @@ public class shooter {
         if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
             isRed = true;
         }
-        // if within the local zone, target hopper, else target nearfield left or right based on which side of the field the robot is on
-        if((!isRed &&  robotPoseSupplier.get().getX() < Constants.LOCAL_ZONE_X_LIMIT) || (isRed && (robotPoseSupplier.get().getX() > (Constants.FIELD_LENGTH - Constants.LOCAL_ZONE_X_LIMIT)))){
-            this.change_target(Constants.HopperPose);
+        Pose2d currentPose = robotPoseSupplier.get();
         
+        // if within the local zone, target hopper, else target nearfield left or right based on which side of the field the robot is on
+        if((!isRed &&  currentPose.getX() < Constants.LOCAL_ZONE_X_LIMIT) || (isRed && (currentPose.getX() > (Constants.FIELD_LENGTH - Constants.LOCAL_ZONE_X_LIMIT)))){
+            this.change_target(Constants.HopperPose);
         }else{ // if outside local zone, shoot home nearfield based on which side of the field the robot is on
-            if((!isRed && robotPoseSupplier.get().getY() > Constants.FIELD_WIDTH/2 ) || (isRed && (robotPoseSupplier.get().getY() < (Constants.FIELD_WIDTH/2)))){
+            if((!isRed && currentPose.getY() > Constants.FIELD_WIDTH/2 ) || (isRed && (currentPose.getY() < (Constants.FIELD_WIDTH/2)))){
                 this.change_target(Constants.nearfieldLeftPose);
             }else{
                 this.change_target(Constants.nearfieldRightPose);
@@ -108,12 +136,24 @@ public class shooter {
          * Setup Suppliers for Shooter Solver
         *****************************************************************/
         Supplier<Pose3d> targetPoseSupplier = () -> targetPoseSup();
-        
-        this.robotPoseSupplier = robotPoseSupplier;
-        this.robotVelocitySupplier = robotVelocitySupplier;
+        // further protect the suppliers in case the camera updates are paused or broken / we instead work with set backup poses
+        this.robotPoseSupplier = () -> {
+                                        if(PosePredictionFaulted){
+                                            return BackupPoses[backupPoseIndex];
+                                        }else{ 
+                                            return robotPoseSupplier.get();
+                                        }
+                                        };
+        this.robotVelocitySupplier = () -> {
+                                        if(PosePredictionFaulted){
+                                            return new Transform2d();
+                                        }else{ 
+                                            return robotVelocitySupplier.get();
+                                        }
+                                        };
         
         // Shooter-to-robot transform supplier
-        Translation3d shooterRelativePosition = new Translation3d(0.3, 0.0, 0.5);
+        Translation3d shooterRelativePosition = new Translation3d(-0.3, 0.0, 0.5);
         
         double shooterYawtoRobot = 0.0;
         
@@ -129,9 +169,9 @@ public class shooter {
         Supplier<Double> shooterMuzzleV0Supplier = () ->shooterV0.getDouble(shooterMuzzleV0);
         
         // Create the Shooter_Solver instance
-        _Shooter_Solver = Shooter_Solver.getInstance(1,
-        robotPoseSupplier,
-        robotVelocitySupplier,
+        _Shooter_Solver = aimingCalculator.getInstance(1,
+        this.robotPoseSupplier,
+        this.robotVelocitySupplier,
         shooterTransformSupplier,
         targetPoseSupplier,
         shooterMuzzleV0Supplier
@@ -148,6 +188,9 @@ public class shooter {
     }
     public boolean isShootingAllowed(){
         return _Shooter_Solver.isShootingAllowed();
+    }
+    public void setCameraUpdatesPaused(boolean paused){
+        this.PosePredictionFaulted = paused;
     }
     
 }

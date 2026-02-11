@@ -5,15 +5,16 @@
 package frc.robot;
 
 import frc.robot.Constants.OperatorConstants;
+import frc.robot.subsystems.Camera;
+import frc.robot.subsystems.Gyros.Gyro;
+import frc.robot.subsystems.Gyros.NavXGyro;
+import frc.robot.subsystems.Gyros.PigeonGyro;
+import frc.robot.subsystems.Intake_Index_Shoot.IntakeMotor;
+import frc.robot.subsystems.Intake_Index_Shoot.shooterAimingSubsystem;
+import frc.robot.subsystems.Intake_Index_Shoot.shooterMotors;
 import frc.robot.subsystems.Locomotion.Drive;
-import frc.robot.subsystems.ultilities.Camera;
-import frc.robot.subsystems.ultilities.IntakeMotor;
-import frc.robot.subsystems.ultilities.shooterMotors;
-import frc.robot.subsystems.ultilities.Gyros.Gyro;
-import frc.robot.subsystems.ultilities.Gyros.NavXGyro;
-import frc.robot.subsystems.ultilities.Gyros.PigeonGyro;
 import frc.robot.commands.DriveCommand;
-import frc.robot.commands.flowerTest;
+import frc.robot.commands.GeneticPP_PIDTuning;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -22,7 +23,7 @@ import java.util.ArrayList;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.util.PathPlannerLogging;
-import frc.robot.subsystems.shooter;
+
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
@@ -64,7 +65,7 @@ public class RobotContainer {
     private boolean cameras_paused = false;
 
     // Command/utility used for PID tuning in this project (flowerTest)
-    public flowerTest PID_TUNING;
+    public GeneticPP_PIDTuning PID_TUNING;
 
     // Operator input device(s)
     // Replace with CommandPS4Controller or CommandXboxController if you change controllers
@@ -80,7 +81,7 @@ public class RobotContainer {
     // Robot velocity supplier
     Supplier<Transform2d> robotVelocitySupplier = () -> _drive.getSpeedsWorld(true);
 
-    private shooter _shooter_subsystem;
+    private shooterAimingSubsystem _aiming_subsystem;
 
     
     // Setup Sendable chooser for picking autonomous program in SmartDashboard
@@ -108,12 +109,12 @@ public class RobotContainer {
         /****************************************************************
          * Initialize Motor Subsystems
          *****************************************************************/
-        // _intake = new IntakeMotor();
-        // _shooterMotors = new shooterMotors();
+        _intake = new IntakeMotor();
+        _shooterMotors = new shooterMotors();
 
-        _shooter_subsystem = shooter.getInstance(robotPoseSupplier, robotVelocitySupplier);
-        Supplier<Double> ShooterSolverYawSupplier = () -> _shooter_subsystem.getRobotRequiredYawRad();
-        Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _shooter_subsystem.isShootingAllowed();
+        _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier);
+        Supplier<Double> ShooterSolverYawSupplier = () -> _aiming_subsystem.getRobotRequiredYawRad();
+        Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _aiming_subsystem.isShootingAllowed();
         _drive.setup_shooter_solver_link(ShooterSolverYawSupplier, ShooterSolverSolutionFoundSupplier);
          /****************************************************************
          * Initialize Camera Subsystems
@@ -151,7 +152,7 @@ public class RobotContainer {
          /****************************************************************
          * Initialize PID tuning utility for drive system
          *****************************************************************/
-        PID_TUNING = new flowerTest(_drive);
+        PID_TUNING = new GeneticPP_PIDTuning(_drive);
         PID_TUNING.setRunning(true);
 
         _drive.addPIDTUNING(PID_TUNING);
@@ -194,8 +195,7 @@ public class RobotContainer {
     *****************************************************************/
     private void configureBindings() {
         // Zero Gyro on Drive B press
-        // this.driverController.rightTrigger().onTrue(new InstantCommand(() -> this._shooter_subsystem.AllowAiming(true)));
-        // this.driverController.rightTrigger().onFalse(new InstantCommand(() -> this._shooter_subsystem.AllowAiming(false)));
+        
         this.driverController.b().onTrue(new InstantCommand(() -> _drive.resetPoseRotation())); // changed this to reset pose rotation, so that field centric can tie to pose info
         this.driverController.start().onTrue(new InstantCommand(() -> toggleCameraPoseUpdate())); // added this to give   driver a means of disabling camera updates IE bad camera
         
@@ -204,20 +204,19 @@ public class RobotContainer {
 
         this.driverController.rightTrigger().onTrue(new InstantCommand(() -> {
                                                                             // _shooterMotors.setFeederSpeed();
-                                                                            // if(RobotBase.isSimulation()){
-                                                                                _shooter_subsystem.AllowAiming(true);
-                                                                            // }
+                                                                                _aiming_subsystem.AllowAiming(true);
 
         }));
         this.driverController.rightTrigger().onFalse(new InstantCommand(() -> {
                                                                             // _shooterMotors.stopFeeder();
-                                                                            // if(RobotBase.isSimulation()){
-                                                                                _shooter_subsystem.AllowAiming(false);
-                                                                            // }
+                                                                                _aiming_subsystem.AllowAiming(false);
 
         }));
 
-        // this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.toggleFlywheel()));
+        this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.toggleFlywheel()));
+
+        this.driverController.y().onTrue(new InstantCommand(() -> _shooterMotors.setFeederSpeed()));
+        this.driverController.y().onFalse(new InstantCommand(() -> _shooterMotors.stopFeeder()));
 
     }
     /****************************************************************
@@ -237,13 +236,13 @@ public class RobotContainer {
         /****************************************************************
          * Shooter Commands
         *****************************************************************/
-        NamedCommands.registerCommand("ShootAtTarget", new InstantCommand(() -> this._shooter_subsystem.AllowAiming(true)));
-        NamedCommands.registerCommand("StopShoot",     new InstantCommand(() -> this._shooter_subsystem.AllowAiming(false)));
+        NamedCommands.registerCommand("ShootAtTarget", new InstantCommand(() -> this._aiming_subsystem.AllowAiming(true)));
+        NamedCommands.registerCommand("StopShoot",     new InstantCommand(() -> this._aiming_subsystem.AllowAiming(false)));
         
-        NamedCommands.registerCommand("ChangeTargetHopper", new InstantCommand(() -> this._shooter_subsystem.change_target(Constants.HopperPose)));
+        NamedCommands.registerCommand("ChangeTargetHopper", new InstantCommand(() -> this._aiming_subsystem.change_target(Constants.HopperPose)));
         
-        NamedCommands.registerCommand("ChangeTargetNearFieldLeft", new InstantCommand(() ->  this._shooter_subsystem.change_target(Constants.nearfieldLeftPose)));
-        NamedCommands.registerCommand("ChangeTargetNearFieldRight", new InstantCommand(() -> this._shooter_subsystem.change_target(Constants.nearfieldRightPose)));
+        NamedCommands.registerCommand("ChangeTargetNearFieldLeft", new InstantCommand(() ->  this._aiming_subsystem.change_target(Constants.nearfieldLeftPose)));
+        NamedCommands.registerCommand("ChangeTargetNearFieldRight", new InstantCommand(() -> this._aiming_subsystem.change_target(Constants.nearfieldRightPose)));
 
 
     }
@@ -277,6 +276,7 @@ public class RobotContainer {
         for (var camera : _cameras) {
             camera.pause_periodic(this.cameras_paused);
         }
+        _aiming_subsystem.setCameraUpdatesPaused(this.cameras_paused);
     }
 
 

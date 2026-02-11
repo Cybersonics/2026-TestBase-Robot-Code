@@ -1,4 +1,4 @@
-package frc.robot.simulation;
+package frc.robot.simulation_not_for_comp;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -6,7 +6,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
-import frc.robot.subsystems.ultilities.MovingPlatformShooterSolver.Shooter_Solver;
+import frc.robot.subsystems.Intake_Index_Shoot.aimingCalculator;
 
 import java.util.function.Supplier;
 
@@ -66,7 +66,7 @@ public class ShooterSolverSimulation {
         Supplier<Transform3d> shooterTransformSupplier = () -> new Transform3d(shooterRelativePosition, new Rotation3d(0,0,Math.toRadians(shooterYawtoRobot)));
         Supplier<Double> shooterMuzzleV0Supplier = () -> shooterMuzzleV0;
         // Create the Shooter_Solver instance
-        Shooter_Solver solver = new Shooter_Solver(1,
+        aimingCalculator solver = new aimingCalculator(1,
             robotPoseSupplier,
             robotVelocitySupplier,
             shooterTransformSupplier,
@@ -79,7 +79,7 @@ public class ShooterSolverSimulation {
             "Time (s)", "Robot X/Y (m)", "Yaw (deg)", "Req Yaw (deg)", "Err (deg)", "Omega (rad/s)", "Pitch (deg)", "TOF", "Status");
         while (time <= simDuration) {
             // Solve kinematics
-            Shooter_Solver.Solution solution = solver.solveKinematics();
+            aimingCalculator.Solution solution = solver.solveKinematics();
 
             double omega_command = 0.0;
             double yaw_error_deg = 0.0;    

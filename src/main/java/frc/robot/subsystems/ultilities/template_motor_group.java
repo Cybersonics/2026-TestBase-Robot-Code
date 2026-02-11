@@ -17,7 +17,7 @@ import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
 import frc.robot.Constants.VortexMotorConstants;
 
-public class test_motors {
+public class template_motor_group {
     private final int IntakeCANID = 25;
     private SparkMax Intake;
     private SparkMaxConfig intakeConfig;
@@ -27,7 +27,7 @@ public class test_motors {
     private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
     private GenericEntry TestMotorRPM = tab.add("ShooterRPM" , 1000).getEntry();
 
-    public test_motors(){
+    public template_motor_group(){
         Intake = new SparkMax(IntakeCANID, MotorType.kBrushless);
         intakeConfig = new SparkMaxConfig();
         intakeConfig.openLoopRampRate(0.5);

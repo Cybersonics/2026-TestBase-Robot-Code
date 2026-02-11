@@ -1,5 +1,5 @@
 
-package frc.robot.subsystems.ultilities.MovingPlatformShooterSolver;
+package frc.robot.subsystems.Intake_Index_Shoot;
 
 /* 
  * 
@@ -204,7 +204,7 @@ import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-public class Shooter_Solver extends SubsystemBase {
+public class aimingCalculator extends SubsystemBase {
     private Random random = new Random();
     private ShuffleboardTab tab = Shuffleboard.getTab("shooterSolver");
     // Network table publisher for trajectory visualization in simulation
@@ -307,7 +307,7 @@ public class Shooter_Solver extends SubsystemBase {
     private Solution _best_solution = new Solution("No Solution", 0, 0, 0, 0, new Translation3d(0,0,0),Double.POSITIVE_INFINITY);
     
     // Constructor initializes all suppliers and sets up trajectory visualization
-    public Shooter_Solver(int number,
+    public aimingCalculator(int number,
                          Supplier<Pose2d> robotPoseGetter,
                          Supplier<Transform2d> robotVelocityGetter,
                          Supplier<Transform3d> robotToShooter,
@@ -344,13 +344,13 @@ public class Shooter_Solver extends SubsystemBase {
     }
     
     // Factory method for creating solver instances
-    public static Shooter_Solver getInstance(int number,
+    public static aimingCalculator getInstance(int number,
                                         Supplier<Pose2d> robotPoseGetter,
                                         Supplier<Transform2d> robotVelocityGetter,
                                         Supplier<Transform3d> robotToShooter,
                                         Supplier<Pose3d> targetPoseGetter,
                                         Supplier<Double> shooterMuzzleV0Supplier) {
-        return new Shooter_Solver(number,robotPoseGetter, robotVelocityGetter, robotToShooter, targetPoseGetter, shooterMuzzleV0Supplier);
+        return new aimingCalculator(number,robotPoseGetter, robotVelocityGetter, robotToShooter, targetPoseGetter, shooterMuzzleV0Supplier);
     }
     
     // Solve for projectile launch angle using golden section search method

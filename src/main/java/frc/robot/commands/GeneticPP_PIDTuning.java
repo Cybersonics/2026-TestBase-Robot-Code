@@ -128,7 +128,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.Constants.DriveConstants.FrameConstants;
 import frc.robot.subsystems.Locomotion.Drive;
-import frc.robot.subsystems.ultilities.FollowPathCommand103;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -136,7 +135,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 
-public class flowerTest extends Command {
+public class GeneticPP_PIDTuning extends Command {
   // -------------------- CONFIGURATION --------------------
   // Number of test paths to evaluate each individual on
   private static final int NUM_PATHS = 6;
@@ -231,7 +230,7 @@ public class flowerTest extends Command {
 
   
   // Initialize flowerTest command with drive subsystem reference
-  public flowerTest(Drive drive) {
+  public GeneticPP_PIDTuning(Drive drive) {
     this.drive = drive;
     // Load or initialize PID seed values from persistent storage
     loadSeedsFromPreferences();

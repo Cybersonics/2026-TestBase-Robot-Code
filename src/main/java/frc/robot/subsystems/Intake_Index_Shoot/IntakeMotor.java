@@ -1,4 +1,4 @@
-package frc.robot.subsystems.ultilities;
+package frc.robot.subsystems.Intake_Index_Shoot;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.PersistMode;
@@ -26,12 +26,19 @@ public class IntakeMotor {
     private SparkMaxConfig intakeConfig;
     private RelativeEncoder intakeEncoder;
     private final SparkClosedLoopController intakePIClosedLoopController;
+    private boolean IntakeSparkInitialized = true;
 
     private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
     private GenericEntry IntakeMotorRPM = tab.add("IntakeRPM" , 1000).getEntry();
-
     public IntakeMotor(){
-        Intake = new SparkMax(IntakeCANID, MotorType.kBrushless);
+        
+        try{
+            Intake = new SparkMax(IntakeCANID, MotorType.kBrushless);
+        } catch (Exception e){
+            System.out.println("Intake Motor Failed to Initialize");
+            e.printStackTrace();
+            IntakeSparkInitialized = false;
+        }
         intakeConfig = new SparkMaxConfig();
         intakeConfig.openLoopRampRate(0.5);
         intakeConfig.idleMode(IdleMode.kCoast);
@@ -46,14 +53,21 @@ public class IntakeMotor {
         intakeEncoder = Intake.getEncoder();
         intakePIClosedLoopController = Intake.getClosedLoopController();
         tab.addDouble("Intake RPM Actual",()-> intakeEncoder.getVelocity());
+
     }    
     
     public void setIntakeSpeed(){
+        if (!IntakeSparkInitialized){
+            return;
+        }
         double RPM = IntakeMotorRPM.getDouble(1000.0);
         intakePIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
         
     }
     public void stopIntake(){
+        if (!IntakeSparkInitialized){
+            return;
+        }
         intakePIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
     }
 }
