@@ -482,15 +482,7 @@ public class Drive extends SubsystemBase {
             this.angleCommand = MathUtil.angleModulus(this.angleCommand + 0.02*omegain_or_anglein*0.6);
         }
         
-        // Override angle command with shooter solver if available
-        if(this.AutoAimRequestedFlag.get()){
-            double solverYaw = this.ShooterSolverYawSupplier.get();
-            if(!Double.isNaN(solverYaw)){
-                this.angleCommand = solverYaw;
-                this._driveCorrect = true;
-                directOmega = false;
-            }
-        }
+        
 
         // Calculate rotational error and apply proportional control
         angleErr = MathUtil.angleModulus(this.angleCommand - this.getPose().getRotation().getRadians());

@@ -109,8 +109,8 @@ public class RobotContainer {
         /****************************************************************
          * Initialize Motor Subsystems
          *****************************************************************/
-        _intake = new IntakeMotor();
-        _shooterMotors = new shooterMotors();
+        // _intake = new IntakeMotor();
+        // _shooterMotors = new shooterMotors();
 
         _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier);
         Supplier<Double> ShooterSolverYawSupplier = () -> _aiming_subsystem.getRobotRequiredYawRad();
@@ -213,10 +213,10 @@ public class RobotContainer {
 
         }));
 
-        this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.toggleFlywheel()));
+        // this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.toggleFlywheel()));
 
-        this.driverController.y().onTrue(new InstantCommand(() -> _shooterMotors.setFeederSpeed()));
-        this.driverController.y().onFalse(new InstantCommand(() -> _shooterMotors.stopFeeder()));
+        // this.driverController.y().onTrue(new InstantCommand(() -> _shooterMotors.setFeederSpeed()));
+        // this.driverController.y().onFalse(new InstantCommand(() -> _shooterMotors.stopFeeder()));
 
     }
     /****************************************************************

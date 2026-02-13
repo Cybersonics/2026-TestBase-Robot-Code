@@ -48,22 +48,22 @@ public class Constants {
 
     public static class DriveConstants {
         public static final int PigeonCANId = 5;
-
-        public static final int FrontLeftSteer = 22;//20;
-        public static final int FrontLeftDrive = 12;//10;
-        public static final int FrontLeftEncoderOffset = 0;
+        
+        public static final int BackRightSteer = 20;//22;
+        public static final int BackRightDrive = 10;//12;
+        public static final int BackRightEncoderOffset = 0;
 
         public static final int FrontRightSteer = 21;//23;
         public static final int FrontRightDrive = 11;//13;
         public static final int FrontRightEncoderOffset = 0;
+        
+        public static final int FrontLeftSteer = 22;//20;
+        public static final int FrontLeftDrive = 12;//10;
+        public static final int FrontLeftEncoderOffset = 0;
 
         public static final int BackLeftSteer = 23;//21;
         public static final int BackLeftDrive = 13;//11;
         public static final int BackLeftEncoderOffset = 0;
-
-        public static final int BackRightSteer = 20;//22;
-        public static final int BackRightDrive = 10;//12;
-        public static final int BackRightEncoderOffset = 0;
 
 
         public static final class ModuleConstants {
@@ -95,7 +95,7 @@ public class Constants {
             public static final double kTurningEncoderPositionPIDMaxInput = kTurningEncoderPositionFactor; // radians
         
             
-            public static final double kDrivingP = .25;
+            public static final double kDrivingP = .3;
             public static final double kDrivingI = 0.000;
             public static final double kDrivingD = 0.00;
             public static final double kDrivingFF = 1 / kDriveWheelFreeSpeedRps;
@@ -129,14 +129,14 @@ public class Constants {
 
         public static class FrameConstants {
             // Distance between right and left wheels
-            public static final double bumper_length = Units.inchesToMeters(30);  // Comp Bot is 22;
-            public static final double backtoWheelsCenter = Units.inchesToMeters(11.625);  // Comp Bot is 22;
-            public static final double bumpercentertoWheelCenter = Units.inchesToMeters(5.625);  // Comp Bot is 22;
-            private static final double WHEEL_BASE_WIDTH = 21.375;  // Comp Bot is 22;
+            // public static final double bumper_length = Units.inchesToMeters(30);  // Comp Bot is 22;
+            // public static final double backtoWheelsCenter = Units.inchesToMeters(11.625);  // Comp Bot is 22;
+            // public static final double bumpercentertoWheelCenter = Units.inchesToMeters(5.625);  // Comp Bot is 22;
+            private static final double WHEEL_BASE_WIDTH = 20.3125;  // Comp Bot is 22;
             public static final double kTrackWidth = Units.inchesToMeters(WHEEL_BASE_WIDTH);
 
             // Distance between front and back wheels
-            private static final double WHEEL_BASE_LENGTH = 17.3125; //Comp bot is 22;
+            private static final double WHEEL_BASE_LENGTH = 20.3125; //Comp bot is 22;
             public static final double kWheelBase = Units.inchesToMeters(WHEEL_BASE_LENGTH);
 
             public static final Translation2d flModuleOffset = new Translation2d(kWheelBase / 2, kTrackWidth / 2);
