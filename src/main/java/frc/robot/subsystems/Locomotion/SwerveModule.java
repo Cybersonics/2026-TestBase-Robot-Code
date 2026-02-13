@@ -9,7 +9,7 @@ package frc.robot.subsystems.Locomotion;
 
 // import java.util.Map;
 
-import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
@@ -19,7 +19,7 @@ import com.revrobotics.spark.SparkClosedLoopController;
 // import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 // import com.revrobotics.spark.config.SparkFlexConfig;
-import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.spark.config.SparkFlexConfig;
 
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.pathplanner.lib.config.ModuleConfig;
@@ -45,14 +45,14 @@ public class SwerveModule extends SubsystemBase {
     // private SparkFlex driveMotor;
     // private SparkFlexConfig driveConfig;
 
-    private SparkMax driveMotor;
-    private SparkMaxConfig driveConfig;
+    private SparkFlex driveMotor;
+    private SparkFlexConfig driveConfig;
 
     // private SparkFlexConfig steerConfig;
     // private SparkFlex steerMotor;
 
-    private SparkMax steerMotor;
-    private SparkMaxConfig steerConfig;
+    private SparkFlex steerMotor;
+    private SparkFlexConfig steerConfig;
 
     private RelativeEncoder driveMotorEncoder; // Set up integrated Drive motor encoder in Spark Max/Neo
     private AbsoluteEncoder steerMotorEncoder; // Set up integrated Steer motor encoder in Spark Max/550
@@ -71,8 +71,8 @@ public class SwerveModule extends SubsystemBase {
     public SwerveModule(int steerNum, int driveNum, boolean invertDrive, boolean invertSteer) {
 
         // Create and configure a new Drive motor
-        driveMotor = new SparkMax(driveNum, MotorType.kBrushless);
-        driveConfig = new SparkMaxConfig();
+        driveMotor = new SparkFlex(driveNum, MotorType.kBrushless);
+        driveConfig = new SparkFlexConfig();
         driveConfig.openLoopRampRate(RAMP_RATE);// This provides a motor ramp up time to prevent brown outs.
         driveConfig.idleMode(IdleMode.kBrake);
         driveConfig.smartCurrentLimit(55);
@@ -89,14 +89,16 @@ public class SwerveModule extends SubsystemBase {
         // Set the PID gains for the driving motor. Note these are example gains, and
         // you
         // may need to tune them for your own robot!
-        driveConfig.closedLoop.pidf(ModuleConstants.kDrivingP, ModuleConstants.kDrivingI, ModuleConstants.kDrivingD,ModuleConstants.kDrivingFF);
+        // driveConfig.closedLoop.pidf(ModuleConstants.kDrivingP, ModuleConstants.kDrivingI, ModuleConstants.kDrivingD,ModuleConstants.kDrivingFF);
+        driveConfig.closedLoop.pid(ModuleConstants.kDrivingP, ModuleConstants.kDrivingI, ModuleConstants.kDrivingD);
+        driveConfig.closedLoop.feedForward.sv(.1,1.5);
 
         driveConfig.closedLoop.outputRange(ModuleConstants.kDrivingMinOutput,
                 ModuleConstants.kDrivingMaxOutput);
 
         // Create and configure a new Steering motor
-        steerMotor = new SparkMax(steerNum, MotorType.kBrushless);
-        steerConfig = new SparkMaxConfig();
+        steerMotor = new SparkFlex(steerNum, MotorType.kBrushless);
+        steerConfig = new SparkFlexConfig();
         steerConfig.inverted(invertSteer);
         steerConfig.idleMode(IdleMode.kBrake);
         steerConfig.smartCurrentLimit(30);
@@ -201,7 +203,7 @@ public class SwerveModule extends SubsystemBase {
         
         // steerPIDController.setReference(scaledPosition,
         // SparkFlex.ControlType.kPosition);
-        steerPIDController.setSetpoint(scaledPosition, SparkMax.ControlType.kPosition);
+        steerPIDController.setSetpoint(scaledPosition, SparkFlex.ControlType.kPosition);
         drivePIDController.setSetpoint(speed, ControlType.kVelocity);
         // System.out.printf("%f %f\n",speed,driveMotor.getEncoder().getVelocity());
         // driveMotor.set(speed);
@@ -314,7 +316,7 @@ public class SwerveModule extends SubsystemBase {
 
         // Command driving and turning SPARKS towards their respective setpoints.
         drivePIDController.setSetpoint(correctedDesiredState.speedMetersPerSecond, ControlType.kVelocity);
-        steerPIDController.setSetpoint(correctedDesiredState.angle.getRadians(), SparkMax.ControlType.kPosition);
+        steerPIDController.setSetpoint(correctedDesiredState.angle.getRadians(), SparkFlex.ControlType.kPosition);
 
         m_desiredState = desiredState;
 

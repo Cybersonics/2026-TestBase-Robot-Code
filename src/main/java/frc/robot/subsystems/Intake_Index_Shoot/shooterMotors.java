@@ -7,8 +7,10 @@ import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkBase.ControlType;
+import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
@@ -22,14 +24,14 @@ import frc.robot.Constants.VortexMotorConstants;
 public class shooterMotors {
     // Flywheel Motor Gruup
     
-    private SparkMaxConfig MainFlywheelConfig;
-    private SparkMaxConfig FlywheelFollowerConfig;
-    private SparkMaxConfig FlywheelFollowerConfigInverted;
+    private SparkFlexConfig MainFlywheelConfig;
+    private SparkFlexConfig FlywheelFollowerConfig;
+    private SparkFlexConfig FlywheelFollowerConfigInverted;
     
-    private SparkMax MainFlywheelMotor;
-    private SparkMax Flywheel2;
-    private SparkMax Flywheel3;
-    private SparkMax Flywheel4;
+    private SparkFlex MainFlywheelMotor;
+    private SparkFlex Flywheel2;
+    private SparkFlex Flywheel3;
+    private SparkFlex Flywheel4;
     
     
     private SparkMaxConfig FeederConfig;
@@ -51,7 +53,7 @@ public class shooterMotors {
     public shooterMotors(){
         
         // Flywheel setup
-        MainFlywheelConfig = new SparkMaxConfig();
+        MainFlywheelConfig = new SparkFlexConfig();
         MainFlywheelConfig.openLoopRampRate(0.5);
         MainFlywheelConfig.idleMode(IdleMode.kCoast);
         MainFlywheelConfig.smartCurrentLimit(55);
@@ -60,7 +62,7 @@ public class shooterMotors {
         MainFlywheelConfig.closedLoop.pid(.5/VortexMotorConstants.kFreeSpeedRpm,0,0);
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
         try{    
-            MainFlywheelMotor = new SparkMax(Constants.SHOOTER_FLYWHEEL_CAN_ID1, MotorType.kBrushless);
+            MainFlywheelMotor = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID1, MotorType.kBrushless);
             MainFlywheelMotor.configure(MainFlywheelConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         } catch (Exception e){
             System.out.println("Shooter Flywheel Motor Failed to Initialize");
@@ -70,27 +72,27 @@ public class shooterMotors {
         FlywheelEncoder = MainFlywheelMotor.getEncoder();
         FlywheelPIClosedLoopController = MainFlywheelMotor.getClosedLoopController();
 
-        FlywheelFollowerConfig = new SparkMaxConfig();
+        FlywheelFollowerConfig = new SparkFlexConfig();
         FlywheelFollowerConfig.follow(MainFlywheelMotor.getDeviceId(), false);
-        FlywheelFollowerConfigInverted = new SparkMaxConfig();
+        FlywheelFollowerConfigInverted = new SparkFlexConfig();
         FlywheelFollowerConfigInverted.follow(MainFlywheelMotor.getDeviceId(), true);
 
         try{
-            Flywheel2 = new SparkMax(Constants.SHOOTER_FLYWHEEL_CAN_ID2, MotorType.kBrushless);
+            Flywheel2 = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID2, MotorType.kBrushless);
             Flywheel2.configure(FlywheelFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         }catch (Exception e){
             System.out.println("Shooter Flywheel Follower Motor 2 Failed to Initialize");
             e.printStackTrace();
         }
         try{
-            Flywheel3 = new SparkMax(Constants.SHOOTER_FLYWHEEL_CAN_ID3, MotorType.kBrushless);
+            Flywheel3 = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID3, MotorType.kBrushless);
             Flywheel3.configure(FlywheelFollowerConfigInverted, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         }catch (Exception e){
             System.out.println("Shooter Flywheel Follower Motor 3 Failed to Initialize");
             e.printStackTrace();
         }
         try{
-            Flywheel4 = new SparkMax(Constants.SHOOTER_FLYWHEEL_CAN_ID4, MotorType.kBrushless);
+            Flywheel4 = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID4, MotorType.kBrushless);
             Flywheel4.configure(FlywheelFollowerConfigInverted, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         }catch (Exception e){
             System.out.println("Shooter Flywheel Follower Motor 4 Failed to Initialize");
