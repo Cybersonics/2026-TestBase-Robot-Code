@@ -105,6 +105,7 @@ public class DriveCommand extends Command {
         // This makes the robot move in absolute directions regardless of its heading.
         // For example: "forward" always means toward the wall, not toward robot's nose.
         // Robot-centric mode: Forward moves in the direction the robot is facing.
+        
         if (!stickFieldCentric) { // Field-centric enabled
             // Create velocity vector in field coordinates using raw joystick input
             FieldVelocity = new Translation2d(forward, strafe);
@@ -133,7 +134,7 @@ public class DriveCommand extends Command {
 
         // Send the processed velocity command to the drive subsystem for execution.
         // Pass deadStick flag to allow drive to optimize power when robot is stationary.
-        this._drive.processInput(forward, strafe, omega, this.deadStick, false, false);
+        this._drive.processInput(forward, strafe, omega, this.deadStick, !stickFieldCentric, false);
     }
 
     // Called once the command ends or is interrupted. No cleanup needed for drive command.
