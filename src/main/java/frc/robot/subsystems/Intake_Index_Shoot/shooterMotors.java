@@ -76,8 +76,10 @@ public class shooterMotors {
         FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
         FlywheelFollowerConfig.follow(MainFlywheelMotor.getDeviceId(), false);
         FlywheelFollowerConfigInverted = new SparkFlexConfig();
-        FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
+
         FlywheelFollowerConfigInverted.follow(MainFlywheelMotor.getDeviceId(), true);
+
+FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
 
         try{
             Flywheel2 = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID2, MotorType.kBrushless);
