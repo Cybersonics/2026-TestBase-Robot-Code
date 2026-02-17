@@ -1,14 +1,15 @@
 package frc.robot.subsystems.Intake_Index_Shoot;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.FeedbackSensor;
 import com.revrobotics.spark.SparkClosedLoopController;
-import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkBase.ControlType;
-import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.spark.config.SparkFlexConfig;
 
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
@@ -21,11 +22,18 @@ import frc.robot.Constants;
 import frc.robot.Constants.VortexMotorConstants;
 
 public class IntakeMotor {
-    private final int IntakeCANID = Constants.INTAKE_CAN_ID;
-    private SparkMax Intake;
-    private SparkMaxConfig intakeConfig;
+    private SparkFlex Intake;
+    private SparkFlexConfig intakeConfig;
     private RelativeEncoder intakeEncoder;
     private final SparkClosedLoopController intakePIClosedLoopController;
+    
+    private SparkFlex IntakeFollower;
+    private SparkFlexConfig intakeFollowerConfig;
+
+    private SparkFlex IntakePickup;
+    private SparkFlexConfig intakePickupConfig;
+    private AbsoluteEncoder intakePickupEncoder;
+    private final SparkClosedLoopController intakePickupPIClosedLoopController;
     private boolean IntakeSparkInitialized = true;
 
     private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
@@ -33,13 +41,20 @@ public class IntakeMotor {
     public IntakeMotor(){
         
         try{
-            Intake = new SparkMax(IntakeCANID, MotorType.kBrushless);
+            Intake = new SparkFlex(Constants.IntakeCANID, MotorType.kBrushless);
+            IntakeFollower = new SparkFlex(Constants.IntakeFollowerCANID, MotorType.kBrushless);
         } catch (Exception e){
             System.out.println("Intake Motor Failed to Initialize");
             e.printStackTrace();
             IntakeSparkInitialized = false;
         }
-        intakeConfig = new SparkMaxConfig();
+        try{
+            IntakePickup = new SparkFlex(Constants.IntakePickupCANID, MotorType.kBrushless);
+        } catch (Exception e){
+            System.out.println("Intake Pickup Motor Failed to Initialize");
+            e.printStackTrace();
+        }
+        intakeConfig = new SparkFlexConfig();
         intakeConfig.openLoopRampRate(0.5);
         intakeConfig.idleMode(IdleMode.kCoast);
         intakeConfig.smartCurrentLimit(55);
@@ -50,10 +65,30 @@ public class IntakeMotor {
 
         Intake.configure(intakeConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
+        intakeFollowerConfig.idleMode(IdleMode.kCoast);
+        intakeFollowerConfig.follow(Constants.IntakeCANID,true);
+        IntakeFollower.configure(intakeFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+
         intakeEncoder = Intake.getEncoder();
         intakePIClosedLoopController = Intake.getClosedLoopController();
         tab.addDouble("Intake RPM Actual",()-> intakeEncoder.getVelocity());
 
+
+        intakePickupConfig = new SparkFlexConfig();
+        intakePickupConfig.openLoopRampRate(.5);
+        intakePickupConfig.idleMode(IdleMode.kBrake);
+        intakePickupConfig.smartCurrentLimit(55);
+        intakePickupConfig.encoder.positionConversionFactor(1/405/360); // convert to degrees
+        intakePickupConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
+        intakePickupConfig.closedLoop.pid(1,0,0);
+        intakePickupConfig.closedLoop.feedForward.kCos(.1);
+        intakePickupConfig.closedLoop.outputRange(-1,1);
+        IntakePickup.configure(intakePickupConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+
+        intakePickupEncoder = IntakePickup.getAbsoluteEncoder();
+        intakePickupPIClosedLoopController = IntakePickup.getClosedLoopController();
     }    
     
     public void setIntakeSpeed(){
@@ -69,5 +104,18 @@ public class IntakeMotor {
             return;
         }
         intakePIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
+    }
+    // TODO: DANGER DANGER 
+    public void liftIntake(){
+        if (!IntakeSparkInitialized){
+            return;
+        }
+        intakePickupPIClosedLoopController.setSetpoint(45, ControlType.kPosition);
+    }
+    public void lowerIntake(){
+        if (!IntakeSparkInitialized){
+            return;
+        }
+        intakePickupPIClosedLoopController.setSetpoint(0, ControlType.kPosition);
     }
 }

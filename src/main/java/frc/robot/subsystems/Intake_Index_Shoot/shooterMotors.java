@@ -39,6 +39,9 @@ public class shooterMotors {
     private SparkMax Feeder;
     private SparkMax FeederFollower;
 
+    private SparkFlexConfig FeederBeltConfig;
+    private SparkFlex FeederBelt;
+
     private boolean FlywheelSparkInitialized = true;
     private RelativeEncoder FlywheelEncoder;
     private final SparkClosedLoopController FlywheelPIClosedLoopController;
@@ -47,7 +50,7 @@ public class shooterMotors {
     private final SparkClosedLoopController FeederPIClosedLoopController;
 
     private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
-    private GenericEntry ShooterMotorRPM = tab.add("ShooterRPM" , 1000).getEntry();
+    private GenericEntry ShooterMotorRPM = tab.add("ShooterRPM" , 4000).getEntry();
     private GenericEntry FeederMotorRPM = tab.add("FeederRPM" , 1000).getEntry();
 
     public shooterMotors(){
@@ -59,7 +62,8 @@ public class shooterMotors {
         MainFlywheelConfig.smartCurrentLimit(55);
         MainFlywheelConfig.encoder.velocityConversionFactor(1);
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        MainFlywheelConfig.closedLoop.pid(.5/VortexMotorConstants.kFreeSpeedRpm,0,0);
+        MainFlywheelConfig.closedLoop.pid(3/VortexMotorConstants.kFreeSpeedRpm,0,0);
+        MainFlywheelConfig.closedLoop.feedForward.sv(.5,60/5000);
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
         try{    
             MainFlywheelMotor = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID1, MotorType.kBrushless);
@@ -79,7 +83,7 @@ public class shooterMotors {
 
         FlywheelFollowerConfigInverted.follow(MainFlywheelMotor.getDeviceId(), true);
 
-FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
+        FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
 
         try{
             Flywheel2 = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID2, MotorType.kBrushless);
@@ -115,6 +119,14 @@ FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
         FeederConfig.closedLoop.pid(.5/VortexMotorConstants.kFreeSpeedRpm,0,0);
         FeederConfig.closedLoop.outputRange(-1, 1);
         
+        FeederBeltConfig = new SparkFlexConfig();
+        FeederBeltConfig.idleMode(IdleMode.kCoast);
+        FeederBeltConfig.openLoopRampRate(.5);
+        FeederBeltConfig.smartCurrentLimit(55);
+
+        FeederBelt = new SparkFlex(Constants.SHOOTER_FEEDER_BELT_ID, MotorType.kBrushless);
+        FeederBelt.configure(FeederBeltConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        
         try{
             Feeder = new SparkMax(Constants.SHOOTER_FEEDER_CAN_ID1, MotorType.kBrushless);
             Feeder.configure(FeederConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
@@ -145,7 +157,7 @@ FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
         if (!FlywheelSparkInitialized){
             return;
         }
-        double RPM = ShooterMotorRPM.getDouble(1000.0);
+        double RPM = ShooterMotorRPM.getDouble(4000.0);
         FlywheelPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
         
     }
@@ -174,6 +186,7 @@ FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
             return;
         }
         Feeder.set(-.85);
+        FeederBelt.set(1);
         // double RPM = FeederMotorRPM.getDouble(1000.0);
         // FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
         
@@ -182,6 +195,7 @@ FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
         if (!FeederSparkInitialized){
             return;
         }
+        FeederBelt.set(0);
         Feeder.set(0);
         // FeederPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
     }

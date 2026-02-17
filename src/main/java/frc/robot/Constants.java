@@ -44,7 +44,10 @@ public class Constants {
     public static final int SHOOTER_FLYWHEEL_CAN_ID4 = 44;
     public static final int SHOOTER_FEEDER_CAN_ID1 = 42;
     public static final int SHOOTER_FEEDER_CAN_ID2 = 45;
-    public static final int INTAKE_CAN_ID = 35;
+    public static final int IntakeCANID = 31;
+    public static final int IntakeFollowerCANID = 32; 
+    public static final int IntakePickupCANID = 30;
+    public static final int SHOOTER_FEEDER_BELT_ID = 33;
 
     public static class DriveConstants {
         public static final int PigeonCANId = 5;

@@ -213,7 +213,7 @@ public class RobotContainer {
 
         }));
 
-        this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.toggleFlywheel()));
+        this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.setFlywheelSpeed()));
         this.driverController.x().onFalse(new InstantCommand(() -> _shooterMotors.stopFlywheel()));
 
         this.driverController.y().onTrue(new InstantCommand(() -> _shooterMotors.setFeederSpeed()));
