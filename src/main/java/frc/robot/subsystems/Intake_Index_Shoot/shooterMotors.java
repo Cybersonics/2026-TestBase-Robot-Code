@@ -73,8 +73,10 @@ public class shooterMotors {
         FlywheelPIClosedLoopController = MainFlywheelMotor.getClosedLoopController();
 
         FlywheelFollowerConfig = new SparkFlexConfig();
+        FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
         FlywheelFollowerConfig.follow(MainFlywheelMotor.getDeviceId(), false);
         FlywheelFollowerConfigInverted = new SparkFlexConfig();
+        FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
         FlywheelFollowerConfigInverted.follow(MainFlywheelMotor.getDeviceId(), true);
 
         try{
@@ -123,6 +125,7 @@ public class shooterMotors {
         FeederEncoder = Feeder.getEncoder();
         FeederPIClosedLoopController = Feeder.getClosedLoopController();
         FeederFollowerConfig = new SparkMaxConfig();
+        FeederFollowerConfig.idleMode(IdleMode.kCoast);
         FeederFollowerConfig.follow(Feeder.getDeviceId(), true);
         try{
             FeederFollower = new SparkMax(Constants.SHOOTER_FEEDER_CAN_ID2, MotorType.kBrushless);
@@ -148,32 +151,36 @@ public class shooterMotors {
         if (!FlywheelSparkInitialized){
             return;
         }
-        FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
+        MainFlywheelMotor.set(0);
+        // FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
     }
     public void toggleFlywheel(){
         if (!FlywheelSparkInitialized){
             return;
         }
-        if(Math.abs(MainFlywheelMotor.get()) > 0.1){
-            FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
-        }else{
-            double RPM = ShooterMotorRPM.getDouble(1000.0);
-            FlywheelPIClosedLoopController.setSetpoint(RPM, ControlType.kVelocity);
-        }
+        MainFlywheelMotor.set(.85);
+        // if(Math.abs(MainFlywheelMotor.get()) > 0.1){
+        //     FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
+        // }else{
+        //     double RPM = ShooterMotorRPM.getDouble(1000.0);
+        //     FlywheelPIClosedLoopController.setSetpoint(RPM, ControlType.kVelocity);
+        // }
     }
 
     public void setFeederSpeed(){
         if (!FeederSparkInitialized){
             return;
         }
-        double RPM = FeederMotorRPM.getDouble(1000.0);
-        FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
+        Feeder.set(-.85);
+        // double RPM = FeederMotorRPM.getDouble(1000.0);
+        // FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
         
     }
     public void stopFeeder(){
         if (!FeederSparkInitialized){
             return;
         }
-        FeederPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
+        Feeder.set(0);
+        // FeederPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
     }
 }
