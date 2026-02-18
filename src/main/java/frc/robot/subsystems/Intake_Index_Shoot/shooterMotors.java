@@ -186,7 +186,7 @@ public class shooterMotors {
             return;
         }
         Feeder.set(-.85);
-        FeederBelt.set(1);
+        FeederBelt.set(0.25);
         // double RPM = FeederMotorRPM.getDouble(1000.0);
         // FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
         

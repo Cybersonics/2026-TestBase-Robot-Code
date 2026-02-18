@@ -13,6 +13,7 @@ import com.revrobotics.spark.config.SparkFlexConfig;
 
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.networktables.GenericEntry;
 
 
@@ -21,7 +22,7 @@ import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import frc.robot.Constants;
 import frc.robot.Constants.VortexMotorConstants;
 
-public class IntakeMotor {
+public class IntakeMotor extends SubsystemBase {
     private SparkFlex Intake;
     private SparkFlexConfig intakeConfig;
     private RelativeEncoder intakeEncoder;
@@ -38,6 +39,7 @@ public class IntakeMotor {
 
     private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
     private GenericEntry IntakeMotorRPM = tab.add("IntakeRPM" , 1000).getEntry();
+    private GenericEntry IntakeEncoderPosition = tab.add("Intake Encodre Position", 0).getEntry();
     public IntakeMotor(){
         
         try{
@@ -118,4 +120,16 @@ public class IntakeMotor {
         }
         intakePickupPIClosedLoopController.setSetpoint(0, ControlType.kPosition);
     }
+
+    public double getIntakePosition() {
+        return intakeEncoder.getPosition();
+    }
+
+    
+    @Override
+    public void periodic() {
+        // This method will be called once per scheduler run
+        IntakeEncoderPosition.setDouble(getIntakePosition());
+    }
+
 }
