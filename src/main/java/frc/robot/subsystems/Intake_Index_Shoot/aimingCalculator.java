@@ -355,7 +355,8 @@ public class aimingCalculator extends SubsystemBase {
     
     // Solve for projectile launch angle using golden section search method
     private Trajectory solve2DTrajectory(double deltaX, double deltaY, double v0, double projectedVelocityFromRobot) {
-        double g = 9.81; // gravity constant
+        double BACKSPIN_GRAVITY_COEFFICIENT = 0.7; // Adjust this value to simulate backspin reducing effective gravity
+        double g = 9.81 - BACKSPIN_GRAVITY_COEFFICIENT; // gravity constant
         double lower = Math.toRadians(45); // minimum search angle
         double upper = Math.toRadians(90); // maximum search angle
         double tol = Math.toRadians(.5); // convergence tolerance

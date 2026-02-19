@@ -38,6 +38,8 @@ public class Constants {
         public static final int DriveController = 0;
         public static final int OpController = 1;
     }
+
+    public static final double FLYWHEEL_RPM_TO_MPS_CF = 0.3292 * 0.7 / 60; // Converting from RPM to MPS, 0.3292 is the circumference of the flywheel, .7 is the gear ratio, and 60 converts from minutes to seconds
     public static final int SHOOTER_FLYWHEEL_CAN_ID1 = 40;
     public static final int SHOOTER_FLYWHEEL_CAN_ID2 = 41;
     public static final int SHOOTER_FLYWHEEL_CAN_ID3 = 43;

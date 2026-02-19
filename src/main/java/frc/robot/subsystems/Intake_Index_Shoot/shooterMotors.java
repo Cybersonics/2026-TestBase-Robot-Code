@@ -50,8 +50,7 @@ public class shooterMotors {
     private final SparkClosedLoopController FeederPIClosedLoopController;
 
     private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
-    private GenericEntry ShooterMotorRPM = tab.add("ShooterRPM" , 4000).getEntry();
-    private GenericEntry FeederMotorRPM = tab.add("FeederRPM" , 1000).getEntry();
+    private GenericEntry ShooterMotorRPM = tab.add("ShooterMetersPerSecond" , 10).getEntry();
 
     public shooterMotors(){
         
@@ -60,10 +59,10 @@ public class shooterMotors {
         MainFlywheelConfig.openLoopRampRate(0.5);
         MainFlywheelConfig.idleMode(IdleMode.kCoast);
         MainFlywheelConfig.smartCurrentLimit(55);
-        MainFlywheelConfig.encoder.velocityConversionFactor(1);
+        MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF); // Converting from RPM to MPS, 0.3292 is the circumference of the flywheel, .7 is the gear ratio, and 60 converts from minutes to seconds
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        MainFlywheelConfig.closedLoop.pid(3/VortexMotorConstants.kFreeSpeedRpm,0,0);
-        MainFlywheelConfig.closedLoop.feedForward.sv(.5,60/5000);
+        MainFlywheelConfig.closedLoop.pid(3/(Constants.FLYWHEEL_RPM_TO_MPS_CF * VortexMotorConstants.kFreeSpeedRpm),0,0);
+        MainFlywheelConfig.closedLoop.feedForward.sv(.5,60/(Constants.FLYWHEEL_RPM_TO_MPS_CF * VortexMotorConstants.kFreeSpeedRpm));
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
         try{    
             MainFlywheelMotor = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID1, MotorType.kBrushless);
@@ -149,7 +148,7 @@ public class shooterMotors {
             e.printStackTrace();
         }
 
-        tab.addDouble("Flywheel RPM Actual", ()-> FlywheelEncoder.getVelocity());
+        tab.addDouble("Flywheel MPS Actual", ()-> FlywheelEncoder.getVelocity());
         tab.addDouble("Feeder RPM Actual", ()-> FeederEncoder.getVelocity());
     }    
     
@@ -157,8 +156,8 @@ public class shooterMotors {
         if (!FlywheelSparkInitialized){
             return;
         }
-        double RPM = ShooterMotorRPM.getDouble(4000.0);
-        FlywheelPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
+        double MPS = ShooterMotorRPM.getDouble(10.0);
+        FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kVelocity);
         
     }
     public void stopFlywheel(){
