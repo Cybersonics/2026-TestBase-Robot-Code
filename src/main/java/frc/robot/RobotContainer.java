@@ -9,6 +9,7 @@ import frc.robot.subsystems.Camera;
 import frc.robot.subsystems.Gyros.Gyro;
 import frc.robot.subsystems.Gyros.NavXGyro;
 import frc.robot.subsystems.Gyros.PigeonGyro;
+import frc.robot.subsystems.Intake_Index_Shoot.FlywheelSysId;
 import frc.robot.subsystems.Intake_Index_Shoot.IntakeMotor;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterAimingSubsystem;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterMotors;
@@ -34,6 +35,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 // import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -55,6 +57,7 @@ public class RobotContainer {
     private final Field2d field;
     private IntakeMotor _intake;
     private shooterMotors _shooterMotors;
+    private FlywheelSysId _flywheelSysId;
 
     // Subsystem singletons (exposed as statics for convenience in this project)
     public static Gyro _gyro; // the chosen gyro implementation
@@ -83,7 +86,6 @@ public class RobotContainer {
 
     private shooterAimingSubsystem _aiming_subsystem;
 
-    
     // Setup Sendable chooser for picking autonomous program in SmartDashboard
     private SendableChooser<Command> autoChooser = new SendableChooser<>();
 
@@ -110,11 +112,17 @@ public class RobotContainer {
          * Initialize Motor Subsystems
          *****************************************************************/
         // _intake = new IntakeMotor();
+        
         _shooterMotors = new shooterMotors();
+        _flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());
 
-        _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier);
+        Supplier<Double> shooterMuzzleV0Supplier = () -> _shooterMotors.getMuzzleVelocity(); // Get the current flywheel velocity with expected loss factor
+        _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier,shooterMuzzleV0Supplier);
+
+        _shooterMotors.setTargetDistanceSupplier(() -> _aiming_subsystem.distanceToTarget()); // Provide distance to target for flywheel velocity calculations
+
         Supplier<Double> ShooterSolverYawSupplier = () -> _aiming_subsystem.getRobotRequiredYawRad();
-        Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _aiming_subsystem.isShootingAllowed();
+        Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _aiming_subsystem.isAimingAllowed();
         _drive.setup_shooter_solver_link(ShooterSolverYawSupplier, ShooterSolverSolutionFoundSupplier);
          /****************************************************************
          * Initialize Camera Subsystems
@@ -174,8 +182,14 @@ public class RobotContainer {
 
         /****************************************************************
          * Configure input device bindings
+         * Toggle SYSID_MODE to switch between normal driving and SysId
          *****************************************************************/
-        configureBindings();
+        final boolean SYSID_MODE = false; // Set to true when characterizing flywheel
+        if (SYSID_MODE) {
+            configureSysIdBindings();
+        } else {
+            configureBindings();
+        }
         
         /****************************************************************
          * Configure default drive command and bindings for driver control
@@ -221,14 +235,44 @@ public class RobotContainer {
 
     }
     /****************************************************************
-     * Configure SysId input device bindings
-    *****************************************************************/
+     * Configure SysId input device bindings.
+     * 
+     * Call this INSTEAD of configureBindings() when you want to run
+     * flywheel characterization. The 4 routines are:
+     *   D-pad Up    → Quasistatic Forward (slow ramp up)
+     *   D-pad Down  → Quasistatic Reverse (slow ramp down) 
+     *   D-pad Right → Dynamic Forward     (voltage step up)
+     *   D-pad Left  → Dynamic Reverse     (voltage step down)
+     * 
+     * PROCEDURE:
+     *   1. Deploy code with configureSysIdBindings() active
+ 
+     *   3. Enable teleop
+     *   4. Press one D-pad direction, let it run ~5-8 seconds
+     *   5. Disable robot
+     *   6. Repeat for all 4 directions
+     *   7. Pull /home/lvuser/logs/*.wpilog from roboRIO
+     *   8. Open in SysId tool, select "flywheel" mechanism
+     *****************************************************************/
     @SuppressWarnings("unused")
     private void configureSysIdBindings(){
-        boolean isCompetition = DriverStation.isFMSAttached() && DriverStation.isAutonomousEnabled();
-        if (!isCompetition) {
-            // this.driverController.leftBumper().onTrue(Commands.runOnce(SignalLogger::start));
+        boolean isCompetition = DriverStation.isFMSAttached();
+        if (isCompetition) {
+            // Never allow SysId during competition
+            return;
         }
+
+        // Quasistatic: slowly ramps voltage to measure kS and kV (steady-state)
+        this.driverController.povUp()
+            .whileTrue(_flywheelSysId.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+        this.driverController.povDown()
+            .whileTrue(_flywheelSysId.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+
+        // Dynamic: steps to constant voltage to measure kA (acceleration / inertia)
+        this.driverController.povRight()
+            .whileTrue(_flywheelSysId.sysIdDynamic(SysIdRoutine.Direction.kForward));
+        this.driverController.povLeft()
+            .whileTrue(_flywheelSysId.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     }
     /****************************************************************
      * Configure Named Commands

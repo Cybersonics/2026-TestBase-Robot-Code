@@ -6,6 +6,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
+import frc.robot.Constants;
 import frc.robot.subsystems.Intake_Index_Shoot.aimingCalculator;
 
 import java.util.function.Supplier;
@@ -143,7 +144,7 @@ public class ShooterSolverSimulation {
                 System.out.printf("Initial Ball Velocity solver (m/s): VX: %.2f, VY: %.2f, VZ: %.2f\n",  solution.shooterVelocityCheck.getX(), 
                                                                                                                 solution.shooterVelocityCheck.getY(), 
                                                                                                                 solution.shooterVelocityCheck.getZ());
-                double gravity = 9.81; // Gravity (m/s^2)
+                double gravity = 9.81 - Constants.MAGNUS_EFFECT_ACCEL; // Gravity (m/s^2)
 
                 System.out.println("Ball Trajectory:");
                 System.out.printf("%-10s | %-10s | %-10s | %-10s\n", "Time (s)", "X (m)", "Y (m)", "Z (m)");

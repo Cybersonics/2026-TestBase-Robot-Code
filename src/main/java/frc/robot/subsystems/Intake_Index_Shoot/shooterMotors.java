@@ -2,6 +2,9 @@ package frc.robot.subsystems.Intake_Index_Shoot;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import frc.robot.Constants;
+
+import java.util.function.Supplier;
+
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
@@ -53,20 +56,19 @@ public class shooterMotors {
     private final SparkClosedLoopController FeederPIClosedLoopController;
 
     private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
-    private GenericEntry ShooterMotorRPM = tab.add("ShooterRPM" , 4000).getEntry();
-    private GenericEntry FeederMotorRPM = tab.add("FeederRPM" , 1000).getEntry();
-
+    private GenericEntry ShooterMotorRPM = tab.add("ShooterMetersPerSecond" , 10).getEntry();
+    private Supplier<Double> distanceToTargetSupplier;
     public shooterMotors(){
-        
         // Flywheel setup
         MainFlywheelConfig = new SparkFlexConfig();
         MainFlywheelConfig.openLoopRampRate(0.5);
         MainFlywheelConfig.idleMode(IdleMode.kCoast);
         MainFlywheelConfig.smartCurrentLimit(55);
-        MainFlywheelConfig.encoder.velocityConversionFactor(1);
+        MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF); // Converting from RPM to MPS, 0.3292 is the circumference of the flywheel, .7 is the gear ratio, and 60 converts from minutes to seconds
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        MainFlywheelConfig.closedLoop.pid(3/VortexMotorConstants.kFreeSpeedRpm,0,0);
-        MainFlywheelConfig.closedLoop.feedForward.sv(.5,60/5000);
+        // TODO: Tune this 
+        MainFlywheelConfig.closedLoop.pid(3/(Constants.FLYWHEEL_RPM_TO_MPS_CF * VortexMotorConstants.kFreeSpeedRpm),0,0);
+        MainFlywheelConfig.closedLoop.feedForward.sv(.5,60/(Constants.FLYWHEEL_RPM_TO_MPS_CF * VortexMotorConstants.kFreeSpeedRpm));
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
         try{    
             MainFlywheelMotor = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID1, MotorType.kBrushless);
@@ -160,16 +162,24 @@ public class shooterMotors {
         //     e.printStackTrace();
         // }
 
-        tab.addDouble("Flywheel RPM Actual", ()-> FlywheelEncoder.getVelocity());
+        tab.addDouble("Flywheel MPS Actual", ()-> FlywheelEncoder.getVelocity());
         tab.addDouble("Feeder RPM Actual", ()-> FeederEncoder.getVelocity());
     }    
-    
+    public void setTargetDistanceSupplier(Supplier<Double> distanceToTargetSupplier){
+        this.distanceToTargetSupplier = distanceToTargetSupplier;
+    }   
     public void setFlywheelSpeed(){
         if (!FlywheelSparkInitialized){
             return;
         }
-        double RPM = ShooterMotorRPM.getDouble(4000.0);
-        FlywheelPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
+        double MPS = ShooterMotorRPM.getDouble(10.0);
+        // TODO: Tune this distance speed adjustment func.
+        if (distanceToTargetSupplier != null) {
+            double distance = distanceToTargetSupplier.get();
+            // Example: Adjust MPS based on distance (this is a simple linear adjustment, you may want to use a more complex function based on testing)
+            MPS -= Constants.FLYWHEEL_SPEED_RANGE_MPS/((distance + 1)); // this function gives 5 MPS of variance between the closest and infinite range. The Smart dashboard value is the theoretial cap at infinite range, and the function decreases MPS as the target gets closer, with a steep decrease at close range and a gradual increase at long range. Adjust the constants as needed based on testing.
+        }
+        FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kVelocity);
         
     }
     public void stopFlywheel(){
@@ -178,18 +188,6 @@ public class shooterMotors {
         }
         MainFlywheelMotor.set(0);
         // FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
-    }
-    public void toggleFlywheel(){
-        if (!FlywheelSparkInitialized){
-            return;
-        }
-        MainFlywheelMotor.set(.85);
-        // if(Math.abs(MainFlywheelMotor.get()) > 0.1){
-        //     FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
-        // }else{
-        //     double RPM = ShooterMotorRPM.getDouble(1000.0);
-        //     FlywheelPIClosedLoopController.setSetpoint(RPM, ControlType.kVelocity);
-        // }
     }
 
     public void setFeederSpeed(){
@@ -212,4 +210,26 @@ public class shooterMotors {
         FeederRoller.set(0);
         // FeederPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
     }
+    public double getFlyWheelVelocity(){
+        if (!FlywheelSparkInitialized){
+            return 0;
+        }
+        return FlywheelEncoder.getVelocity();
+    }
+   
+    public double getMuzzleVelocity(){
+        if (!FlywheelSparkInitialized){
+            return 0;
+        }
+        return FlywheelEncoder.getVelocity() * Constants.MUZZLE_VELOCITY_LOSS_FACTOR;
+    }
+
+    /**
+     * Returns the lead SparkFlex motor for use by SysId characterization.
+     * The SysId subsystem drives this motor with raw voltage; followers follow automatically.
+     */
+    public SparkFlex getMainFlywheelMotor() {
+        return MainFlywheelMotor;
+    }
+
 }

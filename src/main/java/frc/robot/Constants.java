@@ -38,6 +38,13 @@ public class Constants {
         public static final int DriveController = 0;
         public static final int OpController = 1;
     }
+
+    public static final double FLYWHEEL_RPM_TO_MPS_CF = 0.3292 * 0.7 / 60; // Converting from RPM to MPS, 0.3292 is the circumference of the flywheel, .7 is the gear ratio, and 60 converts from minutes to seconds
+    public static final double MUZZLE_VELOCITY_LOSS_FACTOR = 0.9; // Factor to account for velocity loss from flywheel to muzzle
+    public static final double MAGNUS_EFFECT_ACCEL = 0.9; // Factor to account for Magnus effect acceleration counteracting gravity on the projectile, adjust as needed based on testing 
+    public static final double FLYWHEEL_SPEED_RANGE_MPS = 5; // This is the ammount of m/s that will be subtracted from the flywheel speed at close range, adjust as needed based on testing. The function for speed reduction is in shooterMotors.java and is based on distance to target, with the intent of reducing the flywheel speed at close range to prevent overshooting, while maintaining higher speeds at long range for better accuracy.
+    
+    
     public static final int SHOOTER_FLYWHEEL_CAN_ID1 = 40;
     public static final int SHOOTER_FLYWHEEL_CAN_ID2 = 41;
     public static final int SHOOTER_FLYWHEEL_CAN_ID3 = 43;
