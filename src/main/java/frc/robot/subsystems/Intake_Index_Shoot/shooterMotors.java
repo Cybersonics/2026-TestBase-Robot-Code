@@ -42,6 +42,9 @@ public class shooterMotors {
     private SparkFlexConfig FeederBeltConfig;
     private SparkFlex FeederBelt;
 
+    private SparkFlexConfig FeederRollerConfig;
+    private SparkFlex FeederRoller;
+
     private boolean FlywheelSparkInitialized = true;
     private RelativeEncoder FlywheelEncoder;
     private final SparkClosedLoopController FlywheelPIClosedLoopController;
@@ -124,8 +127,16 @@ public class shooterMotors {
         FeederBeltConfig.openLoopRampRate(.5);
         FeederBeltConfig.smartCurrentLimit(55);
 
+        FeederRollerConfig = new SparkFlexConfig();
+        FeederRollerConfig.idleMode(IdleMode.kCoast);
+        FeederRollerConfig.openLoopRampRate(.5);
+        FeederRollerConfig.smartCurrentLimit(55);
+
         FeederBelt = new SparkFlex(Constants.SHOOTER_FEEDER_BELT_ID, MotorType.kBrushless);
         FeederBelt.configure(FeederBeltConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        
+        FeederRoller = new SparkFlex(Constants.SHOOTER_FEEDER_ROLLER_ID, MotorType.kBrushless);
+        FeederRoller.configure(FeederRollerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         
         try{
             Feeder = new SparkMax(Constants.SHOOTER_FEEDER_CAN_ID1, MotorType.kBrushless);
@@ -141,13 +152,13 @@ public class shooterMotors {
         FeederFollowerConfig = new SparkMaxConfig();
         FeederFollowerConfig.idleMode(IdleMode.kCoast);
         FeederFollowerConfig.follow(Feeder.getDeviceId(), true);
-        try{
-            FeederFollower = new SparkMax(Constants.SHOOTER_FEEDER_CAN_ID2, MotorType.kBrushless);
-            FeederFollower.configure(FeederFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        }catch (Exception e){
-            System.out.println("Shooter Feeder Follower Motor Failed to Initialize");
-            e.printStackTrace();
-        }
+        // try{
+        //     FeederFollower = new SparkMax(Constants.SHOOTER_FEEDER_CAN_ID2, MotorType.kBrushless);
+        //     FeederFollower.configure(FeederFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        // }catch (Exception e){
+        //     System.out.println("Shooter Feeder Follower Motor Failed to Initialize");
+        //     e.printStackTrace();
+        // }
 
         tab.addDouble("Flywheel RPM Actual", ()-> FlywheelEncoder.getVelocity());
         tab.addDouble("Feeder RPM Actual", ()-> FeederEncoder.getVelocity());
@@ -187,6 +198,7 @@ public class shooterMotors {
         }
         Feeder.set(-.85);
         FeederBelt.set(0.25);
+        FeederRoller.set(.5);
         // double RPM = FeederMotorRPM.getDouble(1000.0);
         // FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
         
@@ -197,6 +209,7 @@ public class shooterMotors {
         }
         FeederBelt.set(0);
         Feeder.set(0);
+        FeederRoller.set(0);
         // FeederPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
     }
 }

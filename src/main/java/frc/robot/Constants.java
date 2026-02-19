@@ -42,8 +42,8 @@ public class Constants {
     public static final int SHOOTER_FLYWHEEL_CAN_ID2 = 41;
     public static final int SHOOTER_FLYWHEEL_CAN_ID3 = 43;
     public static final int SHOOTER_FLYWHEEL_CAN_ID4 = 44;
-    public static final int SHOOTER_FEEDER_CAN_ID1 = 42;
-    public static final int SHOOTER_FEEDER_CAN_ID2 = 45;
+    public static final int SHOOTER_FEEDER_CAN_ID1 = 45;
+    public static final int SHOOTER_FEEDER_ROLLER_ID = 50;
     public static final int IntakeCANID = 31;
     public static final int IntakeFollowerCANID = 32; 
     public static final int IntakePickupCANID = 30;
