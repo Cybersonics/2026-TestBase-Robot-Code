@@ -83,7 +83,6 @@ public class RobotContainer {
 
     private shooterAimingSubsystem _aiming_subsystem;
 
-    
     // Setup Sendable chooser for picking autonomous program in SmartDashboard
     private SendableChooser<Command> autoChooser = new SendableChooser<>();
 
@@ -110,11 +109,16 @@ public class RobotContainer {
          * Initialize Motor Subsystems
          *****************************************************************/
         // _intake = new IntakeMotor();
+        
         _shooterMotors = new shooterMotors();
 
-        _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier);
+        Supplier<Double> shooterMuzzleV0Supplier = () -> _shooterMotors.getMuzzleVelocity(); // Get the current flywheel velocity with expected loss factor
+        _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier,shooterMuzzleV0Supplier);
+
+        _shooterMotors.setTargetDistanceSupplier(() -> _aiming_subsystem.distanceToTarget()); // Provide distance to target for flywheel velocity calculations
+
         Supplier<Double> ShooterSolverYawSupplier = () -> _aiming_subsystem.getRobotRequiredYawRad();
-        Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _aiming_subsystem.isShootingAllowed();
+        Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _aiming_subsystem.isAimingAllowed();
         _drive.setup_shooter_solver_link(ShooterSolverYawSupplier, ShooterSolverSolutionFoundSupplier);
          /****************************************************************
          * Initialize Camera Subsystems

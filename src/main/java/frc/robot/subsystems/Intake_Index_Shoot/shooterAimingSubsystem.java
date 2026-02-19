@@ -21,7 +21,7 @@ public class shooterAimingSubsystem {
     /****************************************************************
      * Shooter Solver Instance
     *****************************************************************/
-    private aimingCalculator _Shooter_Solver;
+    private aimingCalculator _aiming_calculator;
     private Pose3d targetPose = Constants.HopperPose;   
     /****************************************************************
      * Supplier definitions
@@ -30,7 +30,7 @@ public class shooterAimingSubsystem {
     private boolean PosePredictionFaulted = false; // if true, will cause the shooter solver to pause pose prediction and use last known pose. Used to prevent pose prediction from going crazy when camera updates are paused.
     @SuppressWarnings("unused")
     private Supplier<Transform2d> robotVelocitySupplier;
-    
+    private Supplier<Double> shooterMuzzleV0Supplier;
     /****************************************************************
      *  Backup Pose Definitions 
     ****************************************************************/
@@ -41,12 +41,13 @@ public class shooterAimingSubsystem {
     /****************************************************************
      *  Initialization Functions
     *****************************************************************/
-    public shooterAimingSubsystem(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier){
+    public shooterAimingSubsystem(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier, Supplier<Double> shooterMuzzleV0Supplier){
         setupShooterSolver(robotPoseSupplier, robotVelocitySupplier);
+        this.shooterMuzzleV0Supplier = shooterMuzzleV0Supplier;
         setup_BackupPoses();
     }
-    public static shooterAimingSubsystem getInstance(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier){
-        return new shooterAimingSubsystem(robotPoseSupplier, robotVelocitySupplier);
+    public static shooterAimingSubsystem getInstance(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier, Supplier<Double> shooterMuzzleV0Supplier){
+        return new shooterAimingSubsystem(robotPoseSupplier, robotVelocitySupplier, shooterMuzzleV0Supplier);
     }
     public void setup_BackupPoses(){
 
@@ -99,6 +100,12 @@ public class shooterAimingSubsystem {
     private Pose3d targetPoseSup(){
         return this.targetPose;
     }
+    public double distanceToTarget(){
+        Pose2d currentPose = robotPoseSupplier.get();
+        double dx = targetPose.getX() - currentPose.getX();
+        double dy = targetPose.getY() - currentPose.getY();
+        return Math.hypot(dx, dy);
+    }
     /****************************************************************
      * Function to allow or disallow shooting based on robot position. Function also takes position into account 
      * to set target pose based on where the robot is on the field.
@@ -124,7 +131,7 @@ public class shooterAimingSubsystem {
         }
            
 
-        _Shooter_Solver.AllowShooting(allow);
+        _aiming_calculator.AllowShooting(allow);
 
     }
     /****************************************************************
@@ -159,24 +166,23 @@ public class shooterAimingSubsystem {
         
         Supplier<Transform3d> shooterTransformSupplier = () -> new Transform3d(shooterRelativePosition, new Rotation3d(0,0,Math.toRadians(shooterYawtoRobot)));
         
-        double shooterMuzzleV0 = 9.5; // Muzzle velocity (m/s)
+        
         
         /****************************************************************
          * Get Supplier for muzzle velocity from SmartDashboard
         *****************************************************************/
         ShuffleboardTab tab = Shuffleboard.getTab("shooterSolver");
-        GenericEntry shooterV0 = tab.add("Shooter Solver Muzzle V0", shooterMuzzleV0).getEntry();
-        Supplier<Double> shooterMuzzleV0Supplier = () ->shooterV0.getDouble(shooterMuzzleV0);
+        
         
         // Create the Shooter_Solver instance
-        _Shooter_Solver = aimingCalculator.getInstance(1,
+        _aiming_calculator = aimingCalculator.getInstance(1,
         this.robotPoseSupplier,
         this.robotVelocitySupplier,
         shooterTransformSupplier,
         targetPoseSupplier,
         shooterMuzzleV0Supplier
         );
-        _Shooter_Solver.getBestSolutionStatus(); // warmup and get rid of java warnings
+        _aiming_calculator.getBestSolutionStatus(); // warmup and get rid of java warnings
         
     
     }
@@ -184,10 +190,10 @@ public class shooterAimingSubsystem {
      * Getters for required shooter yaw and shooting allowed status
     *****************************************************************/
     public double getRobotRequiredYawRad(){
-        return _Shooter_Solver.getRobotRequiredYawRad();
+        return _aiming_calculator.getRobotRequiredYawRad();
     }
-    public boolean isShootingAllowed(){
-        return _Shooter_Solver.isShootingAllowed();
+    public boolean isAimingAllowed(){
+        return _aiming_calculator.isAimingAllowed();
     }
     public void setCameraUpdatesPaused(boolean paused){
         this.PosePredictionFaulted = paused;

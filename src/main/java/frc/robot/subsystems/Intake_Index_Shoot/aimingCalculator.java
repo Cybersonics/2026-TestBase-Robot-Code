@@ -203,8 +203,10 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
 
 public class aimingCalculator extends SubsystemBase {
+    private double BACKSPIN_GRAVITY_COEFFICIENT = Constants.MAGNUS_EFFECT_ACCEL; // Adjust this value to simulate backspin reducing effective gravity
     private Random random = new Random();
     private ShuffleboardTab tab = Shuffleboard.getTab("shooterSolver");
     // Network table publisher for trajectory visualization in simulation
@@ -355,7 +357,7 @@ public class aimingCalculator extends SubsystemBase {
     
     // Solve for projectile launch angle using golden section search method
     private Trajectory solve2DTrajectory(double deltaX, double deltaY, double v0, double projectedVelocityFromRobot) {
-        double BACKSPIN_GRAVITY_COEFFICIENT = 0.7; // Adjust this value to simulate backspin reducing effective gravity
+        
         double g = 9.81 - BACKSPIN_GRAVITY_COEFFICIENT; // gravity constant
         double lower = Math.toRadians(45); // minimum search angle
         double upper = Math.toRadians(90); // maximum search angle
@@ -578,7 +580,7 @@ public class aimingCalculator extends SubsystemBase {
                 trajectoryvis_prime[i] = new Translation3d(
                     trajectoryvis_prime[i].getX(), 
                     trajectoryvis_prime[i].getY(), 
-                    trajectoryvis_prime[i].getZ() - 9.81 * (currentTime - lastTimeSolved)
+                    trajectoryvis_prime[i].getZ() - (9.81 -BACKSPIN_GRAVITY_COEFFICIENT)* (currentTime - lastTimeSolved)
                 );
                 // Update position
                 trajectoryvis[i] = trajectoryvis[i].plus(trajectoryvis_prime[i].times(currentTime - lastTimeSolved));
@@ -631,7 +633,7 @@ public class aimingCalculator extends SubsystemBase {
     }
     
     // Check if shooting is currently permitted
-    public boolean isShootingAllowed(){
+    public boolean isAimingAllowed(){
         return this.shooting_permisive;
     }
 }
