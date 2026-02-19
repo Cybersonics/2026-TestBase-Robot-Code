@@ -63,6 +63,7 @@ public class shooterMotors {
         MainFlywheelConfig.smartCurrentLimit(55);
         MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF); // Converting from RPM to MPS, 0.3292 is the circumference of the flywheel, .7 is the gear ratio, and 60 converts from minutes to seconds
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
+        // TODO: Tune this 
         MainFlywheelConfig.closedLoop.pid(3/(Constants.FLYWHEEL_RPM_TO_MPS_CF * VortexMotorConstants.kFreeSpeedRpm),0,0);
         MainFlywheelConfig.closedLoop.feedForward.sv(.5,60/(Constants.FLYWHEEL_RPM_TO_MPS_CF * VortexMotorConstants.kFreeSpeedRpm));
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
@@ -161,7 +162,7 @@ public class shooterMotors {
             return;
         }
         double MPS = ShooterMotorRPM.getDouble(10.0);
-        // TODO: Tune this
+        // TODO: Tune this distance speed adjustment func.
         if (distanceToTargetSupplier != null) {
             double distance = distanceToTargetSupplier.get();
             // Example: Adjust MPS based on distance (this is a simple linear adjustment, you may want to use a more complex function based on testing)
@@ -209,4 +210,13 @@ public class shooterMotors {
         }
         return FlywheelEncoder.getVelocity() * Constants.MUZZLE_VELOCITY_LOSS_FACTOR;
     }
+
+    /**
+     * Returns the lead SparkFlex motor for use by SysId characterization.
+     * The SysId subsystem drives this motor with raw voltage; followers follow automatically.
+     */
+    public SparkFlex getMainFlywheelMotor() {
+        return MainFlywheelMotor;
+    }
+
 }
