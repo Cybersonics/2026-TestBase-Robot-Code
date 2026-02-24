@@ -114,7 +114,7 @@ public class RobotContainer {
         // _intake = new IntakeMotor();
         
         _shooterMotors = new shooterMotors();
-        _flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());
+        // _flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());
 
         Supplier<Double> shooterMuzzleV0Supplier = () -> _shooterMotors.getMuzzleVelocity(); // Get the current flywheel velocity with expected loss factor
         _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier,shooterMuzzleV0Supplier);
@@ -261,7 +261,7 @@ public class RobotContainer {
             // Never allow SysId during competition
             return;
         }
-
+        System.out.println("SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID ");
         // Quasistatic: slowly ramps voltage to measure kS and kV (steady-state)
         this.driverController.povUp()
             .whileTrue(_flywheelSysId.sysIdQuasistatic(SysIdRoutine.Direction.kForward));

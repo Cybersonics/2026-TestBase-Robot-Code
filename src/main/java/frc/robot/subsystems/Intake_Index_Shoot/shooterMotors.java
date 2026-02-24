@@ -67,8 +67,8 @@ public class shooterMotors {
         MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF); // Converting from RPM to MPS, 0.3292 is the circumference of the flywheel, .7 is the gear ratio, and 60 converts from minutes to seconds
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         // TODO: Tune this 
-        MainFlywheelConfig.closedLoop.pid(3/(Constants.FLYWHEEL_RPM_TO_MPS_CF * VortexMotorConstants.kFreeSpeedRpm),0,0);
-        MainFlywheelConfig.closedLoop.feedForward.sv(.5,60/(Constants.FLYWHEEL_RPM_TO_MPS_CF * VortexMotorConstants.kFreeSpeedRpm));
+        MainFlywheelConfig.closedLoop.feedForward.sva(.037212,0.47969,0.070057);
+        MainFlywheelConfig.closedLoop.pid(0.00014492,0,0);
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
         try{    
             MainFlywheelMotor = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID1, MotorType.kBrushless);
@@ -123,6 +123,7 @@ public class shooterMotors {
         FeederConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         FeederConfig.closedLoop.pid(.5/VortexMotorConstants.kFreeSpeedRpm,0,0);
         FeederConfig.closedLoop.outputRange(-1, 1);
+        FeederConfig.inverted(true);
         
         FeederBeltConfig = new SparkFlexConfig();
         FeederBeltConfig.idleMode(IdleMode.kCoast);
@@ -174,11 +175,11 @@ public class shooterMotors {
         }
         double MPS = ShooterMotorRPM.getDouble(10.0);
         // TODO: Tune this distance speed adjustment func.
-        if (distanceToTargetSupplier != null) {
-            double distance = distanceToTargetSupplier.get();
-            // Example: Adjust MPS based on distance (this is a simple linear adjustment, you may want to use a more complex function based on testing)
-            MPS -= Constants.FLYWHEEL_SPEED_RANGE_MPS/((distance + 1)); // this function gives 5 MPS of variance between the closest and infinite range. The Smart dashboard value is the theoretial cap at infinite range, and the function decreases MPS as the target gets closer, with a steep decrease at close range and a gradual increase at long range. Adjust the constants as needed based on testing.
-        }
+        // if (distanceToTargetSupplier != null) {
+        //     double distance = distanceToTargetSupplier.get();
+        //     // Example: Adjust MPS based on distance (this is a simple linear adjustment, you may want to use a more complex function based on testing)
+        //     MPS -= Constants.FLYWHEEL_SPEED_RANGE_MPS/((distance + 1)); // this function gives 5 MPS of variance between the closest and infinite range. The Smart dashboard value is the theoretial cap at infinite range, and the function decreases MPS as the target gets closer, with a steep decrease at close range and a gradual increase at long range. Adjust the constants as needed based on testing.
+        // }
         FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kVelocity);
         
     }
@@ -195,7 +196,7 @@ public class shooterMotors {
             return;
         }
         Feeder.set(-.85);
-        FeederBelt.set(0.25);
+        FeederBelt.set(0.5);
         FeederRoller.set(.5);
         // double RPM = FeederMotorRPM.getDouble(1000.0);
         // FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);

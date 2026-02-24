@@ -6,6 +6,7 @@ import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkFlex;
 
 import edu.wpi.first.units.measure.MutAngularVelocity;
+import edu.wpi.first.units.measure.MutLinearVelocity;
 import edu.wpi.first.units.measure.MutVoltage;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.sysid.SysIdRoutineLog;
@@ -66,7 +67,7 @@ public class FlywheelSysId extends SubsystemBase {
 
     // Mutable measurement holders to avoid per-cycle allocation
     private final MutVoltage appliedVoltage = Volts.mutable(0);
-    private final MutAngularVelocity flywheelVelocity = RadiansPerSecond.mutable(0);
+    private final MutLinearVelocity flywheelVelocity = MetersPerSecond.mutable(0);
 
     private final SysIdRoutine sysIdRoutine;
 
@@ -120,7 +121,7 @@ public class FlywheelSysId extends SubsystemBase {
 
         log.motor("flywheel-main")
             .voltage(appliedVoltage.mut_replace(dutyCycle * busVoltage, Volts))
-            .angularVelocity(flywheelVelocity.mut_replace(velocityRadPerSec, RadiansPerSecond));
+            .linearVelocity(flywheelVelocity.mut_replace(velocityMPS, MetersPerSecond));
     }
 
     /** Quasistatic test: slowly ramps voltage. Run forward, then reverse. */

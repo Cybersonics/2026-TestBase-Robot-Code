@@ -42,7 +42,7 @@ public class shooterAimingSubsystem {
      *  Initialization Functions
     *****************************************************************/
     public shooterAimingSubsystem(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier, Supplier<Double> shooterMuzzleV0Supplier){
-        setupShooterSolver(robotPoseSupplier, robotVelocitySupplier);
+        setupShooterSolver(robotPoseSupplier, robotVelocitySupplier,shooterMuzzleV0Supplier);
         this.shooterMuzzleV0Supplier = shooterMuzzleV0Supplier;
         setup_BackupPoses();
     }
@@ -138,7 +138,7 @@ public class shooterAimingSubsystem {
      * Shooter Solver Setup
     *****************************************************************/
     @SuppressWarnings("unused")
-    private void setupShooterSolver(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier){
+    private void setupShooterSolver(Supplier<Pose2d> robotPoseSupplier, Supplier<Transform2d> robotVelocitySupplier, Supplier<Double> shooterMuzzleV0Supplier){
          /****************************************************************
          * Setup Suppliers for Shooter Solver
         *****************************************************************/
