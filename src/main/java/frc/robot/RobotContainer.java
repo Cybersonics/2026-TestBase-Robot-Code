@@ -111,7 +111,7 @@ public class RobotContainer {
         /****************************************************************
          * Initialize Motor Subsystems
          *****************************************************************/
-        // _intake = new IntakeMotor();
+        _intake = new IntakeMotor();
         
         _shooterMotors = new shooterMotors();
         // _flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());

@@ -107,12 +107,12 @@ public class IntakeMotor extends SubsystemBase {
         }
         intakePIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
     }
-    // TODO: DANGER DANGER 
+    // TODO: DANGER DANGER We need to tune these and set the zero on the absolute encoder before use. make sure direction is correct
     public void liftIntake(){
         if (!IntakeSparkInitialized){
             return;
         }
-        intakePickupPIClosedLoopController.setSetpoint(45, ControlType.kPosition);
+        intakePickupPIClosedLoopController.setSetpoint(45, ControlType.kPosition); // theoretically move the arm in terms of degrees
     }
     public void lowerIntake(){
         if (!IntakeSparkInitialized){
