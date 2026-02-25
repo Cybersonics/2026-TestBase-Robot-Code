@@ -29,8 +29,8 @@ import edu.wpi.first.apriltag.AprilTag;
 
 
 public class Constants {
-    
-    
+
+    public static final boolean SYSID_MODE = false; // Set to true when characterizing flywheel or intake arm
     public static final int NAVXGYROENUM = 0;
     public static final int PIGEONGYROENUM =1;
     public static final double PP103DistErrorLim = 2;
@@ -43,6 +43,12 @@ public class Constants {
     public static final double MUZZLE_VELOCITY_LOSS_FACTOR = 0.9; // Factor to account for velocity loss from flywheel to muzzle
     public static final double MAGNUS_EFFECT_ACCEL = 0.9; // Factor to account for Magnus effect acceleration counteracting gravity on the projectile, adjust as needed based on testing 
     public static final double FLYWHEEL_SPEED_RANGE_MPS = 5; // This is the ammount of m/s that will be subtracted from the flywheel speed at close range, adjust as needed based on testing. The function for speed reduction is in shooterMotors.java and is based on distance to target, with the intent of reducing the flywheel speed at close range to prevent overshooting, while maintaining higher speeds at long range for better accuracy.
+    
+    // Intake pickup arm safe travel limits (degrees, from absolute encoder)
+    // Set these INSIDE the physical hardstops to prevent damage during SysId or normal operation.
+    // Verify with the arm manually: 0° = fully down, positive = arm rising.
+    public static final double INTAKE_ARM_MIN_DEG = -5.0;   // TODO: measure actual safe minimum
+    public static final double INTAKE_ARM_MAX_DEG = 50.0;   // TODO: measure actual safe maximum
     
     
     public static final int SHOOTER_FLYWHEEL_CAN_ID1 = 40;
