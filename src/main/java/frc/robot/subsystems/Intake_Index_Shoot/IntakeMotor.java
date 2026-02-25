@@ -78,14 +78,25 @@ public class IntakeMotor extends SubsystemBase {
 
 
         intakePickupConfig = new SparkFlexConfig();
-        intakePickupConfig.openLoopRampRate(.5);
+        // intakePickupConfig.openLoopRampRate(.5);
         intakePickupConfig.idleMode(IdleMode.kBrake);
-        intakePickupConfig.smartCurrentLimit(55);
-        intakePickupConfig.encoder.positionConversionFactor(1/405/360); // convert to degrees
-        intakePickupConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
+        intakePickupConfig.smartCurrentLimit(35); // TODO: Adjust this to find a safety factor
+        // Absolute encoder is on the output shaft — it reads arm position directly.
+        // No gear ratio needed. Convert from rotations (0-1) to degrees (0-360).
+        intakePickupConfig.absoluteEncoder.positionConversionFactor(360.0);
+        intakePickupConfig.absoluteEncoder.velocityConversionFactor(360.0/60.0); // rot/m → deg/s
+        intakePickupConfig.closedLoop.feedbackSensor(FeedbackSensor.kAbsoluteEncoder);
         intakePickupConfig.closedLoop.pid(1,0,0);
         intakePickupConfig.closedLoop.feedForward.kCos(.1);
         intakePickupConfig.closedLoop.outputRange(-1,1);
+        // Hardware-enforced soft limits — the SparkFlex will cut motor output
+        // if the encoder position goes beyond these values, regardless of what
+        // your code commands. Runs on the controller's 1kHz loop.
+        intakePickupConfig.softLimit
+            .forwardSoftLimitEnabled(true)
+            .forwardSoftLimit(Constants.INTAKE_ARM_MAX_DEG)
+            .reverseSoftLimitEnabled(true)
+            .reverseSoftLimit(Constants.INTAKE_ARM_MIN_DEG);
         IntakePickup.configure(intakePickupConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
 
@@ -123,6 +134,22 @@ public class IntakeMotor extends SubsystemBase {
 
     public double getIntakePosition() {
         return intakeEncoder.getPosition();
+    }
+
+    /**
+     * Returns the IntakePickup SparkFlex motor for use by SysId characterization.
+     * SysId drives this motor with raw voltage to measure plant dynamics.
+     */
+    public SparkFlex getIntakePickupMotor() {
+        return IntakePickup;
+    }
+
+    /**
+     * Returns the IntakePickup absolute encoder for use by SysId characterization.
+     * SysId reads position and velocity to fit the arm model.
+     */
+    public AbsoluteEncoder getIntakePickupEncoder() {
+        return intakePickupEncoder;
     }
 
     

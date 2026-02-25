@@ -11,6 +11,7 @@ import frc.robot.subsystems.Gyros.NavXGyro;
 import frc.robot.subsystems.Gyros.PigeonGyro;
 import frc.robot.subsystems.Intake_Index_Shoot.FlywheelSysId;
 import frc.robot.subsystems.Intake_Index_Shoot.IntakeMotor;
+import frc.robot.subsystems.Intake_Index_Shoot.IntakePickupSysId;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterAimingSubsystem;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterMotors;
 import frc.robot.subsystems.Locomotion.Drive;
@@ -58,6 +59,7 @@ public class RobotContainer {
     private IntakeMotor _intake;
     private shooterMotors _shooterMotors;
     private FlywheelSysId _flywheelSysId;
+    private IntakePickupSysId _intakePickupSysId;
 
     // Subsystem singletons (exposed as statics for convenience in this project)
     public static Gyro _gyro; // the chosen gyro implementation
@@ -111,10 +113,17 @@ public class RobotContainer {
         /****************************************************************
          * Initialize Motor Subsystems
          *****************************************************************/
-        // _intake = new IntakeMotor();
+        _intake = new IntakeMotor();
         
         _shooterMotors = new shooterMotors();
-        // _flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());
+        _flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());
+        _intakePickupSysId = new IntakePickupSysId(
+            _intake.getIntakePickupMotor(),
+            _intake.getIntakePickupEncoder(),
+            Constants.INTAKE_ARM_MIN_DEG,
+            Constants.INTAKE_ARM_MAX_DEG,
+            3.0  // Max voltage for arm SysId — arm will never exceed ±3V
+        );
 
         Supplier<Double> shooterMuzzleV0Supplier = () -> _shooterMotors.getMuzzleVelocity(); // Get the current flywheel velocity with expected loss factor
         _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier,shooterMuzzleV0Supplier);
@@ -184,7 +193,8 @@ public class RobotContainer {
          * Configure input device bindings
          * Toggle SYSID_MODE to switch between normal driving and SysId
          *****************************************************************/
-        final boolean SYSID_MODE = false; // Set to true when characterizing flywheel
+        final boolean SYSID_MODE = Constants.SYSID_MODE; // Set to true when characterizing flywheel
+        
         if (SYSID_MODE) {
             configureSysIdBindings();
         } else {
@@ -238,21 +248,31 @@ public class RobotContainer {
      * Configure SysId input device bindings.
      * 
      * Call this INSTEAD of configureBindings() when you want to run
-     * flywheel characterization. The 4 routines are:
+     * mechanism characterization. Two mechanisms are available:
+     * 
+     * FLYWHEEL (D-pad only — requires uncommenting _flywheelSysId):
      *   D-pad Up    → Quasistatic Forward (slow ramp up)
      *   D-pad Down  → Quasistatic Reverse (slow ramp down) 
      *   D-pad Right → Dynamic Forward     (voltage step up)
      *   D-pad Left  → Dynamic Reverse     (voltage step down)
      * 
+     * INTAKE ARM (Left Bumper + D-pad):
+     *   LB + D-pad Up    → Quasistatic Forward (arm rises slowly)
+     *   LB + D-pad Down  → Quasistatic Reverse (arm lowers slowly)
+     *   LB + D-pad Right → Dynamic Forward     (voltage step, arm rises)
+     *   LB + D-pad Left  → Dynamic Reverse     (voltage step, arm lowers)
+     *   *** Arm auto-stops if it hits a position limit ***
+     * 
      * PROCEDURE:
-     *   1. Deploy code with configureSysIdBindings() active
- 
-     *   3. Enable teleop
-     *   4. Press one D-pad direction, let it run ~5-8 seconds
-     *   5. Disable robot
-     *   6. Repeat for all 4 directions
-     *   7. Pull /home/lvuser/logs/*.wpilog from roboRIO
-     *   8. Open in SysId tool, select "flywheel" mechanism
+     *   1. Deploy code with SYSID_MODE = true
+     *   2. Enable teleop
+     *   3. Press one button combo, let it run until it stops or ~5-8 seconds
+     *   4. Disable robot between each test
+     *   5. Repeat for all 4 directions of the mechanism you're testing
+     *   6. Pull /home/lvuser/logs/*.wpilog from roboRIO
+     *   7. Open in SysId tool → select mechanism name
+     *      - "flywheel" for flywheel
+     *      - "intake-pickup-arm" for arm (select "Arm" mechanism type)
      *****************************************************************/
     @SuppressWarnings("unused")
     private void configureSysIdBindings(){
@@ -262,17 +282,32 @@ public class RobotContainer {
             return;
         }
         System.out.println("SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID SYSID ");
-        // Quasistatic: slowly ramps voltage to measure kS and kV (steady-state)
+
+        /****************************************************************
+         * Flywheel SysId — D-pad only (uncomment _flywheelSysId in constructor)
+         *****************************************************************/
         this.driverController.povUp()
             .whileTrue(_flywheelSysId.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
         this.driverController.povDown()
             .whileTrue(_flywheelSysId.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
-
-        // Dynamic: steps to constant voltage to measure kA (acceleration / inertia)
         this.driverController.povRight()
             .whileTrue(_flywheelSysId.sysIdDynamic(SysIdRoutine.Direction.kForward));
         this.driverController.povLeft()
             .whileTrue(_flywheelSysId.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+
+        /****************************************************************
+         * Intake Pickup Arm SysId — Left Bumper + D-pad
+         * The arm auto-stops if it reaches a position limit.
+         * Start with the arm near mid-travel for best data coverage.
+         *****************************************************************/
+        this.driverController.leftBumper().and(this.driverController.povUp())
+            .whileTrue(_intakePickupSysId.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+        this.driverController.leftBumper().and(this.driverController.povDown())
+            .whileTrue(_intakePickupSysId.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+        this.driverController.leftBumper().and(this.driverController.povRight())
+            .whileTrue(_intakePickupSysId.sysIdDynamic(SysIdRoutine.Direction.kForward));
+        this.driverController.leftBumper().and(this.driverController.povLeft())
+            .whileTrue(_intakePickupSysId.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     }
     /****************************************************************
      * Configure Named Commands
