@@ -149,7 +149,7 @@ public class IntakeMotor extends SubsystemBase {
         }
         IntakePickup.set(Constants.INTAKE_ARM_LOWER_DUTY_CYCLE);
     }
-    public void .stopRaiseMotor(){
+    public void stopRaiseMotor(){
         if (!IntakeSparkInitialized){
             return;
         }
