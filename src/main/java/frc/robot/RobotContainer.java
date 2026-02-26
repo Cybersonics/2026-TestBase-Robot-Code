@@ -136,12 +136,12 @@ public class RobotContainer {
          /****************************************************************
          * Initialize Camera Subsystems
          *****************************************************************/
-        _cameras.add(new Camera(Constants.CameraConstants.CAMERA1.getName(),
-                Constants.CameraConstants.CAMERA1.getRobotToCamera(),
-                _drive::addVisionMeasurement,_drive::getPose));
-        _cameras.add(new Camera(Constants.CameraConstants.CAMERA2.getName(),
-                Constants.CameraConstants.CAMERA2.getRobotToCamera(),
-                _drive::addVisionMeasurement,_drive::getPose));
+        // _cameras.add(new Camera(Constants.CameraConstants.CAMERA1.getName(),
+        //         Constants.CameraConstants.CAMERA1.getRobotToCamera(),
+        //         _drive::addVisionMeasurement,_drive::getPose));
+        // _cameras.add(new Camera(Constants.CameraConstants.CAMERA2.getName(),
+        //         Constants.CameraConstants.CAMERA2.getRobotToCamera(),
+        //         _drive::addVisionMeasurement,_drive::getPose));
         
         
          /****************************************************************
@@ -242,6 +242,11 @@ public class RobotContainer {
 
         this.driverController.y().onTrue(new InstantCommand(() -> _shooterMotors.setFeederSpeed()));
         this.driverController.y().onFalse(new InstantCommand(() -> _shooterMotors.stopFeeder()));
+        this.driverController.leftBumper().onTrue(new InstantCommand(() -> _intake.setIntakeSpeed()));
+        this.driverController.leftBumper().onFalse(new InstantCommand(() -> _intake.stopIntake()));
+
+        this.driverController.povDown().onTrue(new InstantCommand(() -> _intake.lowerIntake()));
+        this.driverController.povUp().onTrue(new InstantCommand(() -> _intake.liftIntake()));
 
     }
     /****************************************************************
@@ -286,14 +291,14 @@ public class RobotContainer {
         /****************************************************************
          * Flywheel SysId — D-pad only (uncomment _flywheelSysId in constructor)
          *****************************************************************/
-        this.driverController.povUp()
-            .whileTrue(_flywheelSysId.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
-        this.driverController.povDown()
-            .whileTrue(_flywheelSysId.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
-        this.driverController.povRight()
-            .whileTrue(_flywheelSysId.sysIdDynamic(SysIdRoutine.Direction.kForward));
-        this.driverController.povLeft()
-            .whileTrue(_flywheelSysId.sysIdDynamic(SysIdRoutine.Direction.kReverse));
+        // this.driverController.povUp()
+        //     .whileTrue(_flywheelSysId.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+        // this.driverController.povDown()
+        //     .whileTrue(_flywheelSysId.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+        // this.driverController.povRight()
+        //     .whileTrue(_flywheelSysId.sysIdDynamic(SysIdRoutine.Direction.kForward));
+        // this.driverController.povLeft()
+        //     .whileTrue(_flywheelSysId.sysIdDynamic(SysIdRoutine.Direction.kReverse));
 
         /****************************************************************
          * Intake Pickup Arm SysId — Left Bumper + D-pad

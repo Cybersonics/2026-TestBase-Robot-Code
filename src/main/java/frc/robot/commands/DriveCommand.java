@@ -79,7 +79,8 @@ public class DriveCommand extends Command {
         // - Neither: 60% speed (default)
         double speedMultiplier;
         if (_leftBumper.getAsBoolean()) {
-            speedMultiplier = 1.0;
+            // speedMultiplier = 1.0;
+            speedMultiplier = 0.60;
         } else if (_rightBumper.getAsBoolean()) {
             speedMultiplier = 0.25;
         } else {

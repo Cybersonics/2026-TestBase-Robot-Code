@@ -39,7 +39,7 @@ public class IntakeMotor extends SubsystemBase {
 
     private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
     private GenericEntry IntakeMotorRPM = tab.add("IntakeRPM" , 1000).getEntry();
-    private GenericEntry IntakeEncoderPosition = tab.add("Intake Encodre Position", 0).getEntry();
+    private GenericEntry IntakeEncoderPosition = tab.add("Intake Encoder Position", 0).getEntry();
     public IntakeMotor(){
         
         try{
@@ -60,13 +60,14 @@ public class IntakeMotor extends SubsystemBase {
         intakeConfig.openLoopRampRate(0.5);
         intakeConfig.idleMode(IdleMode.kCoast);
         intakeConfig.smartCurrentLimit(55);
+        intakeConfig.inverted(true);
         intakeConfig.encoder.velocityConversionFactor(1);
         intakeConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         intakeConfig.closedLoop.pid(5/VortexMotorConstants.kFreeSpeedRpm,0,0);
         intakeConfig.closedLoop.outputRange(-1, 1);
 
         Intake.configure(intakeConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-
+        intakeFollowerConfig = new SparkFlexConfig();
         intakeFollowerConfig.idleMode(IdleMode.kCoast);
         intakeFollowerConfig.follow(Constants.IntakeCANID,true);
         IntakeFollower.configure(intakeFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
@@ -80,15 +81,19 @@ public class IntakeMotor extends SubsystemBase {
         intakePickupConfig = new SparkFlexConfig();
         // intakePickupConfig.openLoopRampRate(.5);
         intakePickupConfig.idleMode(IdleMode.kBrake);
-        intakePickupConfig.smartCurrentLimit(35); // TODO: Adjust this to find a safety factor
+        intakePickupConfig.smartCurrentLimit(45); // TODO: Adjust this to find a safety factor
         // Absolute encoder is on the output shaft — it reads arm position directly.
         // No gear ratio needed. Convert from rotations (0-1) to degrees (0-360).
-        intakePickupConfig.absoluteEncoder.positionConversionFactor(360.0);
-        intakePickupConfig.absoluteEncoder.velocityConversionFactor(360.0/60.0); // rot/m → deg/s
-        intakePickupConfig.closedLoop.feedbackSensor(FeedbackSensor.kAbsoluteEncoder);
-        intakePickupConfig.closedLoop.pid(1,0,0);
-        intakePickupConfig.closedLoop.feedForward.kCos(.1);
+        intakePickupConfig.absoluteEncoder.positionConversionFactor(360.0/1.6);
+        intakePickupConfig.absoluteEncoder.velocityConversionFactor(360.0/1.6/60.0); // rot/m → deg/s
+        intakePickupConfig.absoluteEncoder.inverted(true);        
+        intakePickupConfig.absoluteEncoder.zeroCentered(true);       
+        
+        
+        intakePickupConfig.closedLoop.pid(.5,0,.8);
+        intakePickupConfig.closedLoop.feedForward.sva(.677,1.2,1.53);
         intakePickupConfig.closedLoop.outputRange(-1,1);
+        intakePickupConfig.inverted(true);
         // Hardware-enforced soft limits — the SparkFlex will cut motor output
         // if the encoder position goes beyond these values, regardless of what
         // your code commands. Runs on the controller's 1kHz loop.
@@ -108,28 +113,27 @@ public class IntakeMotor extends SubsystemBase {
         if (!IntakeSparkInitialized){
             return;
         }
-        double RPM = IntakeMotorRPM.getDouble(1000.0);
-        intakePIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
+        Intake.set(0.5);
         
     }
     public void stopIntake(){
         if (!IntakeSparkInitialized){
             return;
         }
-        intakePIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
+        Intake.set(0.0);
     }
     // TODO: DANGER DANGER We need to tune these and set the zero on the absolute encoder before use. make sure direction is correct
     public void liftIntake(){
         if (!IntakeSparkInitialized){
             return;
         }
-        intakePickupPIClosedLoopController.setSetpoint(45, ControlType.kPosition); // theoretically move the arm in terms of degrees
+        intakePickupPIClosedLoopController.setSetpoint(60, ControlType.kPosition); // theoretically move the arm in terms of degrees
     }
     public void lowerIntake(){
         if (!IntakeSparkInitialized){
             return;
         }
-        intakePickupPIClosedLoopController.setSetpoint(0, ControlType.kPosition);
+        intakePickupPIClosedLoopController.setSetpoint(30, ControlType.kPosition);
     }
 
     public double getIntakePosition() {
@@ -156,7 +160,7 @@ public class IntakeMotor extends SubsystemBase {
     @Override
     public void periodic() {
         // This method will be called once per scheduler run
-        IntakeEncoderPosition.setDouble(getIntakePosition());
+        IntakeEncoderPosition.setDouble(intakePickupEncoder.getPosition());
     }
 
 }

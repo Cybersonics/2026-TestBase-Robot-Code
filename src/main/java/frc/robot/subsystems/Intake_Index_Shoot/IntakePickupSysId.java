@@ -183,6 +183,7 @@ public class IntakePickupSysId extends SubsystemBase {
      * The command ends immediately if a position limit is reached.
      */
     public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
+        System.out.println("SysidQuasistatic");
         return sysIdRoutine.quasistatic(direction)
             .beforeStarting(() -> limitReached = false)
             .until(() -> limitReached);
@@ -193,6 +194,7 @@ public class IntakePickupSysId extends SubsystemBase {
      * The command ends immediately if a position limit is reached.
      */
     public Command sysIdDynamic(SysIdRoutine.Direction direction) {
+        System.out.println("SysidDynam");
         return sysIdRoutine.dynamic(direction)
             .beforeStarting(() -> limitReached = false)
             .until(() -> limitReached);

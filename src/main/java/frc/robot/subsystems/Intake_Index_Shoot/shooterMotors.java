@@ -56,7 +56,7 @@ public class shooterMotors {
     private final SparkClosedLoopController FeederPIClosedLoopController;
 
     private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
-    private GenericEntry ShooterMotorRPM = tab.add("ShooterMetersPerSecond" , 10).getEntry();
+    private GenericEntry ShooterMotorRPM = tab.add("ShooterMetersPerSecond" , 17).getEntry();
     private Supplier<Double> distanceToTargetSupplier;
     public shooterMotors(){
         // Flywheel setup
@@ -173,7 +173,7 @@ public class shooterMotors {
         if (!FlywheelSparkInitialized){
             return;
         }
-        double MPS = ShooterMotorRPM.getDouble(10.0);
+        double MPS = ShooterMotorRPM.getDouble(17.0);
         // TODO: Tune this distance speed adjustment func.
         // if (distanceToTargetSupplier != null) {
         //     double distance = distanceToTargetSupplier.get();

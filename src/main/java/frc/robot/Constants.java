@@ -47,8 +47,8 @@ public class Constants {
     // Intake pickup arm safe travel limits (degrees, from absolute encoder)
     // Set these INSIDE the physical hardstops to prevent damage during SysId or normal operation.
     // Verify with the arm manually: 0° = fully down, positive = arm rising.
-    public static final double INTAKE_ARM_MIN_DEG = -5.0;   // TODO: measure actual safe minimum
-    public static final double INTAKE_ARM_MAX_DEG = 50.0;   // TODO: measure actual safe maximum
+    public static final double INTAKE_ARM_MIN_DEG = 25.0;   // TODO: measure actual safe minimum
+    public static final double INTAKE_ARM_MAX_DEG = 70.0;   // TODO: measure actual safe maximum
     
     
     public static final int SHOOTER_FLYWHEEL_CAN_ID1 = 40;
