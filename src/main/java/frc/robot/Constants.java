@@ -146,8 +146,8 @@ public class Constants extends SubsystemBase{
     // Intake pickup arm motor config
     public static final double INTAKE_ARM_RAMP_RATE          = 0.5;      // seconds, open-loop ramp
     public static final int    INTAKE_ARM_CURRENT_LIMIT      = 45;       // amps (lower — safety for arm)
-    public static double INTAKE_ARM_LIFT_DUTY_CYCLE    = 0.1;      // duty cycle to raise arm (tunable)
-    public static double INTAKE_ARM_LOWER_DUTY_CYCLE   = -0.1;     // duty cycle to lower arm (tunable)
+    public static double INTAKE_ARM_LIFT_DUTY_CYCLE    = 0.2;      // duty cycle to raise arm (tunable)
+    public static double INTAKE_ARM_LOWER_DUTY_CYCLE   = -0.2;     // duty cycle to lower arm (tunable)
 
     // Intake arm absolute encoder conversion
     // Output shaft reads rotations (0-1); convert to degrees via gear ratio.
