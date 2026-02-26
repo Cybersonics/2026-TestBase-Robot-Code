@@ -68,6 +68,7 @@ public class shooterMotors extends SubsystemBase {
     private GenericEntry BallLaunchMPS = flywheelTuningLayout.add("Ball Launch (mps)" , Constants.DEFAULT_FLYWHEEL_SPEED_MPS).getEntry();
     private GenericEntry ShooterMotorMPS = flywheelTuningLayout.add("Flywheel Setpoint (mps)" , Constants.DEFAULT_FLYWHEEL_SPEED_MPS).getEntry();
     private GenericEntry dashboardPitchSupplier = tuningTab.add("flywheelPitchSupplier" , Constants.DEFAULT_FLYWHEEL_SPEED_MPS).getEntry();
+    private GenericEntry dashboardPitchreadout = tuningTab.add("flywheelPitchreadback" , Constants.DEFAULT_FLYWHEEL_SPEED_MPS).getEntry();
     private Supplier<Double> distanceToTargetSupplier;
     private Supplier<Double> pitchSupplier;
     private boolean pitchSupplierExists = false;
