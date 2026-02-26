@@ -87,7 +87,7 @@ public class IntakeMotor extends SubsystemBase {
         intakePickupConfig.idleMode(IdleMode.kCoast);
         intakePickupConfig.openLoopRampRate(Constants.INTAKE_ARM_RAMP_RATE);
         intakePickupConfig.smartCurrentLimit(Constants.INTAKE_ARM_CURRENT_LIMIT);
-        intakePickupConfig.inverted(true);
+        intakePickupConfig.inverted(false);
 
         // Absolute encoder — on the output shaft, reads arm position directly.
         // No gear ratio needed. Convert from rotations (0-1) to degrees (0-360).
