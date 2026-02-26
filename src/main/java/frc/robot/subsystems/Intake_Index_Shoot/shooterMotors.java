@@ -54,7 +54,7 @@ public class shooterMotors extends SubsystemBase {
 
     private Servo HoodServo;
     private Servo HoodServo2;
-    private double hoodPosition = 0.05; // Start with hood in middle position (0.0-1.0)
+    private double hoodPosition = 0.2; // Start with hood in middle position (0.0-1.0)
     private boolean FlywheelSparkInitialized = true;
     private RelativeEncoder FlywheelEncoder;
     private final SparkClosedLoopController FlywheelPIClosedLoopController;
