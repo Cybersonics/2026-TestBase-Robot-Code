@@ -259,10 +259,12 @@ public class RobotContainer {
         this.driverController.povUp().onTrue(new InstantCommand(() -> _intake.liftIntake()));
 
 
-        this.driverController.povUp()..whileTrue(new RunCommand(
+        this.driverController.povUp().whileTrue(new RunCommand(
                 () -> _shooterMotors.raiseHood()  // runs every cycle (~20ms) to continuously update speed
-            );
-        this.driverController.povDown().onTrue(new InstantCommand(() -> _shooterMotors.lowerHood()));
+            ));
+        this.driverController.povDown().whileTrue(new RunCommand(
+                () -> _shooterMotors.lowerHood()  // runs every cycle (~20ms) to continuously update speed
+            ));
 
 
     }
