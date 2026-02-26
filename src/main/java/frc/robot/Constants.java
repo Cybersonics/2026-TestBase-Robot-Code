@@ -130,7 +130,7 @@ public class Constants extends SubsystemBase{
      * 0° = fully down, positive = arm rising.
      *****************************************************************/
     public static final double INTAKE_ARM_MIN_DEG = 5.0;   
-    public static final double INTAKE_ARM_MAX_DEG = 95.0;  
+    public static final double INTAKE_ARM_MAX_DEG = 15.0;  
 
     /****************************************************************
      * Intake Motor Configuration
