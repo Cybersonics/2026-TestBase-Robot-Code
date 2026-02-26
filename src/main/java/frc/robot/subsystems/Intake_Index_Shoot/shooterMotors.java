@@ -334,8 +334,8 @@ public class shooterMotors extends SubsystemBase {
      */
     public void raiseHood() {
         hoodPosition += 0.001; // Adjust this value to control how much the hood moves when raising
-        if (hoodPosition > 0.25) {
-            hoodPosition = 0.25; // Ensure hood position does not exceed 0.5
+        if (hoodPosition > 0.5) {
+            hoodPosition = 0.5; // Ensure hood position does not exceed 0.5
         }
     }
     
@@ -344,8 +344,8 @@ public class shooterMotors extends SubsystemBase {
      */
     public void lowerHood() {
         hoodPosition -= 0.01; // Adjust this value to control how much the hood moves when lowering
-        if (hoodPosition < 0.0) {
-            hoodPosition = 0.0; // Ensure hood position does not go below 0.0
+        if (hoodPosition < 0.2) {
+            hoodPosition = 0.2; // Ensure hood position does not go below 0.0
         }
     }
     
