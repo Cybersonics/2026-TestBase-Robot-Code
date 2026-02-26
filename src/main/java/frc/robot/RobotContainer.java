@@ -259,7 +259,7 @@ public class RobotContainer {
                     () -> _intake.lowerIntake()  // runs every cycle (~20ms) to continuously update speed
                 ).finallyDo(() -> _intake.stopRaiseMotor()));
         this.driverController.povUp().whileTrue(new RunCommand(
-                    () -> _intake.raiseIntake()  // runs every cycle (~20ms) to continuously update speed
+                    () -> _intake.liftIntake()  // runs every cycle (~20ms) to continuously update speed
                 ).finallyDo(() -> _intake.stopRaiseMotor()));
 
 
