@@ -69,6 +69,7 @@ public class shooterMotors extends SubsystemBase {
     private GenericEntry ShooterMotorMPS = flywheelTuningLayout.add("Flywheel Setpoint (mps)" , Constants.DEFAULT_FLYWHEEL_SPEED_MPS).getEntry();
     private GenericEntry dashboardPitchSupplier = tuningTab.add("flywheelPitchSupplier" , 0.1).getEntry();
     private GenericEntry dashboardPitchreadout = tuningTab.add("flywheelPitchreadback" , 0.1).getEntry();
+    private GenericEntry dashboardPitchSetreadout = tuningTab.add("flywheelPitchSet" , 0.1).getEntry();
     private Supplier<Double> distanceToTargetSupplier;
     private Supplier<Double> pitchSupplier;
     private boolean pitchSupplierExists = false;
@@ -372,5 +373,6 @@ public class shooterMotors extends SubsystemBase {
         HoodServo.set(hoodPosition);
         HoodServo2.set(hoodPosition); // Second servo follows the first
         dashboardPitchreadout.setDouble(HoodServo.get());
+        dashboardPitchSetreadout.setDouble(hoodPosition);
     }
 }
