@@ -12,7 +12,9 @@ import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.config.SparkFlexConfig;
 
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardLayout;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
+import edu.wpi.first.wpilibj.shuffleboard.BuiltInLayouts;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.networktables.GenericEntry;
 
@@ -20,13 +22,11 @@ import edu.wpi.first.networktables.GenericEntry;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
 import frc.robot.Constants;
-import frc.robot.Constants.VortexMotorConstants;
 
 public class IntakeMotor extends SubsystemBase {
     private SparkFlex Intake;
     private SparkFlexConfig intakeConfig;
     private RelativeEncoder intakeEncoder;
-    private final SparkClosedLoopController intakePIClosedLoopController;
     
     private SparkFlex IntakeFollower;
     private SparkFlexConfig intakeFollowerConfig;
@@ -34,66 +34,68 @@ public class IntakeMotor extends SubsystemBase {
     private SparkFlex IntakePickup;
     private SparkFlexConfig intakePickupConfig;
     private AbsoluteEncoder intakePickupEncoder;
-    private final SparkClosedLoopController intakePickupPIClosedLoopController;
     private boolean IntakeSparkInitialized = true;
 
-    private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
-    private GenericEntry IntakeMotorRPM = tab.add("IntakeRPM" , 1000).getEntry();
-    private GenericEntry IntakeEncoderPosition = tab.add("Intake Encoder Position", 0).getEntry();
+    private ShuffleboardTab compTab = Shuffleboard.getTab("Competition");
+    private ShuffleboardLayout intakeLayout = compTab.getLayout("Intake", BuiltInLayouts.kList);
+    private GenericEntry IntakeEncoderPosition = intakeLayout.add("Arm Position", 0).getEntry();
     public IntakeMotor(){
-        
-        try{
+
+        /****************************************************************
+         * Intake Roller Motors (SparkFlex lead + follower)
+         *****************************************************************/
+
+        // Lead intake config
+        intakeConfig = new SparkFlexConfig();
+        intakeConfig.idleMode(IdleMode.kCoast);
+        intakeConfig.openLoopRampRate(Constants.INTAKE_ROLLER_RAMP_RATE);
+        intakeConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT);
+        intakeConfig.inverted(true);
+        intakeConfig.encoder.velocityConversionFactor(1);
+        intakeConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
+        intakeConfig.closedLoop.pid(Constants.INTAKE_ROLLER_PID_P, Constants.INTAKE_ROLLER_PID_I, Constants.INTAKE_ROLLER_PID_D);
+        intakeConfig.closedLoop.outputRange(-1, 1);
+
+        // Follower config
+        intakeFollowerConfig = new SparkFlexConfig();
+        intakeFollowerConfig.idleMode(IdleMode.kCoast);
+        intakeFollowerConfig.follow(Constants.IntakeCANID, true);
+
+        // Instantiate intake motors
+        try {
             Intake = new SparkFlex(Constants.IntakeCANID, MotorType.kBrushless);
             IntakeFollower = new SparkFlex(Constants.IntakeFollowerCANID, MotorType.kBrushless);
-        } catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Intake Motor Failed to Initialize");
             e.printStackTrace();
             IntakeSparkInitialized = false;
         }
-        try{
-            IntakePickup = new SparkFlex(Constants.IntakePickupCANID, MotorType.kBrushless);
-        } catch (Exception e){
-            System.out.println("Intake Pickup Motor Failed to Initialize");
-            e.printStackTrace();
-        }
-        intakeConfig = new SparkFlexConfig();
-        intakeConfig.openLoopRampRate(0.5);
-        intakeConfig.idleMode(IdleMode.kCoast);
-        intakeConfig.smartCurrentLimit(55);
-        intakeConfig.inverted(true);
-        intakeConfig.encoder.velocityConversionFactor(1);
-        intakeConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        intakeConfig.closedLoop.pid(5/VortexMotorConstants.kFreeSpeedRpm,0,0);
-        intakeConfig.closedLoop.outputRange(-1, 1);
 
+        // Apply configs
         Intake.configure(intakeConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        intakeFollowerConfig = new SparkFlexConfig();
-        intakeFollowerConfig.idleMode(IdleMode.kCoast);
-        intakeFollowerConfig.follow(Constants.IntakeCANID,true);
         IntakeFollower.configure(intakeFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
-
+        // Intake encoder
         intakeEncoder = Intake.getEncoder();
-        intakePIClosedLoopController = Intake.getClosedLoopController();
-        tab.addDouble("Intake RPM Actual",()-> intakeEncoder.getVelocity());
 
+        /****************************************************************
+         * Intake Pickup Arm Motor (SparkFlex + absolute encoder)
+         *****************************************************************/
 
+        // Pickup arm config
         intakePickupConfig = new SparkFlexConfig();
-        // intakePickupConfig.openLoopRampRate(.5);
-        intakePickupConfig.idleMode(IdleMode.kBrake);
-        intakePickupConfig.smartCurrentLimit(45); // TODO: Adjust this to find a safety factor
-        // Absolute encoder is on the output shaft — it reads arm position directly.
-        // No gear ratio needed. Convert from rotations (0-1) to degrees (0-360).
-        intakePickupConfig.absoluteEncoder.positionConversionFactor(360.0/1.6);
-        intakePickupConfig.absoluteEncoder.velocityConversionFactor(360.0/1.6/60.0); // rot/m → deg/s
-        intakePickupConfig.absoluteEncoder.inverted(true);        
-        intakePickupConfig.absoluteEncoder.zeroCentered(true);       
-        
-        
-        intakePickupConfig.closedLoop.pid(.5,0,.8);
-        intakePickupConfig.closedLoop.feedForward.sva(.677,1.2,1.53);
-        intakePickupConfig.closedLoop.outputRange(-1,1);
+        intakePickupConfig.idleMode(IdleMode.kCoast);
+        intakePickupConfig.openLoopRampRate(Constants.INTAKE_ARM_RAMP_RATE);
+        intakePickupConfig.smartCurrentLimit(Constants.INTAKE_ARM_CURRENT_LIMIT);
         intakePickupConfig.inverted(true);
+
+        // Absolute encoder — on the output shaft, reads arm position directly.
+        // No gear ratio needed. Convert from rotations (0-1) to degrees (0-360).
+        intakePickupConfig.absoluteEncoder.positionConversionFactor(Constants.INTAKE_ARM_ENCODER_POS_FACTOR);
+        intakePickupConfig.absoluteEncoder.velocityConversionFactor(Constants.INTAKE_ARM_ENCODER_VEL_FACTOR);
+        intakePickupConfig.absoluteEncoder.inverted(true);
+        intakePickupConfig.absoluteEncoder.zeroCentered(true);
+
         // Hardware-enforced soft limits — the SparkFlex will cut motor output
         // if the encoder position goes beyond these values, regardless of what
         // your code commands. Runs on the controller's 1kHz loop.
@@ -102,18 +104,30 @@ public class IntakeMotor extends SubsystemBase {
             .forwardSoftLimit(Constants.INTAKE_ARM_MAX_DEG)
             .reverseSoftLimitEnabled(true)
             .reverseSoftLimit(Constants.INTAKE_ARM_MIN_DEG);
+
+        // Instantiate pickup motor
+        try {
+            IntakePickup = new SparkFlex(Constants.IntakePickupCANID, MotorType.kBrushless);
+        } catch (Exception e) {
+            System.out.println("Intake Pickup Motor Failed to Initialize");
+            e.printStackTrace();
+        }
+
+        // Apply config & get encoder
         IntakePickup.configure(intakePickupConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-
-
         intakePickupEncoder = IntakePickup.getAbsoluteEncoder();
-        intakePickupPIClosedLoopController = IntakePickup.getClosedLoopController();
+
+        /****************************************************************
+         * Shuffleboard Telemetry
+         *****************************************************************/
+        intakeLayout.addDouble("Roller RPM", () -> intakeEncoder.getVelocity());
     }    
     
     public void setIntakeSpeed(){
         if (!IntakeSparkInitialized){
             return;
         }
-        Intake.set(0.5);
+        Intake.set(Constants.INTAKE_ROLLER_DUTY_CYCLE);
         
     }
     public void stopIntake(){
@@ -127,13 +141,13 @@ public class IntakeMotor extends SubsystemBase {
         if (!IntakeSparkInitialized){
             return;
         }
-        intakePickupPIClosedLoopController.setSetpoint(60, ControlType.kPosition); // theoretically move the arm in terms of degrees
+        IntakePickup.set(Constants.INTAKE_ARM_LIFT_DUTY_CYCLE);
     }
     public void lowerIntake(){
         if (!IntakeSparkInitialized){
             return;
         }
-        intakePickupPIClosedLoopController.setSetpoint(30, ControlType.kPosition);
+        IntakePickup.set(Constants.INTAKE_ARM_LOWER_DUTY_CYCLE);
     }
 
     public double getIntakePosition() {

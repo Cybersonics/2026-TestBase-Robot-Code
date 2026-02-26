@@ -58,7 +58,6 @@ public class shooterAimingSubsystem {
         
         // Apply Red alliance coordinate transform if applicable
         if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
-            System.out.println("Red Alliance Target Transform Applied");
             allianceTransform = Constants.RED_ALLIANCE_COORDINATE_TRANSFORM;
         }
 
@@ -80,7 +79,6 @@ public class shooterAimingSubsystem {
         
         // Apply Red alliance coordinate transform if applicable
         if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
-            System.out.println("Red Alliance Target Transform Applied");
             allianceTransform = Constants.RED_ALLIANCE_COORDINATE_TRANSFORM;
         }
         
@@ -92,7 +90,6 @@ public class shooterAimingSubsystem {
         
         // Update the internal target pose with the transformed coordinates
         this.targetPose = new Pose3d(fieldTargetTransform3d.getTranslation(),fieldTargetTransform3d.getRotation());
-        System.out.println(this.targetPose.getX()+", "+this.targetPose.getY()+", "+this.targetPose.getZ());
     }
     /****************************************************************
      * Supplier for target pose
@@ -160,9 +157,9 @@ public class shooterAimingSubsystem {
                                         };
         
         // Shooter-to-robot transform supplier
-        Translation3d shooterRelativePosition = new Translation3d(-0.3, 0.0, 0.5);
+        Translation3d shooterRelativePosition = new Translation3d(Constants.SHOOTER_OFFSET_X_METERS, Constants.SHOOTER_OFFSET_Y_METERS, Constants.SHOOTER_OFFSET_Z_METERS);
         
-        double shooterYawtoRobot = 0.0;
+        double shooterYawtoRobot = Constants.SHOOTER_YAW_TO_ROBOT_DEG;
         
         Supplier<Transform3d> shooterTransformSupplier = () -> new Transform3d(shooterRelativePosition, new Rotation3d(0,0,Math.toRadians(shooterYawtoRobot)));
         
@@ -171,7 +168,7 @@ public class shooterAimingSubsystem {
         /****************************************************************
          * Get Supplier for muzzle velocity from SmartDashboard
         *****************************************************************/
-        ShuffleboardTab tab = Shuffleboard.getTab("shooterSolver");
+        ShuffleboardTab tab = Shuffleboard.getTab("Competition");
         
         
         // Create the Shooter_Solver instance
@@ -197,6 +194,9 @@ public class shooterAimingSubsystem {
     }
     public void setCameraUpdatesPaused(boolean paused){
         this.PosePredictionFaulted = paused;
+    }
+    public double getShooterRequiredPitchRad(){
+        return _aiming_calculator.getShooterRequiredPitchRad();
     }
     
 }

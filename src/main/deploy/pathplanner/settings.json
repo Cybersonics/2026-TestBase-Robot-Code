@@ -1,6 +1,6 @@
 {
-  "robotWidth": 0.897,
-  "robotLength": 0.55,
+  "robotWidth": 0.9,
+  "robotLength": 0.9,
   "holonomicMode": true,
   "pathFolders": [
     "ramp testing",
@@ -16,7 +16,7 @@
   "defaultMaxAngVel": 540.0,
   "defaultMaxAngAccel": 540.0,
   "defaultNominalVoltage": 12.0,
-  "robotMass": 30.0,
+  "robotMass": 54.43,
   "robotMOI": 4.0,
   "robotTrackwidth": 0.546,
   "driveWheelRadius": 0.05128,
@@ -25,15 +25,18 @@
   "driveMotorType": "vortex",
   "driveCurrentLimit": 55.0,
   "wheelCOF": 1.2,
-  "flModuleX": 0.215,
-  "flModuleY": 0.279,
-  "frModuleX": 0.215,
-  "frModuleY": -0.279,
-  "blModuleX": -0.215,
-  "blModuleY": 0.279,
-  "brModuleX": -0.215,
-  "brModuleY": -0.279,
+  "flModuleX": 0.25796875,
+  "flModuleY": 0.25796875,
+  "frModuleX": 0.25796875,
+  "frModuleY": -0.25796875,
+  "blModuleX": -0.258,
+  "blModuleY": 0.25796875,
+  "brModuleX": -0.25796875,
+  "brModuleY": -0.25796875,
   "bumperOffsetX": 0.0,
   "bumperOffsetY": 0.0,
-  "robotFeatures": []
+  "robotFeatures": [
+    "{\"name\":\"intake\",\"type\":\"rounded_rect\",\"data\":{\"center\":{\"x\":0.55,\"y\":0.0},\"size\":{\"width\":0.9,\"length\":0.2},\"borderRadius\":0.05,\"strokeWidth\":0.04,\"filled\":false}}",
+    "{\"name\":\"shooter\",\"type\":\"rounded_rect\",\"data\":{\"center\":{\"x\":-0.3,\"y\":0.0},\"size\":{\"width\":0.33,\"length\":0.3},\"borderRadius\":0.05,\"strokeWidth\":0.02,\"filled\":true}}"
+  ]
 }

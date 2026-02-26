@@ -201,14 +201,16 @@ import java.util.function.Supplier;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardLayout;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
+import edu.wpi.first.wpilibj.shuffleboard.BuiltInLayouts;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
 public class aimingCalculator extends SubsystemBase {
-    private double BACKSPIN_GRAVITY_COEFFICIENT = Constants.MAGNUS_EFFECT_ACCEL; // Adjust this value to simulate backspin reducing effective gravity
     private Random random = new Random();
-    private ShuffleboardTab tab = Shuffleboard.getTab("shooterSolver");
+    private ShuffleboardTab compTab = Shuffleboard.getTab("Competition");
+    private ShuffleboardTab tuningTab = Shuffleboard.getTab("Tuning");
     // Network table publisher for trajectory visualization in simulation
     private StructArrayPublisher<Translation3d> trajectoryPublisher;
     // Supplier for current robot pose (x, y, rotation)
@@ -336,12 +338,13 @@ public class aimingCalculator extends SubsystemBase {
             .getStructArrayTopic("trajectoryvis" + number, Translation3d.struct)
             .publish();
 
-        tab.addDouble(this.shooter_number+"SS required angle RobotRel", (() -> this.SSRequiredAngleRobotrel));
-        tab.addDouble(this.shooter_number+"SS required yaw",   (()->Math.toDegrees(_best_solution.requiredRobotYawRad)));
-        tab.addDouble(this.shooter_number+"SS required pitch", (()->Math.toDegrees(_best_solution.requiredShooterPitchRad)));
-        tab.addDouble(this.shooter_number+"SS time of flight", (()->_best_solution.timeOfFlight));
-        tab.addDouble(this.shooter_number+"SS Solve Time (ms)", ()->this.solve_time);
-        simulatedV0NoiseSTD = tab.add("Sim MuzzleV0 STD", 0.2).getEntry();
+        ShuffleboardLayout aimingLayout = compTab.getLayout("Aiming", BuiltInLayouts.kList);
+        aimingLayout.addDouble("Angle RobotRel", (() -> this.SSRequiredAngleRobotrel));
+        aimingLayout.addDouble("Required Yaw",   (()->Math.toDegrees(_best_solution.requiredRobotYawRad)));
+        aimingLayout.addDouble("Required Pitch", (()->Math.toDegrees(_best_solution.requiredShooterPitchRad)));
+        aimingLayout.addDouble("Time of Flight", (()->_best_solution.timeOfFlight));
+        aimingLayout.addDouble("Solve Time (ms)", ()->this.solve_time);
+        simulatedV0NoiseSTD = tuningTab.add("Sim MuzzleV0 STD", 0.00002).getEntry();
         
     }
     
@@ -358,7 +361,7 @@ public class aimingCalculator extends SubsystemBase {
     // Solve for projectile launch angle using golden section search method
     private Trajectory solve2DTrajectory(double deltaX, double deltaY, double v0, double projectedVelocityFromRobot) {
         
-        double g = 9.81 - BACKSPIN_GRAVITY_COEFFICIENT; // gravity constant
+        double g = 9.81 - Constants.MAGNUS_EFFECT_ACCEL; // gravity constant
         double lower = Math.toRadians(45); // minimum search angle
         double upper = Math.toRadians(90); // maximum search angle
         double tol = Math.toRadians(.5); // convergence tolerance
@@ -419,6 +422,9 @@ public class aimingCalculator extends SubsystemBase {
   
     // Calculate optimal shooter angle and required robot rotation for target hit
     private double objectiveFunction(Pose3d shooterPoseWorld, Translation3d shooterVelWorld) {
+        if(shooterMuzzleV0Supplier.get() <= 1){
+            return 1e8; // Heavy penalty for non-positive muzzle velocity
+        }
         Pose3d targetPose = this.targetPoseGetter.get();
         
         // Calculate displacement from shooter to target in all axes
@@ -436,17 +442,19 @@ public class aimingCalculator extends SubsystemBase {
         Trajectory trajectory = solve2DTrajectory(dxEff, dyEff, this.shooterMuzzleV0Supplier.get(), projectedVelocityFromRobot);
 
         // Required direction to face target in world coordinates
-        double requiredYawWorld = Math.atan2(deltaY, deltaX);
+        Rotation2d requiredYawWorld = new Rotation2d(deltaX, deltaY);
 
         // Calculate projectile Z velocity at launch
         double vpwZ = this.shooterMuzzleV0Supplier.get() * Math.sin(trajectory.angle);
 
         // Required horizontal velocity magnitude to reach target in time
         double vx_mag_required = dxEff / trajectory.time;
-        Translation2d vector_xy_required = new Translation2d(vx_mag_required, 0).rotateBy(new Rotation2d(requiredYawWorld));
+        Translation2d vector_xy_required = new Translation2d(vx_mag_required, 0).rotateBy((requiredYawWorld));
         // Remove shooter velocity to get required velocity from shooter mechanism
         Translation2d shooter_xy_vector_required = vector_xy_required.minus(new Translation2d(shooterVelWorld.getX(), shooterVelWorld.getY()));
-        if(shooter_xy_vector_required.getSquaredNorm() <=0 || (shooter_xy_vector_required.getX() == 0 && shooter_xy_vector_required.getY() == 0)){
+        // Guard: if the required shooter vector is near-zero, getAngle() is undefined.
+        // Use an epsilon on squared norm to catch floating-point near-zero vectors.
+        if(shooter_xy_vector_required.getSquaredNorm() < 1e-6){
             return 1e8;
         }
         // Required robot rotation accounting for shooter offset mount angle
@@ -479,16 +487,16 @@ public class aimingCalculator extends SubsystemBase {
         if(RobotBase.isSimulation()){
             if(this.shooting_permisive == true && (Timer.getFPGATimestamp() - last_shot_time) > 0.05){
                 // Store initial position and velocity for trajectory visualization
-                trajectoryvis[ball_index] = new Translation3d(shooterPoseWorld.getX(), shooterPoseWorld.getY()-Units.inchesToMeters(5), shooterPoseWorld.getZ());
-                double randomVelocityNoise = random.nextGaussian(1,simulatedV0NoiseSTD.getDouble(0.2));
+                trajectoryvis[ball_index] = new Translation3d(shooterPoseWorld.getX(), shooterPoseWorld.getY()-Units.inchesToMeters(3), shooterPoseWorld.getZ());
+                double randomVelocityNoise = random.nextGaussian(1,simulatedV0NoiseSTD.getDouble(0.000001));
                 trajectoryvis_prime[ball_index] = new Translation3d(
                     shooterVelocityCheck.getX()*randomVelocityNoise,
                     shooterVelocityCheck.getY()*randomVelocityNoise,
                     shooterVelocityCheck.getZ()*randomVelocityNoise
                 );
-                randomVelocityNoise = random.nextGaussian(1,simulatedV0NoiseSTD.getDouble(.2));
+                randomVelocityNoise = random.nextGaussian(1,simulatedV0NoiseSTD.getDouble(.000001));
                 // Add second trajectory for dual shooter visualization
-                trajectoryvis[ball_index+1] = new Translation3d(shooterPoseWorld.getX(), shooterPoseWorld.getY()+Units.inchesToMeters(5), shooterPoseWorld.getZ());
+                trajectoryvis[ball_index+1] = new Translation3d(shooterPoseWorld.getX(), shooterPoseWorld.getY()+Units.inchesToMeters(3), shooterPoseWorld.getZ());
                 trajectoryvis_prime[ball_index+1] = new Translation3d(
                     shooterVelocityCheck.getX()*randomVelocityNoise,
                     shooterVelocityCheck.getY()*randomVelocityNoise,
@@ -514,7 +522,10 @@ public class aimingCalculator extends SubsystemBase {
     // Solve complete kinematics problem for current robot state
     public Solution solveKinematics() {
         // Reset solution to invalid state at start
-        _best_solution = new Solution("No Solution", 0, 0, 0, 0, new Translation3d(0,0,0), Double.POSITIVE_INFINITY);
+        _best_solution = new Solution("No Solution", 0, 0, 0, 0, new Translation3d(0,0,0), Double.POSITIVE_INFINITY); //skip if flywheel isnt running
+        if(shooterMuzzleV0Supplier.get() <= 1){
+            return new Solution("No Solution Found", 0, 0, 0, 0, new Translation3d(0,0,0), Double.POSITIVE_INFINITY);
+        }
 
         // Transform robot pose to 3D and apply shooter mount offset
         double yawR = this.robotPoseGetter.get().getRotation().getRadians();
@@ -580,7 +591,7 @@ public class aimingCalculator extends SubsystemBase {
                 trajectoryvis_prime[i] = new Translation3d(
                     trajectoryvis_prime[i].getX(), 
                     trajectoryvis_prime[i].getY(), 
-                    trajectoryvis_prime[i].getZ() - (9.81 -BACKSPIN_GRAVITY_COEFFICIENT)* (currentTime - lastTimeSolved)
+                    trajectoryvis_prime[i].getZ() - (9.81 -Constants.MAGNUS_EFFECT_ACCEL)* (currentTime - lastTimeSolved)
                 );
                 // Update position
                 trajectoryvis[i] = trajectoryvis[i].plus(trajectoryvis_prime[i].times(currentTime - lastTimeSolved));

@@ -179,7 +179,9 @@ import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.RobotConfig;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardLayout;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
+import edu.wpi.first.wpilibj.shuffleboard.BuiltInLayouts;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Matrix;
 import java.util.function.Supplier;
@@ -194,7 +196,7 @@ public class Drive extends SubsystemBase {
     // ================================================================================================
 
     // Singleton instance for drive subsystem
-    private ShuffleboardTab tab = Shuffleboard.getTab("Drive");
+    private ShuffleboardTab tab = Shuffleboard.getTab("Competition");
     private static Drive instance;
 
     // Maximum achievable robot velocity
@@ -392,16 +394,8 @@ public class Drive extends SubsystemBase {
             .getStructArrayTopic("modules", SwerveModuleState.struct)
             .publish();
             // Pose2d RobotPose = robotPoseEstimate.getEstimatedPosition();
-        tab.addDouble("x_field",     () -> robotPoseEstimate.getEstimatedPosition().getX());
-        tab.addDouble("y_field",     () -> robotPoseEstimate.getEstimatedPosition().getY());
-        tab.addDouble("theta_field", () -> robotPoseEstimate.getEstimatedPosition().getRotation().getDegrees());
         this.input_velocity_magnitude = 0;
-        tab.addDouble("input V_Mag", () -> this.input_velocity_magnitude);
-        tab.addDouble("output_V_mag", ()-> {
-            var speeds = this.getSpeedsWorld();
-            return Math.sqrt(Math.pow(speeds.vxMetersPerSecond, 2)+
-                             Math.pow(speeds.vyMetersPerSecond, 2));
-        });
+
         
         getSteerEncoderVal();
     
@@ -749,10 +743,11 @@ public class Drive extends SubsystemBase {
     
     // Publish steer encoder values to shuffleboard for debugging
     public void getSteerEncoderVal() {
-        tab.addDouble("angleLF",() -> frontLeft.getTurningPosition());
-        tab.addDouble("angleRF",() -> frontRight.getTurningPosition());
-        tab.addDouble("angleLB",() -> backLeft.getTurningPosition());
-        tab.addDouble("angleRB",() -> backRight.getTurningPosition());
+        ShuffleboardLayout steerLayout = tab.getLayout("Steer Angles", BuiltInLayouts.kList);
+        steerLayout.addDouble("FL",() -> frontLeft.getTurningPosition());
+        steerLayout.addDouble("FR",() -> frontRight.getTurningPosition());
+        steerLayout.addDouble("BL",() -> backLeft.getTurningPosition());
+        steerLayout.addDouble("BR",() -> backRight.getTurningPosition());
     }
 
     // Get position of each swerve module (used for odometry)

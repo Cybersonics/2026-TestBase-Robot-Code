@@ -138,7 +138,7 @@ import java.util.Random;
 public class GeneticPP_PIDTuning extends Command {
   // -------------------- CONFIGURATION --------------------
   // Number of test paths to evaluate each individual on
-  private static final int NUM_PATHS = 6;
+  private static int NUM_PATHS = 6;
 
   // Genetic Algorithm hyperparameters
   // Population size for each generation
@@ -250,8 +250,11 @@ public class GeneticPP_PIDTuning extends Command {
       
 
       // Verify correct number of paths loaded
-      if (paths.size() != NUM_PATHS) {
-        DriverStation.reportWarning("Expected " + NUM_PATHS + " paths; got " + paths.size(), false);
+      NUM_PATHS = paths.size();
+      if (NUM_PATHS == 0) {
+        DriverStation.reportError("[GA] No paths loaded for evaluation!", false);
+      } else {
+        System.out.printf("[GA] Loaded %d paths for evaluation.\n", NUM_PATHS);
       }
     } catch (Exception e) {
       DriverStation.reportError("Error loading path: " + e.getMessage(), e.getStackTrace());

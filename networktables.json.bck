@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "name": "/Preferences/PID/transP",
+    "type": "double",
+    "value": 5.970420615673834,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/transI",
+    "type": "double",
+    "value": 0.05538126639605327,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/transD",
+    "type": "double",
+    "value": 0.8158962244712724,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/rotP",
+    "type": "double",
+    "value": 8.207166913258774,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/rotI",
+    "type": "double",
+    "value": 0.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/rotD",
+    "type": "double",
+    "value": 0.5882621510277612,
+    "properties": {
+      "persistent": true
+    }
+  }
+]

@@ -15,17 +15,20 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
-
+import java.lang.Math;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardLayout;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj.shuffleboard.BuiltInLayouts;
+import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.networktables.GenericEntry;
 
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 
-import frc.robot.Constants.VortexMotorConstants;
-
-public class shooterMotors {
-    // Flywheel Motor Gruup
+public class shooterMotors extends SubsystemBase {
+    // Flywheel Motor Group
     
     private SparkFlexConfig MainFlywheelConfig;
     private SparkFlexConfig FlywheelFollowerConfig;
@@ -55,117 +58,161 @@ public class shooterMotors {
     private RelativeEncoder FeederEncoder;
     private final SparkClosedLoopController FeederPIClosedLoopController;
 
-    private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
-    private GenericEntry ShooterMotorRPM = tab.add("ShooterMetersPerSecond" , 17).getEntry();
+    private ShuffleboardTab compTab = Shuffleboard.getTab("Competition");
+    private ShuffleboardTab tuningTab = Shuffleboard.getTab("Tuning");
+    private ShuffleboardLayout flywheelTuningLayout = tuningTab.getLayout("Flywheel Speed", BuiltInLayouts.kList);
+    private GenericEntry BallLaunchMPS = flywheelTuningLayout.add("Ball Launch (mps)" , Constants.DEFAULT_FLYWHEEL_SPEED_MPS).getEntry();
+    private GenericEntry ShooterMotorMPS = flywheelTuningLayout.add("Flywheel Setpoint (mps)" , Constants.DEFAULT_FLYWHEEL_SPEED_MPS).getEntry();
+    private GenericEntry dashboardPitchSupplier = tuningTab.add("flywheelPitchSupplier" , Constants.DEFAULT_FLYWHEEL_SPEED_MPS).getEntry();
     private Supplier<Double> distanceToTargetSupplier;
+    private Supplier<Double> pitchSupplier;
+    private boolean pitchSupplierExists = false;
+
+    private final InterpolatingDoubleTreeMap ballVelocityToFlywheel = new InterpolatingDoubleTreeMap();
+    private final InterpolatingDoubleTreeMap flywheelToBallVelocity = new InterpolatingDoubleTreeMap();
+
+    
+
     public shooterMotors(){
-        // Flywheel setup
+        setupInterpolationMap();
+
+        /****************************************************************
+         * Flywheel Motor Group (4x SparkFlex)
+         * Motor 1 = lead, Motors 2-4 = followers
+         *****************************************************************/
+
+        // Lead flywheel config
         MainFlywheelConfig = new SparkFlexConfig();
-        MainFlywheelConfig.openLoopRampRate(0.5);
         MainFlywheelConfig.idleMode(IdleMode.kCoast);
-        MainFlywheelConfig.smartCurrentLimit(55);
-        MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF); // Converting from RPM to MPS, 0.3292 is the circumference of the flywheel, .7 is the gear ratio, and 60 converts from minutes to seconds
+        MainFlywheelConfig.openLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
+        MainFlywheelConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
+        MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF);
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        // TODO: Tune this 
-        MainFlywheelConfig.closedLoop.feedForward.sva(.037212,0.47969,0.070057);
-        MainFlywheelConfig.closedLoop.pid(0.00014492,0,0);
+        MainFlywheelConfig.closedLoop.feedForward.sva(Constants.FLYWHEEL_SVA_S, Constants.FLYWHEEL_SVA_V, Constants.FLYWHEEL_SVA_A);
+        MainFlywheelConfig.closedLoop.pid(Constants.FLYWHEEL_PID_P, Constants.FLYWHEEL_PID_I, Constants.FLYWHEEL_PID_D);
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
-        try{    
+
+        // Follower configs (same direction and inverted)
+        FlywheelFollowerConfig = new SparkFlexConfig();
+        FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
+
+        FlywheelFollowerConfigInverted = new SparkFlexConfig();
+        FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
+
+        // Instantiate lead flywheel motor
+        try {
             MainFlywheelMotor = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID1, MotorType.kBrushless);
             MainFlywheelMotor.configure(MainFlywheelConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        } catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Shooter Flywheel Motor Failed to Initialize");
             e.printStackTrace();
             FlywheelSparkInitialized = false;
         }
-        FlywheelEncoder = MainFlywheelMotor.getEncoder();
-        FlywheelPIClosedLoopController = MainFlywheelMotor.getClosedLoopController();
 
-        FlywheelFollowerConfig = new SparkFlexConfig();
-        FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
+        // Finish follower configs now that lead motor exists
         FlywheelFollowerConfig.follow(MainFlywheelMotor.getDeviceId(), false);
-        FlywheelFollowerConfigInverted = new SparkFlexConfig();
-
         FlywheelFollowerConfigInverted.follow(MainFlywheelMotor.getDeviceId(), true);
 
-        FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
-
-        try{
+        // Instantiate flywheel follower motors
+        try {
             Flywheel2 = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID2, MotorType.kBrushless);
             Flywheel2.configure(FlywheelFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Shooter Flywheel Follower Motor 2 Failed to Initialize");
             e.printStackTrace();
         }
-        try{
+        try {
             Flywheel3 = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID3, MotorType.kBrushless);
             Flywheel3.configure(FlywheelFollowerConfigInverted, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Shooter Flywheel Follower Motor 3 Failed to Initialize");
             e.printStackTrace();
         }
-        try{
+        try {
             Flywheel4 = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID4, MotorType.kBrushless);
             Flywheel4.configure(FlywheelFollowerConfigInverted, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Shooter Flywheel Follower Motor 4 Failed to Initialize");
             e.printStackTrace();
         }
-        
-        
-        
-        // Feeder setup
+
+        // Flywheel encoder & closed-loop controller
+        FlywheelEncoder = MainFlywheelMotor.getEncoder();
+        FlywheelPIClosedLoopController = MainFlywheelMotor.getClosedLoopController();
+
+        /****************************************************************
+         * Feeder Motor (SparkMax lead + commented-out follower)
+         *****************************************************************/
+
+        // Feeder lead config
         FeederConfig = new SparkMaxConfig();
-        FeederConfig.openLoopRampRate(0.5);
         FeederConfig.idleMode(IdleMode.kCoast);
-        FeederConfig.smartCurrentLimit(55);
+        FeederConfig.openLoopRampRate(Constants.FEEDER_RAMP_RATE);
+        FeederConfig.smartCurrentLimit(Constants.FEEDER_CURRENT_LIMIT);
+        FeederConfig.inverted(true);
         FeederConfig.encoder.velocityConversionFactor(1);
         FeederConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        FeederConfig.closedLoop.pid(.5/VortexMotorConstants.kFreeSpeedRpm,0,0);
+        FeederConfig.closedLoop.pid(Constants.FEEDER_PID_P, Constants.FEEDER_PID_I, Constants.FEEDER_PID_D);
         FeederConfig.closedLoop.outputRange(-1, 1);
-        FeederConfig.inverted(true);
-        
-        FeederBeltConfig = new SparkFlexConfig();
-        FeederBeltConfig.idleMode(IdleMode.kCoast);
-        FeederBeltConfig.openLoopRampRate(.5);
-        FeederBeltConfig.smartCurrentLimit(55);
 
-        FeederRollerConfig = new SparkFlexConfig();
-        FeederRollerConfig.idleMode(IdleMode.kCoast);
-        FeederRollerConfig.openLoopRampRate(.5);
-        FeederRollerConfig.smartCurrentLimit(55);
+        // Feeder follower config (currently unused)
+        FeederFollowerConfig = new SparkMaxConfig();
+        FeederFollowerConfig.idleMode(IdleMode.kCoast);
 
-        FeederBelt = new SparkFlex(Constants.SHOOTER_FEEDER_BELT_ID, MotorType.kBrushless);
-        FeederBelt.configure(FeederBeltConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        
-        FeederRoller = new SparkFlex(Constants.SHOOTER_FEEDER_ROLLER_ID, MotorType.kBrushless);
-        FeederRoller.configure(FeederRollerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        
-        try{
+        // Instantiate feeder lead motor
+        try {
             Feeder = new SparkMax(Constants.SHOOTER_FEEDER_CAN_ID1, MotorType.kBrushless);
             Feeder.configure(FeederConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        } catch (Exception e){
+        } catch (Exception e) {
             System.out.println("Shooter Feeder Motor Failed to Initialize");
             e.printStackTrace();
             FeederSparkInitialized = false;
         }
 
+        // Feeder follower config needs lead device ID
+        FeederFollowerConfig.follow(Feeder.getDeviceId(), true);
+       
+
+        // Feeder encoder & closed-loop controller
         FeederEncoder = Feeder.getEncoder();
         FeederPIClosedLoopController = Feeder.getClosedLoopController();
-        FeederFollowerConfig = new SparkMaxConfig();
-        FeederFollowerConfig.idleMode(IdleMode.kCoast);
-        FeederFollowerConfig.follow(Feeder.getDeviceId(), true);
-        // try{
-        //     FeederFollower = new SparkMax(Constants.SHOOTER_FEEDER_CAN_ID2, MotorType.kBrushless);
-        //     FeederFollower.configure(FeederFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        // }catch (Exception e){
-        //     System.out.println("Shooter Feeder Follower Motor Failed to Initialize");
-        //     e.printStackTrace();
-        // }
 
-        tab.addDouble("Flywheel MPS Actual", ()-> FlywheelEncoder.getVelocity());
-        tab.addDouble("Feeder RPM Actual", ()-> FeederEncoder.getVelocity());
+        /****************************************************************
+         * Feeder Belt & Roller (SparkFlex, open-loop)
+         *****************************************************************/
+
+        FeederBeltConfig = new SparkFlexConfig();
+        FeederBeltConfig.idleMode(IdleMode.kCoast);
+        FeederBeltConfig.openLoopRampRate(Constants.FEEDER_RAMP_RATE);
+        FeederBeltConfig.smartCurrentLimit(Constants.FEEDER_CURRENT_LIMIT);
+
+        FeederRollerConfig = new SparkFlexConfig();
+        FeederRollerConfig.idleMode(IdleMode.kCoast);
+        FeederRollerConfig.openLoopRampRate(Constants.FEEDER_RAMP_RATE);
+        FeederRollerConfig.smartCurrentLimit(Constants.FEEDER_CURRENT_LIMIT);
+
+        FeederBelt = new SparkFlex(Constants.SHOOTER_FEEDER_BELT_ID, MotorType.kBrushless);
+        FeederBelt.configure(FeederBeltConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+        FeederRoller = new SparkFlex(Constants.SHOOTER_FEEDER_ROLLER_ID, MotorType.kBrushless);
+        FeederRoller.configure(FeederRollerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+        /****************************************************************
+         * Shuffleboard Telemetry
+         *****************************************************************/
+        ShuffleboardLayout shooterLayout = compTab.getLayout("Shooter", BuiltInLayouts.kList);
+        shooterLayout.addDouble("Flywheel MPS", () -> FlywheelEncoder.getVelocity());
+        shooterLayout.addDouble("Feeder RPM", () -> FeederEncoder.getVelocity());
     }    
+
+    private void setupInterpolationMap() {
+        for (double[] entry : Constants.BALL_VEL_TO_FLYWHEEL_MAP) {
+            ballVelocityToFlywheel.put(entry[0], entry[1]);
+        }
+        for (double[] entry : Constants.FLYWHEEL_TO_BALL_VEL_MAP) {
+            flywheelToBallVelocity.put(entry[0], entry[1]);
+        }
+    }
     public void setTargetDistanceSupplier(Supplier<Double> distanceToTargetSupplier){
         this.distanceToTargetSupplier = distanceToTargetSupplier;
     }   
@@ -173,13 +220,9 @@ public class shooterMotors {
         if (!FlywheelSparkInitialized){
             return;
         }
-        double MPS = ShooterMotorRPM.getDouble(17.0);
-        // TODO: Tune this distance speed adjustment func.
-        // if (distanceToTargetSupplier != null) {
-        //     double distance = distanceToTargetSupplier.get();
-        //     // Example: Adjust MPS based on distance (this is a simple linear adjustment, you may want to use a more complex function based on testing)
-        //     MPS -= Constants.FLYWHEEL_SPEED_RANGE_MPS/((distance + 1)); // this function gives 5 MPS of variance between the closest and infinite range. The Smart dashboard value is the theoretial cap at infinite range, and the function decreases MPS as the target gets closer, with a steep decrease at close range and a gradual increase at long range. Adjust the constants as needed based on testing.
-        // }
+        // double MPS = ShooterMotorMPS.getDouble(17.0);
+        double MPS = getOptimalFlywheelSpeed();
+        
         FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kVelocity);
         
     }
@@ -195,9 +238,9 @@ public class shooterMotors {
         if (!FeederSparkInitialized){
             return;
         }
-        Feeder.set(-.85);
-        FeederBelt.set(0.5);
-        FeederRoller.set(.5);
+        Feeder.set(Constants.FEEDER_DUTY_CYCLE);
+        FeederBelt.set(Constants.FEEDER_BELT_DUTY_CYCLE);
+        FeederRoller.set(Constants.FEEDER_ROLLER_DUTY_CYCLE);
         // double RPM = FeederMotorRPM.getDouble(1000.0);
         // FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
         
@@ -217,12 +260,29 @@ public class shooterMotors {
         }
         return FlywheelEncoder.getVelocity();
     }
-   
+    public double getOptimalMuzzleVelocity(){
+        double distance = distanceToTargetSupplier.get();
+        double height = Constants.HopperPose.getZ();
+        double g = 9.8-Constants.MAGNUS_EFFECT_ACCEL;
+        double OptimalBallSpeed = (distance)*Math.sqrt(g/(Math.sqrt(Math.pow(distance,2) + Math.pow(height,2)) - height));
+        BallLaunchMPS.setDouble(OptimalBallSpeed);
+        return OptimalBallSpeed;
+    }
+    public double getOptimalFlywheelSpeed(){
+        double OptimalBallSpeed = getOptimalMuzzleVelocity();
+        double OptimalFlywheelSpeed = ballVelocityToFlywheel.get(OptimalBallSpeed);
+        ShooterMotorMPS.setDouble(OptimalFlywheelSpeed);
+        return OptimalFlywheelSpeed;
+    }
     public double getMuzzleVelocity(){
+        if (RobotBase.isSimulation()){
+            double OptimalFlywheelSpeed = getOptimalFlywheelSpeed();
+            return getOptimalMuzzleVelocity();
+        }
         if (!FlywheelSparkInitialized){
             return 0;
         }
-        return FlywheelEncoder.getVelocity() * Constants.MUZZLE_VELOCITY_LOSS_FACTOR;
+        return flywheelToBallVelocity.get(FlywheelEncoder.getVelocity());
     }
 
     /**
@@ -232,5 +292,20 @@ public class shooterMotors {
     public SparkFlex getMainFlywheelMotor() {
         return MainFlywheelMotor;
     }
+    public void setPitchSupplier(Supplier<Double> pitchSupplier){
+        this.pitchSupplier = pitchSupplier;
+        pitchSupplierExists = true;
+    }
+    @Override
+    public void periodic() {
+        double pitch = 0;
+        if (pitchSupplierExists) {
+            pitch = pitchSupplier.get();
+        }else{
+            pitch = dashboardPitchSupplier.getDouble(0);
+        }
+        // set fingers to the correct pitch, will need another nonlinear interpolation map
+        // This method will be called once per scheduler run
 
+    }
 }

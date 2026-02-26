@@ -14,8 +14,9 @@
 5. [Commands](#commands)
 6. [Utility / Non-Subsystem Classes](#utility--non-subsystem-classes)
 7. [Periodic Methods](#periodic-methods)
-8. [Connection Map — Objects, Suppliers, Consumers & Callbacks](#connection-map)
-9. [Data Flow Diagrams](#data-flow-diagrams)
+8. [Shuffleboard / Dashboard Tabs](#shuffleboard--dashboard-tabs)
+9. [Connection Map — Objects, Suppliers, Consumers & Callbacks](#connection-map)
+10. [Data Flow Diagrams](#data-flow-diagrams)
 
 ---
 
@@ -51,34 +52,62 @@ The project follows the **WPILib Command-Based paradigm**:
         └── new RobotContainer(Constants.PIGEONGYROENUM)
                 ├── Gyro selection (PigeonGyro or NavXGyro singleton)
                 ├── Drive.getInstance(_gyro)                  ← swerve drivetrain
-                ├── shooterAimingSubsystem.getInstance(…)     ← aiming solver
-                │       └── new aimingCalculator(…)           ← ballistic math engine
+                │
+                ├── Motor subsystem instantiation:
+                │       ├── new Constants()                   ← registers as SubsystemBase so periodic() runs
+                │       ├── new IntakeMotor()                 ← intake roller + pickup arm
+                │       ├── new shooterMotors()               ← 4× flywheel + feeder motors
+                │       └── new FlywheelSysId(mainMotor)      ← SysId wrapper (receives lead SparkFlex)
+                │
                 ├── Supplier wiring:
-                │       • robotPoseSupplier    → Drive::getPose
-                │       • robotVelocitySupplier→ Drive::getSpeedsWorld
-                │       • ShooterSolverYaw     → shooterAimingSubsystem::getRobotRequiredYawRad
-                │       • SolutionFound        → shooterAimingSubsystem::isShootingAllowed
+                │       • robotPoseSupplier     → Drive::getPose
+                │       • robotVelocitySupplier → Drive::getSpeedsWorld
+                │       • shooterMuzzleV0Supplier → shooterMotors::getMuzzleVelocity
+                │       └── shooterAimingSubsystem.getInstance(poseSup, velSup, muzzleV0Sup)
+                │
+                ├── shooterMotors.setTargetDistanceSupplier(
+                │       () → _aiming_subsystem.distanceToTarget())
+                │
+                ├── shooterAimingSubsystem → Drive link:
+                │       • ShooterSolverYaw       → shooterAimingSubsystem::getRobotRequiredYawRad
+                │       • SolutionFound           → shooterAimingSubsystem::isAimingAllowed
                 │       └── Drive.setup_shooter_solver_link(yawSup, flagSup)
-                ├── Camera × 2  (CAMERA1, CAMERA2)
+                │
+                ├── Camera × 2  (CAMERA1, CAMERA2) — **currently commented out**
                 │       └── constructor receives Drive::addVisionMeasurement & Drive::getPose
+                │
+                ├── Field2d + PathPlannerLogging callbacks
                 ├── GeneticPP_PIDTuning(Drive)
                 │       └── Drive.addPIDTUNING(…)
                 ├── CommandXboxController (driver controller, port 0)
                 ├── configureNamedCommands()   ← PathPlanner named commands
-                ├── autonomousOptions()        ← auto chooser on SmartDashboard
-                ├── configureBindings()        ← button → InstantCommand mappings
-                └── DriveCommand (default command for Drive subsystem)
-                        └── CommandScheduler.setDefaultCommand(Drive, DriveCommand)
+                ├── autonomousOptions()        ← auto chooser on Competition tab
+                │
+                ├── SYSID_MODE toggle:
+                │       ├── true  → configureSysIdBindings()  (flywheel/arm characterization)
+                │       └── false → configureBindings()       (normal teleop)
+                │
+                ├── DriveCommand (default command for Drive subsystem)
+                │       └── CommandScheduler.setDefaultCommand(Drive, DriveCommand)
+                │
+                ├── _aiming_subsystem.change_target(Constants.HopperPose)  ← initial aim target
+                └── _shooterMotors.setPitchSupplier(
+                        () → _aiming_subsystem.getShooterRequiredPitchRad())
 
 3.  Robot.robotPeriodic()            ← called every 20 ms in all modes
-        └── CommandScheduler.getInstance().run()
-                ├── polls triggers/buttons
-                ├── runs default & scheduled commands (.execute())
-                └── runs subsystem .periodic() methods:
-                        • Drive.periodic()
-                        • Camera.periodic()   (×2)
-                        • aimingCalculator.periodic()
-                        • SwerveModule.periodic() (×4, simulation only)
+        ├── CommandScheduler.getInstance().run()
+        │       ├── polls triggers/buttons
+        │       ├── runs default & scheduled commands (.execute())
+        │       └── runs subsystem .periodic() methods:
+        │               • Constants.periodic()        (reads tunable Shuffleboard values)
+        │               • Drive.periodic()
+        │               • Camera.periodic()   (×2, currently commented out)
+        │               • aimingCalculator.periodic()
+        │               • shooterMotors.periodic()    (reads pitch supplier)
+        │               • IntakeMotor.periodic()      (publishes encoder telemetry)
+        │               • FlywheelSysId.periodic()    (no-op outside SysId tests)
+        │               • SwerveModule.periodic() (×4, simulation only)
+        └── RobotContainer.checkPoseOverride()   ← manual pose inject from Tuning tab
 
 4.  Robot.autonomousInit()
         └── RobotContainer.getAutonomousCommand() → schedule chosen auto
@@ -96,7 +125,7 @@ The project follows the **WPILib Command-Based paradigm**:
 | `Main` | Entry point | `frc.robot` | — |
 | `Robot` | `TimedRobot` | `frc.robot` | — |
 | `RobotContainer` | Wiring hub (POJO) | `frc.robot` | — |
-| `Constants` | Static constants | `frc.robot` | — |
+| `Constants` | **Subsystem** (`SubsystemBase`) — static constants + runtime-tunable Shuffleboard values | `frc.robot` | ✗ (instantiated in RobotContainer) |
 | `Drive` | **Subsystem** (`SubsystemBase`) | `subsystems.Locomotion` | ✅ `getInstance()` |
 | `SwerveModule` | **Subsystem** (`SubsystemBase`) | `subsystems.Locomotion` | ✗ (×4 instances) |
 | `Gyro` | **Interface** | `subsystems.Gyros` | — |
@@ -105,8 +134,9 @@ The project follows the **WPILib Command-Based paradigm**:
 | `Camera` | **Subsystem** (`SubsystemBase`) | `subsystems` | ✗ (×2 instances) |
 | `shooterAimingSubsystem` | Orchestrator (POJO) | `subsystems.Intake_Index_Shoot` | ✗ (factory method) |
 | `aimingCalculator` | **Subsystem** (`SubsystemBase`) | `subsystems.Intake_Index_Shoot` | ✗ (factory method) |
-| `IntakeMotor` | Motor wrapper (POJO) | `subsystems.Intake_Index_Shoot` | ✗ (currently commented out) |
-| `shooterMotors` | Motor wrapper (POJO) | `subsystems.Intake_Index_Shoot` | ✗ (currently commented out) |
+| `IntakeMotor` | **Subsystem** (`SubsystemBase`) — intake roller + pickup arm motors | `subsystems.Intake_Index_Shoot` | ✗ |
+| `shooterMotors` | **Subsystem** (`SubsystemBase`) — flywheel (4×) + feeder motors | `subsystems.Intake_Index_Shoot` | ✗ |
+| `FlywheelSysId` | **Subsystem** (`SubsystemBase`) — SysId characterization for flywheel | `subsystems.Intake_Index_Shoot` | ✗ |
 | `template_motor_group` | Template (POJO) | `subsystems.ultilities` | — |
 | `DriveCommand` | **Command** | `commands` | — |
 | `FollowPathCommand103` | **Command** | `commands` | — |
@@ -224,6 +254,7 @@ Implemented by `Drive::addVisionMeasurement` (passed as method reference in cons
 - `aimingCalculator` instance (the ballistic solver subsystem)
 - `Supplier<Pose2d>` for robot pose (with fault-tolerant wrapper)
 - `Supplier<Transform2d>` for robot velocity (with fault-tolerant wrapper)
+- `Supplier<Double>` for shooter muzzle V0 (from `shooterMotors::getMuzzleVelocity`)
 - Target `Pose3d` (dynamically changes based on field position & alliance)
 
 **Key Methods:**
@@ -232,7 +263,9 @@ Implemented by `Drive::addVisionMeasurement` (passed as method reference in cons
 | `AllowAiming(allow)` | Selects target (Hopper vs. NearField) based on robot position, enables/disables solver |
 | `change_target(targetPose)` | Applies alliance-aware coordinate transform to target |
 | `getRobotRequiredYawRad()` | Supplier output: required robot heading for auto-aim |
-| `isShootingAllowed()` | Supplier output: whether a valid ballistic solution exists |
+| `isAimingAllowed()` | Supplier output: whether aiming is currently active |
+| `getShooterRequiredPitchRad()` | Delegates to aimingCalculator; returns required launch pitch angle |
+| `distanceToTarget()` | Returns distance from robot to current target (used by shooterMotors for flywheel speed) |
 | `setCameraUpdatesPaused(paused)` | Switches to backup poses when cameras are disabled |
 
 **Has periodic:** ✗ (delegates to `aimingCalculator`)
@@ -259,13 +292,107 @@ Solves the inverse ballistic problem: given robot state and target, compute requ
 
 ---
 
-### `IntakeMotor` — Intake Motor Controller *(currently commented out in RobotContainer)*
-**Location:** `subsystems/Intake_Index_Shoot/IntakeMotor.java`
-**Plain Java object** (not `SubsystemBase`). Wraps a SparkMax motor with velocity PID.
+### `Constants` — Robot Constants & Runtime-Tunable Values
+**Extends:** `SubsystemBase`
+**Location:** `Constants.java`
 
-### `shooterMotors` — Flywheel & Feeder Motors *(currently commented out in RobotContainer)*
+Holds all robot-wide constants (CAN IDs, PID gains, frame dimensions, camera transforms, AprilTag field layout, target poses) **and** acts as a `SubsystemBase` so that `periodic()` runs every 20 ms to read runtime-tunable values from Shuffleboard.
+
+**Tunable values** (non-final, read back from Shuffleboard in `periodic()`):
+- `MAGNUS_EFFECT_ACCEL` — counteracts gravity on projectile
+- `FEEDER_DUTY_CYCLE`, `FEEDER_BELT_DUTY_CYCLE`, `FEEDER_ROLLER_DUTY_CYCLE`
+- `INTAKE_ROLLER_DUTY_CYCLE`, `INTAKE_ARM_LIFT_DUTY_CYCLE`, `INTAKE_ARM_LOWER_DUTY_CYCLE`
+
+**Constant groups** (static final):
+- Flywheel motor config (ramp rates, current limits, PID gains, SVA feedforward, interpolation map data)
+- Feeder motor config (ramp rates, current limits, duty cycles)
+- Intake motor config (ramp rates, current limits, encoder conversion factors, soft limits)
+- Shooter mount offsets (`SHOOTER_OFFSET_X/Y/Z_METERS`, `SHOOTER_YAW_TO_ROBOT_DEG`)
+- Drive constants, module constants, frame constants
+- Camera transforms, AprilTag field layout, target poses
+
+**Has periodic:** ✅ — reads 7 tunable values from Shuffleboard `GenericEntry` objects every cycle
+
+---
+
+### `IntakeMotor` — Intake Roller & Pickup Arm
+**Extends:** `SubsystemBase`
+**Location:** `subsystems/Intake_Index_Shoot/IntakeMotor.java`
+
+**Owns:**
+- 1× `SparkFlex` intake roller motor + relative encoder
+- 1× `SparkFlex` intake pickup arm motor + absolute encoder (with soft limits)
+- Shuffleboard "Intake" layout on Competition tab (encoder position, roller RPM)
+
+All configuration constants (duty cycles, ramp rates, current limits, encoder conversion factors) are read from `Constants`.
+
+**Key Methods:**
+| Method | Purpose |
+|---|---|
+| `periodic()` | Publishes pickup arm encoder position to Shuffleboard |
+| `setIntakeSpeed()` | Spins intake roller at `Constants.INTAKE_ROLLER_DUTY_CYCLE` |
+| `stopIntake()` | Stops intake roller |
+| `liftIntake()` | Lifts pickup arm at `Constants.INTAKE_ARM_LIFT_DUTY_CYCLE` |
+| `lowerIntake()` | Lowers pickup arm at `Constants.INTAKE_ARM_LOWER_DUTY_CYCLE` |
+| `getIntakePosition()` | Returns current arm encoder position |
+| `getIntakePickupMotor()` | Exposes `SparkFlex` for SysId characterization |
+| `getIntakePickupEncoder()` | Exposes `AbsoluteEncoder` for SysId characterization |
+
+**Has periodic:** ✅
+
+---
+
+### `shooterMotors` — Flywheel & Feeder Motors
+**Extends:** `SubsystemBase`
 **Location:** `subsystems/Intake_Index_Shoot/shooterMotors.java`
-**Plain Java object** (not `SubsystemBase`). Manages 4× flywheel + 2× feeder motors in leader/follower config.
+
+**Owns:**
+- 4× `SparkFlex` flywheel motors (1 leader + 3 followers) with PID + SVA feedforward
+- 1× `SparkMax` feeder motor + 1× `SparkMax` feeder follower
+- 1× `SparkFlex` feeder belt motor
+- 1× `SparkFlex` feeder roller motor
+- 2× `InterpolatingDoubleTreeMap` (flywheel ↔ ball velocity conversion)
+- Shuffleboard "Shooter" layout on Competition tab (flywheel velocity, dashboard state)
+- Shuffleboard "Flywheel Speed" layout on Tuning tab (Ball Launch m/s, Flywheel Setpoint m/s)
+
+All motor configuration constants (ramp rates, current limits, PID gains, SVA feedforward, interpolation map data) are read from `Constants`.
+
+**Key Methods:**
+| Method | Purpose |
+|---|---|
+| `periodic()` | Reads pitch supplier (or dashboard fallback) for future finger positioning |
+| `setFlywheelSpeed()` | Sets flywheel to optimal speed via PID + interpolation map |
+| `stopFlywheel()` | Stops all flywheel motors |
+| `setFeederSpeed()` | Runs feeder wheel, belt, and roller at `Constants` duty cycles |
+| `stopFeeder()` | Stops all feeder motors |
+| `getMuzzleVelocity()` | Returns current ball exit velocity (sim: optimal; real: from encoder + interp map) |
+| `getOptimalMuzzleVelocity()` | Reads desired ball speed from Shuffleboard |
+| `getOptimalFlywheelSpeed()` | Converts desired ball speed → flywheel setpoint via interp map |
+| `getFlyWheelVelocity()` | Returns raw flywheel encoder velocity (m/s) |
+| `getMainFlywheelMotor()` | Exposes lead `SparkFlex` for SysId characterization |
+| `setTargetDistanceSupplier(sup)` | Receives distance-to-target supplier from aiming subsystem |
+| `setPitchSupplier(sup)` | Receives pitch angle supplier for finger positioning |
+
+**Has periodic:** ✅
+
+---
+
+### `FlywheelSysId` — Flywheel System Identification
+**Extends:** `SubsystemBase`
+**Location:** `subsystems/Intake_Index_Shoot/FlywheelSysId.java`
+
+Runs WPILib `SysIdRoutine` tests on the flywheel motor group. Drives the main SparkFlex with raw voltage and logs voltage + encoder velocity for the SysId tool to fit kS, kV, kA feedforward gains.
+
+**Key Methods:**
+| Method | Purpose |
+|---|---|
+| `sysIdQuasistatic(direction)` | Returns command for slow voltage ramp (1 V/s) |
+| `sysIdDynamic(direction)` | Returns command for step voltage test (7V) |
+| `periodic()` | No-op — SysIdRoutine handles driving and logging during tests |
+
+**Usage:** Bind the 4 commands (quasistatic forward/reverse, dynamic forward/reverse) via `configureSysIdBindings()`, run each in teleop on blocks, pull WPILOG from roboRIO, open in SysId tool.
+
+**Has periodic:** ✅ (no-op)
 
 ---
 
@@ -281,7 +408,8 @@ Reads Xbox controller joysticks, applies dead zones, speed multipliers, joystick
 **Speed modes:**
 | Button | Speed |
 |---|---|
-| Left Bumper | 100% (turbo) |
+| Left Bumper | 60% (default — turbo `1.0` currently commented out) |
+| Right Trigger (partial) | 40% (slow for shooting) |
 | Right Bumper | 25% (precision) |
 | Neither | 60% (default) |
 
@@ -335,7 +463,7 @@ Calls `Drive.processInput(-0.2, 0, 0, …)` — drives slowly forward until inte
 
 | Class | Role |
 |---|---|
-| `Constants` | All CAN IDs, PID gains, frame dimensions, camera transforms, AprilTag field layout, target poses |
+| `Constants` | **Subsystem** (`SubsystemBase`) — all CAN IDs, PID gains, frame dimensions, camera transforms, AprilTag field layout, target poses. Also reads 7 runtime-tunable values from Shuffleboard in `periodic()` |
 | `Constants.OperatorConstants` | Controller port assignments |
 | `Constants.DriveConstants` | Pigeon CAN ID, module CAN IDs, PID gains |
 | `Constants.DriveConstants.ModuleConstants` | Wheel diameter, gear ratios, encoder factors, torque constants |
@@ -352,14 +480,50 @@ The `CommandScheduler` calls `periodic()` on every registered `SubsystemBase` ev
 
 | Class | `periodic()` | What it does |
 |---|---|---|
+| `Constants` | ✅ | Reads 7 tunable values from Shuffleboard (magnus accel, feeder duty cycles, intake duty cycles) |
 | `Drive` | ✅ | Updates `SwerveDrivePoseEstimator` from odometry + gyro; publishes telemetry |
 | `SwerveModule` (×4) | ✅ | Simulation only: first-order lag model for motor speed/position |
-| `Camera` (×2) | ✅ | Polls PhotonVision, estimates pose from AprilTags, sends corrections to `Drive` |
+| `Camera` (×2) | ✅ | Polls PhotonVision, estimates pose from AprilTags, sends corrections to `Drive` *(currently commented out)* |
 | `aimingCalculator` | ✅ | Recomputes ballistic solution; updates simulation trajectory visualization |
+| `shooterMotors` | ✅ | Reads pitch supplier (or dashboard fallback) for future finger positioning |
+| `IntakeMotor` | ✅ | Publishes pickup arm encoder position to Shuffleboard |
+| `FlywheelSysId` | ✅ | No-op — SysIdRoutine handles driving/logging during tests; idle otherwise |
 | `PigeonGyro` | ✗ | No periodic override |
 | `NavXGyro` | ✗ | No periodic override |
 
-Additionally, `Robot.robotPeriodic()` calls `CommandScheduler.getInstance().run()` which drives all of the above.
+Additionally, `Robot.robotPeriodic()` calls `CommandScheduler.getInstance().run()` which drives all of the above, then calls `RobotContainer.checkPoseOverride()` for manual pose injection from the Tuning tab.
+
+---
+
+## Shuffleboard / Dashboard Tabs
+
+The codebase uses the WPILib Shuffleboard API (also compatible with Elastic Dashboard). All widgets are organized into two tabs:
+
+### Competition Tab
+Operational telemetry displayed during matches.
+
+| Layout / Widget | Source Class | Contents |
+|---|---|---|
+| **"Velocity"** (list) | `Drive` | Module drive velocities |
+| **"Steer Angles"** (list) | `Drive` | Module steer angles |
+| Pose X / Y / θ | `Drive` | Current estimated pose from `SwerveDrivePoseEstimator` |
+| **"Shooter"** (list) | `shooterMotors` | Flywheel velocity, dashboard state |
+| **"Intake"** (list) | `IntakeMotor` | Arm encoder position, roller RPM |
+| **"Aiming"** (list) | `aimingCalculator` | Solver status, yaw/pitch/TOF, target info |
+| **"Auto Mode"** | `RobotContainer` | `SendableChooser` for autonomous selection |
+
+### Tuning Tab
+Adjustable values for pit testing and characterization. Values are read back by `Constants.periodic()` and `shooterMotors`.
+
+| Layout / Widget | Source Class | Contents |
+|---|---|---|
+| **"Feeder Motors"** (list) | `Constants` | Feeder Wheel, Belt, Roller duty cycle knobs |
+| **"Intake Motors"** (list) | `Constants` | Roller, Arm Lift, Arm Lower duty cycle knobs |
+| Magnus Effect Accel | `Constants` | Tunable gravity-counteracting acceleration |
+| **"Flywheel Speed"** (list) | `shooterMotors` | Ball Launch (m/s), Flywheel Setpoint (m/s) |
+| flywheelPitchSupplier | `shooterMotors` | Dashboard fallback for pitch when no supplier connected |
+| Sim MuzzleV0 STD | `aimingCalculator` | Simulated muzzle velocity standard deviation |
+| **"Pose Override"** (list) | `RobotContainer` | X (m), Y (m), Heading (deg), Apply toggle |
 
 ---
 
@@ -379,7 +543,24 @@ RobotContainer
  │    ├── ShooterSolverYawSupplier ──► Supplier<Double>
  │    └── AutoAimRequestedFlag ──────► Supplier<Boolean>
  │
- ├── _cameras (×2) ─────────► Camera
+ ├── _constants ─────────────► Constants (SubsystemBase — reads Shuffleboard tuning values)
+ │
+ ├── _intake ────────────────► IntakeMotor (SubsystemBase)
+ │    ├── Intake ────────────► SparkFlex (roller motor)
+ │    └── IntakePickup ──────► SparkFlex (arm motor + absolute encoder)
+ │
+ ├── _shooterMotors ─────────► shooterMotors (SubsystemBase)
+ │    ├── MainFlywheelMotor ─► SparkFlex (leader, 3 followers)
+ │    ├── Feeder ────────────► SparkMax (leader + 1 follower)
+ │    ├── FeederBelt ────────► SparkFlex
+ │    ├── FeederRoller ──────► SparkFlex
+ │    ├── distanceToTargetSupplier ──► Supplier<Double> (from aiming subsystem)
+ │    └── pitchSupplier ─────► Supplier<Double> (from aiming subsystem)
+ │
+ ├── _flywheelSysId ─────────► FlywheelSysId (SubsystemBase)
+ │    └── mainMotor ─────────► SparkFlex (same object as shooterMotors.MainFlywheelMotor)
+ │
+ ├── _cameras (×2) ─────────► Camera  **— currently commented out —**
  │    ├── camera ────────────► PhotonCamera
  │    ├── photonPoseEstimator► PhotonPoseEstimator
  │    ├── estConsumer ───────► Drive::addVisionMeasurement (callback)
@@ -388,7 +569,12 @@ RobotContainer
  ├── _aiming_subsystem ─────► shooterAimingSubsystem
  │    ├── _Shooter_Solver ──► aimingCalculator (SubsystemBase)
  │    ├── robotPoseSupplier ► Drive::getPose (wrapped with fault handling)
- │    └── robotVelocitySupplier ► Drive::getSpeedsWorld (wrapped)
+ │    ├── robotVelocitySupplier ► Drive::getSpeedsWorld (wrapped)
+ │    └── shooterMuzzleV0Supplier ► shooterMotors::getMuzzleVelocity
+ │
+ ├── Pose Override (Tuning tab):
+ │    ├── poseOverrideX/Y/Heading ► GenericEntry (Shuffleboard)
+ │    └── poseOverrideApply ──────► GenericEntry (toggle → Drive.addVisionMeasurement)
  │
  ├── PID_TUNING ────────────► GeneticPP_PIDTuning (Command)
  │    ├── drive ─────────────► Drive (reference)
@@ -417,20 +603,35 @@ These are the **functional interfaces** (lambdas, method references, `Supplier<T
 │  Drive::getSpeedsWorld ──── Supplier<Transform2d> ─► shooterAimingSubsystem │
 │                                                       (robotVelocitySupp.)  │
 │                                                                             │
+│  shooterMotors                                                              │
+│    ::getMuzzleVelocity ──── Supplier<Double> ──────► shooterAimingSubsystem │
+│                                                       (shooterMuzzleV0Sup)  │
+│                                                                             │
 │  shooterAimingSubsystem                                                     │
 │    ::getRobotRequiredYawRad Supplier<Double> ──────► Drive                   │
 │                                                       (ShooterSolverYawSup) │
 │                                                                             │
 │  shooterAimingSubsystem                                                     │
-│    ::isShootingAllowed ──── Supplier<Boolean> ─────► Drive                   │
+│    ::isAimingAllowed ────── Supplier<Boolean> ─────► Drive                   │
 │                                                       (AutoAimRequestFlag)  │
+│                                                                             │
+│  shooterAimingSubsystem                                                     │
+│    ::distanceToTarget ───── Supplier<Double> ──────► shooterMotors           │
+│                                                       (distanceToTargetSup) │
+│                                                                             │
+│  shooterAimingSubsystem                                                     │
+│    ::getShooterRequiredPitchRad                                             │
+│                          ── Supplier<Double> ──────► shooterMotors           │
+│                                                       (pitchSupplier)       │
 │                                                                             │
 │  Drive::addVisionMeasurement                                                │
 │    (method ref) ─────────── EstimateConsumer ──────► Camera (×2)             │
 │                                                       (estConsumer)         │
+│                                              (currently commented out)      │
 │                                                                             │
 │  Drive::getPose ─────────── Supplier<Pose2d> ──────► Camera (×2)            │
 │                                                       (robotPoseGetter)     │
+│                                              (currently commented out)      │
 │                                                                             │
 │  Drive::getPose ─────────── Supplier<Pose2d> ──────► FollowPathCommand103   │
 │                                                       (poseSupplier)        │
@@ -443,22 +644,39 @@ These are the **functional interfaces** (lambdas, method references, `Supplier<T
 │                                                       (output)              │
 │                                                                             │
 │  Shuffleboard GenericEntry  Supplier<Double> ──────► aimingCalculator       │
-│    ("Shooter Solver…V0")                              (shooterMuzzleV0Sup)  │
+│    ("Sim MuzzleV0 STD")                               (shooterMuzzleV0Sup) │
 │                                                                             │
 │  shooterAimingSubsystem                                                     │
 │    ::targetPoseSup ──────── Supplier<Pose3d> ──────► aimingCalculator       │
 │                                                       (targetPoseGetter)    │
+│                                                                             │
+│  Shuffleboard (Tuning tab)  GenericEntry ──────────► Constants.periodic()   │
+│    "Feeder Motors" layout   (×3 duty cycle entries)   (reads every 20ms)    │
+│    "Intake Motors" layout   (×3 duty cycle entries)                         │
+│    "Magnus Effect Accel"    (×1 entry)                                      │
+│                                                                             │
+│  Shuffleboard (Tuning tab)  GenericEntry ──────────► RobotContainer         │
+│    "Pose Override" layout   (X, Y, Heading, Apply)    .checkPoseOverride()  │
+│                                                       → Drive.addVision…()  │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### Controller Bindings (RobotContainer.configureBindings)
 
-| Button | Action | Target |
+All action bindings use `whileTrue()` + `StartEndCommand` or `RunCommand` to ensure motors stop cleanly when the button is released **or** the robot is disabled mid-press.
+
+| Button | Binding Pattern | Action |
 |---|---|---|
-| **B** | `onTrue` | `Drive.resetPoseRotation()` (zero heading) |
-| **Start** | `onTrue` | `toggleCameraPoseUpdate()` (pause/resume all cameras + aiming) |
-| **Right Trigger** pressed | `onTrue` | `shooterAimingSubsystem.AllowAiming(true)` |
-| **Right Trigger** released | `onFalse` | `shooterAimingSubsystem.AllowAiming(false)` |
+| **B** | `onTrue(InstantCommand)` | `Drive.resetPoseRotation()` — zero heading |
+| **Start** | `onTrue(InstantCommand)` | `toggleCameraPoseUpdate()` — pause/resume cameras + aiming |
+| **Right Trigger** | `whileTrue(StartEndCommand)` | Start: `shooterAimingSubsystem.AllowAiming(true)` · End: `AllowAiming(false)` |
+| **X** | `whileTrue(RunCommand + finallyDo)` | Run: `shooterMotors.setFlywheelSpeed()` every 20 ms · Finally: `stopFlywheel()` |
+| **Y** | `whileTrue(StartEndCommand)` | Start: `shooterMotors.setFeederSpeed()` · End: `stopFeeder()` |
+| **Left Bumper** | `whileTrue(StartEndCommand)` | Start: `IntakeMotor.setIntakeSpeed()` · End: `stopIntake()` |
+| **POV Down** | `onTrue(InstantCommand)` | `IntakeMotor.lowerIntake()` |
+| **POV Up** | `onTrue(InstantCommand)` | `IntakeMotor.liftIntake()` |
+
+**Note:** Left Bumper is also used by `DriveCommand` internally for speed mode selection (reads the raw HID button). When held, it activates intake **and** sets drive speed to 60% (same as default, effectively no change — the turbo behavior is currently commented out in `DriveCommand`).
 
 ### PathPlanner Named Commands (RobotContainer.configureNamedCommands)
 
@@ -503,7 +721,7 @@ SwerveModule.setSwerve(angle, speed) × 4
     └── set drive PID setpoint + steer PID setpoint
 ```
 
-### Vision Pose Correction Flow
+### Vision Pose Correction Flow *(cameras currently commented out in RobotContainer)*
 
 ```
 PhotonVision Coprocessor
@@ -530,10 +748,14 @@ Drive.addVisionMeasurement(pose, timestamp, stdDevs)
 ### Auto-Aim (Shooter Solver) Flow
 
 ```
-Driver pulls Right Trigger
+On startup: _aiming_subsystem.change_target(Constants.HopperPose)
+            _shooterMotors.setPitchSupplier(() → _aiming_subsystem.getShooterRequiredPitchRad())
+            _shooterMotors.setTargetDistanceSupplier(() → _aiming_subsystem.distanceToTarget())
+
+Driver pulls Right Trigger (whileTrue → StartEndCommand)
     │
     ▼
-RobotContainer: shooterAimingSubsystem.AllowAiming(true)
+Start: shooterAimingSubsystem.AllowAiming(true)
     ├── selects target based on robot position on field:
     │       ├── in local zone → HopperPose
     │       └── outside zone  → nearfieldLeft or nearfieldRight
@@ -543,15 +765,18 @@ RobotContainer: shooterAimingSubsystem.AllowAiming(true)
     │  solveKinematics()                                        │
     │  ├── get robot pose (from Drive via supplier)             │
     │  ├── get robot velocity (from Drive via supplier)         │
+    │  ├── get muzzle V0 (from shooterMotors via supplier)      │
     │  ├── transform to shooter world pose                      │
+    │  │       (using Constants.SHOOTER_OFFSET_X/Y/Z_METERS)    │
     │  ├── compute shooter velocity (translation + rotation)    │
+    │  ├── guard: skip if shooter_xy_vector magnitude < 1e-6    │
     │  ├── objectiveFunction():                                 │
     │  │   ├── Δx, Δy, Δz to target                            │
     │  │   ├── project to 2D                                    │
     │  │   ├── golden section search → optimal launch angle     │
     │  │   ├── compute required yaw (with rate limiting)        │
     │  │   └── store Solution (yaw, pitch, TOF, status)         │
-    │  └── publish to Shuffleboard                              │
+    │  └── publish to Shuffleboard ("Aiming" on Competition)    │
     └───────────────────────────────────────────────────────────┘
 
 Meanwhile, in Drive.processInput():
@@ -560,6 +785,55 @@ Meanwhile, in Drive.processInput():
     │             angleCommand = ShooterSolverYawSupplier.get()
     │             (robot auto-rotates to aim at target)
     └── normal kinematics continues with new heading target
+
+Meanwhile, in shooterMotors.periodic():
+    └── pitchSupplier.get() → reads required pitch from aimingCalculator
+        (future: drives finger positioning servo)
+
+End (release trigger or disable): shooterAimingSubsystem.AllowAiming(false)
+```
+
+### Teleop Shooter & Intake Flow
+
+```
+Driver holds X (whileTrue → RunCommand + finallyDo):
+    │  shooterMotors.setFlywheelSpeed() called every 20ms
+    │  ├── reads optimal muzzle velocity from "Ball Launch (mps)" Shuffleboard entry
+    │  ├── converts ball velocity → flywheel setpoint via InterpolatingDoubleTreeMap
+    │  └── sets PID reference on lead SparkFlex (followers follow)
+    │  On release / disable: shooterMotors.stopFlywheel()
+    │
+Driver holds Y (whileTrue → StartEndCommand):
+    │  Start: shooterMotors.setFeederSpeed()
+    │  ├── Feeder wheel at Constants.FEEDER_DUTY_CYCLE
+    │  ├── Belt at Constants.FEEDER_BELT_DUTY_CYCLE
+    │  └── Roller at Constants.FEEDER_ROLLER_DUTY_CYCLE
+    │  End: shooterMotors.stopFeeder()
+    │
+Driver holds Left Bumper (whileTrue → StartEndCommand):
+    │  Start: IntakeMotor.setIntakeSpeed()
+    │  │      → roller at Constants.INTAKE_ROLLER_DUTY_CYCLE
+    │  End: IntakeMotor.stopIntake()
+    │
+Driver presses POV Down / Up (onTrue → InstantCommand):
+    └── IntakeMotor.lowerIntake() / liftIntake()
+        → arm at Constants.INTAKE_ARM_LOWER/LIFT_DUTY_CYCLE (latched, no auto-stop)
+```
+
+### Manual Pose Override Flow
+
+```
+Tuning tab → "Pose Override" layout
+    ├── Driver types X (m), Y (m), Heading (deg) into Shuffleboard
+    └── Toggles "Apply" to true
+            │
+            ▼
+RobotContainer.checkPoseOverride()  (called from Robot.robotPeriodic())
+    ├── reads X, Y, Heading from GenericEntry
+    ├── constructs Pose2d
+    ├── calls Drive.addVisionMeasurement(pose, now, [0,0,0])
+    │       └── zero std devs → pose estimator snaps to entered values
+    └── resets "Apply" toggle to false (one-shot)
 ```
 
 ### Autonomous Path Following Flow

@@ -30,7 +30,6 @@ public class DriveCommand extends Command {
     private CommandXboxController _driveController; // Primary input device for driving (left stick: forward/strafe, right stick: rotation)
     private JoystickButton _leftBumper;  // Turbo mode (100% speed)
     private JoystickButton _rightBumper; // Precision mode (25% speed)
-
     // Joystick control constants
     public static final double OMEGA_SCALE = 1.0 / 20.0; // Scaling factor for rotation speed to limit yaw rate
     public static final double DEADZONE_LSTICK = 0.1; // Left joystick deadzone; prevents drift from stick centering errors
@@ -53,7 +52,6 @@ public class DriveCommand extends Command {
         this._leftBumper = new JoystickButton(this._driveController.getHID(), XboxController.Button.kLeftBumper.value);
         this._rightBumper = new JoystickButton(this._driveController.getHID(),
                 XboxController.Button.kRightBumper.value);
-       
         this.deadStick = false;
         // Use addRequirements() here to declare subsystem dependencies.
         addRequirements(drive);
@@ -81,6 +79,8 @@ public class DriveCommand extends Command {
         if (_leftBumper.getAsBoolean()) {
             // speedMultiplier = 1.0;
             speedMultiplier = 0.60;
+        } else if (this._driveController.rightTrigger().getAsBoolean()) { // slow down for shooting
+            speedMultiplier = 0.4;
         } else if (_rightBumper.getAsBoolean()) {
             speedMultiplier = 0.25;
         } else {

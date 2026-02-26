@@ -1,4 +1,4 @@
-package frc.robot.subsystems.ultilities;
+package frc.robot.subsystems.utilities;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.PersistMode;
@@ -24,7 +24,7 @@ public class template_motor_group {
     private RelativeEncoder intakeEncoder;
     private final SparkClosedLoopController intakePIClosedLoopController;
 
-    private ShuffleboardTab tab = Shuffleboard.getTab("Test Motors");
+    private ShuffleboardTab tab = Shuffleboard.getTab("Tuning");
     private GenericEntry TestMotorRPM = tab.add("ShooterRPM" , 1000).getEntry();
 
     public template_motor_group(){

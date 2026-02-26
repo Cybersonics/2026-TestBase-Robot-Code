@@ -11,7 +11,6 @@ import frc.robot.subsystems.Gyros.NavXGyro;
 import frc.robot.subsystems.Gyros.PigeonGyro;
 import frc.robot.subsystems.Intake_Index_Shoot.FlywheelSysId;
 import frc.robot.subsystems.Intake_Index_Shoot.IntakeMotor;
-import frc.robot.subsystems.Intake_Index_Shoot.IntakePickupSysId;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterAimingSubsystem;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterMotors;
 import frc.robot.subsystems.Locomotion.Drive;
@@ -29,19 +28,26 @@ import com.pathplanner.lib.util.PathPlannerLogging;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardLayout;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
+import edu.wpi.first.wpilibj.shuffleboard.BuiltInLayouts;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.RunCommand;
+import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 // import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.networktables.GenericEntry;
+import edu.wpi.first.wpilibj.Timer;
 
 /**
  * This class is where the bulk of the robot should be declared. Since
@@ -53,13 +59,24 @@ import edu.wpi.first.math.geometry.Transform2d;
  * subsystems, commands, and trigger mappings) should be declared here.
  */
 public class RobotContainer {
-    // Field used for visualizing robot pose / path planner data on Shuffleboard
-    private ShuffleboardTab tab = Shuffleboard.getTab("Main");
+    private ShuffleboardTab compTab = Shuffleboard.getTab("Competition");
     private final Field2d field;
     private IntakeMotor _intake;
     private shooterMotors _shooterMotors;
     private FlywheelSysId _flywheelSysId;
-    private IntakePickupSysId _intakePickupSysId;
+    private Constants _constants; // Instantiated so periodic() runs and Shuffleboard values update
+
+    /****************************************************************
+     * Manual Pose Override (Tuning tab)
+     * Type X, Y, Heading into the dashboard and toggle "Apply" to
+     * inject the pose via addVisionMeasurement with zero std devs.
+     *****************************************************************/
+    private ShuffleboardTab tuningTab = Shuffleboard.getTab("Tuning");
+    private ShuffleboardLayout poseOverrideLayout = tuningTab.getLayout("Pose Override", BuiltInLayouts.kList);
+    private GenericEntry poseOverrideX       = poseOverrideLayout.add("X (meters)", 0.0).getEntry();
+    private GenericEntry poseOverrideY       = poseOverrideLayout.add("Y (meters)", 0.0).getEntry();
+    private GenericEntry poseOverrideHeading = poseOverrideLayout.add("Heading (deg)", 0.0).getEntry();
+    private GenericEntry poseOverrideApply   = poseOverrideLayout.add("Apply", false).getEntry();
 
     // Subsystem singletons (exposed as statics for convenience in this project)
     public static Gyro _gyro; // the chosen gyro implementation
@@ -113,17 +130,11 @@ public class RobotContainer {
         /****************************************************************
          * Initialize Motor Subsystems
          *****************************************************************/
+        _constants = new Constants(); // Register Constants as a subsystem so periodic() updates Shuffleboard values
         _intake = new IntakeMotor();
         
         _shooterMotors = new shooterMotors();
         _flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());
-        _intakePickupSysId = new IntakePickupSysId(
-            _intake.getIntakePickupMotor(),
-            _intake.getIntakePickupEncoder(),
-            Constants.INTAKE_ARM_MIN_DEG,
-            Constants.INTAKE_ARM_MAX_DEG,
-            3.0  // Max voltage for arm SysId — arm will never exceed ±3V
-        );
 
         Supplier<Double> shooterMuzzleV0Supplier = () -> _shooterMotors.getMuzzleVelocity(); // Get the current flywheel velocity with expected loss factor
         _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier,shooterMuzzleV0Supplier);
@@ -148,7 +159,6 @@ public class RobotContainer {
          * Initialize Field Visualization
          *****************************************************************/
         field = new Field2d();
-        SmartDashboard.putData("Field", field);
         
         // Configure PathPlanner logging callbacks for pose and path visualization
         // Logs current robot pose to the field display
@@ -209,8 +219,8 @@ public class RobotContainer {
                 .setDefaultCommand(_drive, _driveCommand);
         _drive.angleCommandNotSet = true;  
         
-        
-
+        _aiming_subsystem.change_target(Constants.HopperPose);// Set initial aiming target to hopper for teleop. Auto routines will change this as needed.
+        _shooterMotors.setPitchSupplier(() -> _aiming_subsystem.getShooterRequiredPitchRad());
         
     }
 
@@ -226,24 +236,24 @@ public class RobotContainer {
         // this.driverController.a().onTrue(new InstantCommand(()-> _intake.setIntakeSpeed()));
         // this.driverController.a().onFalse(new InstantCommand(()-> _intake.stopIntake()));
 
-        this.driverController.rightTrigger().onTrue(new InstantCommand(() -> {
-                                                                            // _shooterMotors.setFeederSpeed();
-                                                                                _aiming_subsystem.AllowAiming(true);
+        this.driverController.rightTrigger().whileTrue(new StartEndCommand( // startEndCommands protects against sticky functions over disable cycles.
+            () -> _aiming_subsystem.AllowAiming(true),
+            () -> _aiming_subsystem.AllowAiming(false)
+        ));
 
-        }));
-        this.driverController.rightTrigger().onFalse(new InstantCommand(() -> {
-                                                                            // _shooterMotors.stopFeeder();
-                                                                                _aiming_subsystem.AllowAiming(false);
+        this.driverController.x().whileTrue(new RunCommand(
+            () -> _shooterMotors.setFlywheelSpeed()  // runs every cycle (~20ms) to continuously update speed
+        ).finallyDo(() -> _shooterMotors.stopFlywheel()));
 
-        }));
+        this.driverController.y().whileTrue(new StartEndCommand(
+            () -> _shooterMotors.setFeederSpeed(),
+            () -> _shooterMotors.stopFeeder()
+        ));
 
-        this.driverController.x().onTrue(new InstantCommand(() -> _shooterMotors.setFlywheelSpeed()));
-        this.driverController.x().onFalse(new InstantCommand(() -> _shooterMotors.stopFlywheel()));
-
-        this.driverController.y().onTrue(new InstantCommand(() -> _shooterMotors.setFeederSpeed()));
-        this.driverController.y().onFalse(new InstantCommand(() -> _shooterMotors.stopFeeder()));
-        this.driverController.leftBumper().onTrue(new InstantCommand(() -> _intake.setIntakeSpeed()));
-        this.driverController.leftBumper().onFalse(new InstantCommand(() -> _intake.stopIntake()));
+        this.driverController.leftBumper().whileTrue(new StartEndCommand(
+            () -> _intake.setIntakeSpeed(),
+            () -> _intake.stopIntake()
+        ));
 
         this.driverController.povDown().onTrue(new InstantCommand(() -> _intake.lowerIntake()));
         this.driverController.povUp().onTrue(new InstantCommand(() -> _intake.liftIntake()));
@@ -305,14 +315,6 @@ public class RobotContainer {
          * The arm auto-stops if it reaches a position limit.
          * Start with the arm near mid-travel for best data coverage.
          *****************************************************************/
-        this.driverController.leftBumper().and(this.driverController.povUp())
-            .whileTrue(_intakePickupSysId.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
-        this.driverController.leftBumper().and(this.driverController.povDown())
-            .whileTrue(_intakePickupSysId.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
-        this.driverController.leftBumper().and(this.driverController.povRight())
-            .whileTrue(_intakePickupSysId.sysIdDynamic(SysIdRoutine.Direction.kForward));
-        this.driverController.leftBumper().and(this.driverController.povLeft())
-            .whileTrue(_intakePickupSysId.sysIdDynamic(SysIdRoutine.Direction.kReverse));
     }
     /****************************************************************
      * Configure Named Commands
@@ -348,7 +350,7 @@ public class RobotContainer {
         // Example adding Autonomous option to chooser
         autoChooser = AutoBuilder.buildAutoChooser(); // Default auto will be `Commands.none()`
         autoChooser.addOption("PID TUNING", PID_TUNING);
-        SmartDashboard.putData("Auto Mode", autoChooser);
+        compTab.add("Auto Mode", autoChooser);
 
     }
     /****************************************************************
@@ -364,5 +366,35 @@ public class RobotContainer {
         _aiming_subsystem.setCameraUpdatesPaused(this.cameras_paused);
     }
 
+    /****************************************************************
+     * Manual Pose Override — call from Robot.robotPeriodic()
+     * 
+     * When the dashboard "Apply" toggle is flipped to true, reads
+     * X, Y, Heading from the Tuning tab and injects the pose into
+     * the pose estimator via addVisionMeasurement with zero std devs
+     * (effectively snapping the estimate to the entered values).
+     * Automatically resets the toggle after applying.
+     *****************************************************************/
+    public void checkPoseOverride() {
+        if (poseOverrideApply.getBoolean(false)) {
+            double x       = poseOverrideX.getDouble(0.0);
+            double y       = poseOverrideY.getDouble(0.0);
+            double heading  = poseOverrideHeading.getDouble(0.0);
+
+            Pose2d overridePose = new Pose2d(x, y, Rotation2d.fromDegrees(heading));
+
+            // Zero std devs → estimator treats this as perfect truth
+            _drive.addVisionMeasurement(
+                overridePose,
+                Timer.getFPGATimestamp(),
+                VecBuilder.fill(0.0, 0.0, 0.0)
+            );
+
+            System.out.printf("Pose Override Applied: X=%.2f  Y=%.2f  Heading=%.1f°%n", x, y, heading);
+
+            // Reset toggle so it doesn't keep firing
+            poseOverrideApply.setBoolean(false);
+        }
+    }
 
 }
