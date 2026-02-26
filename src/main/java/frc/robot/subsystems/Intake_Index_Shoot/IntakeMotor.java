@@ -50,7 +50,7 @@ public class IntakeMotor extends SubsystemBase {
         intakeConfig.idleMode(IdleMode.kCoast);
         intakeConfig.openLoopRampRate(Constants.INTAKE_ROLLER_RAMP_RATE);
         intakeConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT);
-        intakeConfig.inverted(true);
+        intakeConfig.inverted(false);
         intakeConfig.encoder.velocityConversionFactor(1);
         intakeConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         intakeConfig.closedLoop.pid(Constants.INTAKE_ROLLER_PID_P, Constants.INTAKE_ROLLER_PID_I, Constants.INTAKE_ROLLER_PID_D);
