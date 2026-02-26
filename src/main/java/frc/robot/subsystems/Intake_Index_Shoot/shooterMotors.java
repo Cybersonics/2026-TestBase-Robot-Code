@@ -17,6 +17,7 @@ import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import java.lang.Math;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.Servo;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardLayout;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
@@ -51,6 +52,9 @@ public class shooterMotors extends SubsystemBase {
     private SparkFlexConfig FeederRollerConfig;
     private SparkFlex FeederRoller;
 
+    private Servo HoodServo;
+    private Servo HoodServo2;
+    private double hoodPosition = 0.5; // Start with hood in middle position (0.0-1.0)
     private boolean FlywheelSparkInitialized = true;
     private RelativeEncoder FlywheelEncoder;
     private final SparkClosedLoopController FlywheelPIClosedLoopController;
@@ -198,6 +202,15 @@ public class shooterMotors extends SubsystemBase {
         FeederRoller.configure(FeederRollerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
         /****************************************************************
+         * Hood Servo (PWM)
+         *****************************************************************/
+        HoodServo = new Servo(0); // Change 0 to your desired PWM port
+        HoodServo.set(hoodPosition); // Set initial position to middle (0.0-1.0)
+        
+        HoodServo2 = new Servo(1); // Change 1 to your desired PWM port for second servo
+        HoodServo2.set(hoodPosition); // Set initial position to middle (0.0-1.0)
+
+        /****************************************************************
          * Shuffleboard Telemetry
          *****************************************************************/
         ShuffleboardLayout shooterLayout = compTab.getLayout("Shooter", BuiltInLayouts.kList);
@@ -286,7 +299,7 @@ public class shooterMotors extends SubsystemBase {
     }
 
     /**
-     * Returns the lead SparkFlex motor for use by SysId characterization.
+     * Returns the lead SparkFlex motor for us`e by SysId characterization.
      * The SysId subsystem drives this motor with raw voltage; followers follow automatically.
      */
     public SparkFlex getMainFlywheelMotor() {
@@ -296,6 +309,55 @@ public class shooterMotors extends SubsystemBase {
         this.pitchSupplier = pitchSupplier;
         pitchSupplierExists = true;
     }
+    public void raiseLinearActuator(){
+
+    }
+    public void lowerLinearActuator(){
+
+    }
+    
+    /**
+     * Set the hood servo position (0.0 to 1.0)
+     * 0.0 = fully retracted (lower hood)
+     * 1.0 = fully extended (raise hood)
+     * @param position servo position from 0.0 to 1.0
+     */
+    public void setHoodPosition(double position) {
+        
+        hoodPosition = position;
+    }
+    
+    /**
+     * Raise the hood (set servo to maximum position)
+     */
+    public void raiseHood() {
+        hoodPosition += 0.01; // Adjust this value to control how much the hood moves when raising
+        if (hoodPosition > 1.0) {
+            hoodPosition = 1.0; // Ensure hood position does not exceed 1.0
+        }
+    }
+    
+    /**
+     * Lower the hood (set servo to minimum position)
+     */
+    public void lowerHood() {
+        hoodPosition -= 0.01; // Adjust this value to control how much the hood moves when lowering
+        if (hoodPosition < 0.0) {
+            hoodPosition = 0.0; // Ensure hood position does not go below 0.0
+        }
+    }
+    
+    /**
+     * Get the current hood servo position
+     * @return position from 0.0 to 1.0
+     */
+    public double getHoodPosition() {
+        if (HoodServo != null) {
+            return HoodServo.get();
+        }
+        return 0.0;
+    }
+    
     @Override
     public void periodic() {
         double pitch = 0;
@@ -306,6 +368,7 @@ public class shooterMotors extends SubsystemBase {
         }
         // set fingers to the correct pitch, will need another nonlinear interpolation map
         // This method will be called once per scheduler run
-
+        HoodServo.set(hoodPosition);
+        HoodServo2.set(hoodPosition); // Second servo follows the first
     }
 }

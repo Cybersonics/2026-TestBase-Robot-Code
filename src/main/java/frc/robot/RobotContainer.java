@@ -257,6 +257,9 @@ public class RobotContainer {
 
         this.driverController.povDown().onTrue(new InstantCommand(() -> _intake.lowerIntake()));
         this.driverController.povUp().onTrue(new InstantCommand(() -> _intake.liftIntake()));
+        this.driverController.povUp().onTrue(new InstantCommand(() -> _shooterMotors.raiseHood()));
+        this.driverController.povDown().onTrue(new InstantCommand(() -> _shooterMotors.lowerHood()));
+
 
     }
     /****************************************************************
