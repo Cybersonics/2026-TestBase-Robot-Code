@@ -371,5 +371,6 @@ public class shooterMotors extends SubsystemBase {
         // This method will be called once per scheduler run
         HoodServo.set(hoodPosition);
         HoodServo2.set(hoodPosition); // Second servo follows the first
+        dashboardPitchreadout.setdouble(HoodServo.get());
     }
 }
