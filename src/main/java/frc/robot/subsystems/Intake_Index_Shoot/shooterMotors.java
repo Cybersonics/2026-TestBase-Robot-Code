@@ -338,6 +338,8 @@ public class shooterMotors extends SubsystemBase {
         if (hoodPosition > 0.475) {
             hoodPosition = 0.475; // Ensure hood position does not exceed 0.5
         }
+        HoodServo.set(hoodPosition);
+        HoodServo2.set(hoodPosition); //
     }
     
     /**
@@ -348,6 +350,8 @@ public class shooterMotors extends SubsystemBase {
         if (hoodPosition < 0.2) {
             hoodPosition = 0.2; // Ensure hood position does not go below 0.0
         }
+        HoodServo.set(hoodPosition);
+        HoodServo2.set(hoodPosition); //
     }
     
     /**
@@ -372,8 +376,8 @@ public class shooterMotors extends SubsystemBase {
         if(hoodPosition != LasthoodPosition){
         // set fingers to the correct pitch, will need another nonlinear interpolation map
         // This method will be called once per scheduler run
-            HoodServo.set(hoodPosition);
-            HoodServo2.set(hoodPosition); // Second servo follows the first
+            // HoodServo.set(hoodPosition);
+            // HoodServo2.set(hoodPosition); // Second servo follows the first
         }
         dashboardPitchreadout.setDouble(HoodServo.get());
         dashboardPitchSetreadout.setDouble(hoodPosition);
