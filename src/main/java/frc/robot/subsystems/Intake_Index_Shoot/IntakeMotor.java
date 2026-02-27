@@ -93,7 +93,7 @@ public class IntakeMotor extends SubsystemBase {
         // No gear ratio needed. Convert from rotations (0-1) to degrees (0-360).
         intakePickupConfig.absoluteEncoder.positionConversionFactor(Constants.INTAKE_ARM_ENCODER_POS_FACTOR);
         intakePickupConfig.absoluteEncoder.velocityConversionFactor(Constants.INTAKE_ARM_ENCODER_VEL_FACTOR);
-        intakePickupConfig.absoluteEncoder.inverted(true);
+        intakePickupConfig.absoluteEncoder.inverted(false);
         intakePickupConfig.absoluteEncoder.zeroCentered(true);
 
         // Hardware-enforced soft limits — the SparkFlex will cut motor output
