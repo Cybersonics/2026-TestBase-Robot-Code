@@ -377,6 +377,7 @@ public class RobotContainer {
             camera.pause_periodic(this.cameras_paused);
         }
         _aiming_subsystem.setCameraUpdatesPaused(this.cameras_paused);
+        _shooterMotors.setCameraUpdatesPaused(this.cameras_paused);
     }
 
     /****************************************************************

@@ -77,6 +77,11 @@ public class Constants extends SubsystemBase{
     // Magnus effect – tunable from Shuffleboard at runtime
     public static double MAGNUS_EFFECT_ACCEL = 0.9;                               // Counteracts gravity on projectile
     private static final GenericEntry MAGNUS_EFFECT_ACCEL_ENTRY = tab.add("Magnus Effect Accel", 0.9).getEntry();
+    public static double MAGNUS_EFFECT_ACCEL_SIM = 0.9;                               // Counteracts gravity on projectile
+    private static final GenericEntry MAGNUS_EFFECT_ACCEL_SIM_ENTRY = tab.add("Magnus Effect Accel Sim", 0.9).getEntry();
+    public static  double MAGNUS_EFFECT_ACCEL_SIM_STDDEV = 0.1;                // Standard deviation for simulation randomness
+    private static final GenericEntry MAGNUS_EFFECT_ACCEL_SIM_STDDEV_ENTRY = tab.add("Magnus Effect Accel Sim StdDev", 0.1).getEntry();
+
 
     /****************************************************************
      * Shooter Motor Configuration
@@ -419,7 +424,8 @@ public class Constants extends SubsystemBase{
     public void periodic(){
         // Magnus effect
         MAGNUS_EFFECT_ACCEL = MAGNUS_EFFECT_ACCEL_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL);
-
+        MAGNUS_EFFECT_ACCEL_SIM = MAGNUS_EFFECT_ACCEL_SIM_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM);
+        MAGNUS_EFFECT_ACCEL_SIM_STDDEV = MAGNUS_EFFECT_ACCEL_SIM_STDDEV_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM_STDDEV);
         // Feeder motor duty cycles
         FEEDER_DUTY_CYCLE        = FEEDER_DUTY_ENTRY.getDouble(FEEDER_DUTY_CYCLE);
         FEEDER_BELT_DUTY_CYCLE   = FEEDER_BELT_DUTY_ENTRY.getDouble(FEEDER_BELT_DUTY_CYCLE);

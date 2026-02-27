@@ -92,7 +92,7 @@ public class DriveCommand extends Command {
         // Deadzone filtering prevents motor noise from stick centering errors.
         double stickForward = -MathUtil.applyDeadband(this._driveController.getLeftY() * speedMultiplier, DEADZONE_LSTICK);
         double stickStrafe = -MathUtil.applyDeadband(this._driveController.getLeftX() * speedMultiplier, DEADZONE_LSTICK);
-        double stickOmega = -MathUtil.applyDeadband(this._driveController.getRightX() * speedMultiplier, DEADZONE_RSTICK);
+        double stickOmega = -MathUtil.applyDeadband(this._driveController.getRightX() * speedMultiplier*.75, DEADZONE_RSTICK);
 
         // Apply joystick curve exponents to enable fine control near center and sharp response at extremes.
         // Math.pow(|value|, exponent) raises magnitude to a power, then Math.signum restores the sign.

@@ -74,11 +74,24 @@ public class shooterMotors extends SubsystemBase {
     private Supplier<Double> distanceToTargetSupplier;
     private Supplier<Double> pitchSupplier;
     private boolean pitchSupplierExists = false;
+    private boolean cameras_paused = false;
 
     private final InterpolatingDoubleTreeMap ballVelocityToFlywheel = new InterpolatingDoubleTreeMap();
     private final InterpolatingDoubleTreeMap flywheelToBallVelocity = new InterpolatingDoubleTreeMap();
 
-    
+    private static final double HOOD_MAX_POSITION = 0.475; // percent servo travel to max hood position
+    private static final double HOOD_MIN_POSITION = 0.0; // percent servo travel to min hood position
+
+    private static final int MAX_SERVO_US = 2000; // microseconds - servo hardware max
+    private static final int MIN_SERVO_US = 1000; // microseconds - servo hardware min
+    private static final int SERVO_RANGE_US = MAX_SERVO_US - MIN_SERVO_US; // 1000 us
+
+    // Map hood position limits to PWM microseconds for setBoundsMicroseconds()
+    // setBoundsMicroseconds(max, deadbandMax, center, deadbandMin, min)
+    // After calling this, set(0.0) → min and set(1.0) → max
+    private static final int HOOD_MAX_US = MIN_SERVO_US + (int)(SERVO_RANGE_US * HOOD_MAX_POSITION); // 1475 us
+    private static final int HOOD_MIN_US = MIN_SERVO_US + (int)(SERVO_RANGE_US * HOOD_MIN_POSITION); // 1200 us
+    private static final int HOOD_CENTER_US = (HOOD_MAX_US + HOOD_MIN_US) / 2;                       // 1337 us
 
     public shooterMotors(){
         setupInterpolationMap();
@@ -208,9 +221,13 @@ public class shooterMotors extends SubsystemBase {
          * Hood Servo (PWM)
          *****************************************************************/
         HoodServo = new Servo(0); // Change 0 to your desired PWM port
-        HoodServo.set(hoodPosition); // Set initial position to middle (0.0-1.0)
-        
+        HoodServo.setBoundsMicroseconds(HOOD_MAX_US, HOOD_CENTER_US, HOOD_CENTER_US, HOOD_CENTER_US, HOOD_MIN_US);
+
+
         HoodServo2 = new Servo(1); // Change 1 to your desired PWM port for second servo
+        HoodServo2.setBoundsMicroseconds(HOOD_MAX_US, HOOD_CENTER_US, HOOD_CENTER_US, HOOD_CENTER_US, HOOD_MIN_US);
+                
+        HoodServo.set(hoodPosition); // Set initial position to middle (0.0-1.0)
         HoodServo2.set(hoodPosition); // Set initial position to middle (0.0-1.0)
 
         /****************************************************************
@@ -236,9 +253,12 @@ public class shooterMotors extends SubsystemBase {
         if (!FlywheelSparkInitialized){
             return;
         }
-        // double MPS = ShooterMotorMPS.getDouble(17.0);
-        double MPS = getOptimalFlywheelSpeed();
-        
+        double MPS;
+        if(cameras_paused){
+            MPS = ShooterMotorMPS.getDouble(17.0);
+        }else{
+            MPS = getOptimalFlywheelSpeed();
+        }
         FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kVelocity);
         
     }
@@ -363,6 +383,16 @@ public class shooterMotors extends SubsystemBase {
             return HoodServo.get();
         }
         return 0.0;
+    }
+    public void setCameraUpdatesPaused(boolean paused){
+        // If there were camera updates in this subsystem, we would pause them here
+        this.cameras_paused = paused;
+        if(cameras_paused){
+            ShooterMotorMPS.setDouble(17.0);
+            hoodPosition = 0.475;
+            HoodServo.set(hoodPosition);
+            HoodServo2.set(hoodPosition);
+        }
     }
     
     @Override

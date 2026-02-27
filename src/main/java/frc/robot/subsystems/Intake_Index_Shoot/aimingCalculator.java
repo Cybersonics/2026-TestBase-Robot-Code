@@ -588,10 +588,11 @@ public class aimingCalculator extends SubsystemBase {
             // Update each simulated projectile position based on velocity
             for(int i =0; i < num_balls_vis; i++){
                 // Apply gravity to velocity
+                double backspin_accounting = random.nextGaussian(Constants.MAGNUS_EFFECT_ACCEL_SIM,Constants.MAGNUS_EFFECT_ACCEL_SIM_STDDEV);
                 trajectoryvis_prime[i] = new Translation3d(
                     trajectoryvis_prime[i].getX(), 
                     trajectoryvis_prime[i].getY(), 
-                    trajectoryvis_prime[i].getZ() - (9.81 -Constants.MAGNUS_EFFECT_ACCEL)* (currentTime - lastTimeSolved)
+                    trajectoryvis_prime[i].getZ() - (9.81 -backspin_accounting)* (currentTime - lastTimeSolved)
                 );
                 // Update position
                 trajectoryvis[i] = trajectoryvis[i].plus(trajectoryvis_prime[i].times(currentTime - lastTimeSolved));
