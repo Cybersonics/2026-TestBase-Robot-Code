@@ -55,6 +55,7 @@ public class shooterMotors extends SubsystemBase {
     private Servo HoodServo;
     private Servo HoodServo2;
     private double hoodPosition = 0.2; // Start with hood in middle position (0.0-1.0)
+    private double LasthoodPosition = 0.2; // Start with hood in middle position (0.0-1.0)
     private boolean FlywheelSparkInitialized = true;
     private RelativeEncoder FlywheelEncoder;
     private final SparkClosedLoopController FlywheelPIClosedLoopController;
@@ -374,5 +375,6 @@ public class shooterMotors extends SubsystemBase {
         HoodServo2.set(hoodPosition); // Second servo follows the first
         dashboardPitchreadout.setDouble(HoodServo.get());
         dashboardPitchSetreadout.setDouble(hoodPosition);
+        LasthoodPosition = HoodServo;
     }
 }
