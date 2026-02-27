@@ -99,11 +99,11 @@ public class IntakeMotor extends SubsystemBase {
         // Hardware-enforced soft limits — the SparkFlex will cut motor output
         // if the encoder position goes beyond these values, regardless of what
         // your code commands. Runs on the controller's 1kHz loop.
-        intakePickupConfig.softLimit
-            .forwardSoftLimitEnabled(true)
-            .forwardSoftLimit(Constants.INTAKE_ARM_MAX_DEG)
-            .reverseSoftLimitEnabled(true)
-            .reverseSoftLimit(Constants.INTAKE_ARM_MIN_DEG);
+        // intakePickupConfig.softLimit
+        //     .forwardSoftLimitEnabled(true)
+        //     .forwardSoftLimit(Constants.INTAKE_ARM_MAX_DEG)
+        //     .reverseSoftLimitEnabled(true)
+        //     .reverseSoftLimit(Constants.INTAKE_ARM_MIN_DEG);
 
         // Instantiate pickup motor
         try {
