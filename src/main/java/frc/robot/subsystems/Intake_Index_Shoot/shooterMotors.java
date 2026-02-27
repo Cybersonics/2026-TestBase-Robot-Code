@@ -235,8 +235,8 @@ public class shooterMotors extends SubsystemBase {
         if (!FlywheelSparkInitialized){
             return;
         }
-        // double MPS = ShooterMotorMPS.getDouble(17.0);
-        double MPS = getOptimalFlywheelSpeed();
+        double MPS = ShooterMotorMPS.getDouble(17.0);
+        // double MPS = getOptimalFlywheelSpeed();
         
         FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kVelocity);
         
