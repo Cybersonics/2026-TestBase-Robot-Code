@@ -375,6 +375,6 @@ public class shooterMotors extends SubsystemBase {
         HoodServo2.set(hoodPosition); // Second servo follows the first
         dashboardPitchreadout.setDouble(HoodServo.get());
         dashboardPitchSetreadout.setDouble(hoodPosition);
-        LasthoodPosition = HoodServo;
+        LasthoodPosition = hoodPosition;
     }
 }
