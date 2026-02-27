@@ -369,10 +369,12 @@ public class shooterMotors extends SubsystemBase {
         }else{
             pitch = dashboardPitchSupplier.getDouble(0);
         }
+        if(hoodPosition != LasthoodPosition){
         // set fingers to the correct pitch, will need another nonlinear interpolation map
         // This method will be called once per scheduler run
-        HoodServo.set(hoodPosition);
-        HoodServo2.set(hoodPosition); // Second servo follows the first
+            HoodServo.set(hoodPosition);
+            HoodServo2.set(hoodPosition); // Second servo follows the first
+        }
         dashboardPitchreadout.setDouble(HoodServo.get());
         dashboardPitchSetreadout.setDouble(hoodPosition);
         LasthoodPosition = hoodPosition;
