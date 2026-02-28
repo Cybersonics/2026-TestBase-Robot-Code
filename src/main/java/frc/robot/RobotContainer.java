@@ -155,7 +155,7 @@ public class RobotContainer {
         //         _drive::addVisionMeasurement,_drive::getPose));
         
         if(_cameras.size() == 0){
-            cameras_paused = true; // If no cameras are configured, set paused to true to avoid null pointer exceptions
+            pauseCamera(); // If no cameras are configured, set paused to true to avoid null pointer exceptions
         }else{
             boolean atLeastOneConfigured = false;
             for (var camera : _cameras) {
@@ -165,7 +165,7 @@ public class RobotContainer {
                 }
             }
             if(!atLeastOneConfigured){
-                cameras_paused = true; // If no cameras are configured, set paused to true to avoid null pointer exceptions
+                pauseCamera(); // If no cameras are configured, set paused to true to avoid null pointer exceptions
             }
         }
          /****************************************************************
@@ -391,6 +391,14 @@ public class RobotContainer {
         }
         _aiming_subsystem.setCameraUpdatesPaused(this.cameras_paused);
         _shooterMotors.setCameraUpdatesPaused(this.cameras_paused);
+    }
+    private void pauseCamera() {
+        this.cameras_paused = true;
+        for (var camera : _cameras) {
+            camera.pause_periodic(true);
+        }
+        _aiming_subsystem.setCameraUpdatesPaused(true);
+        _shooterMotors.setCameraUpdatesPaused(true);
     }
 
     /****************************************************************
