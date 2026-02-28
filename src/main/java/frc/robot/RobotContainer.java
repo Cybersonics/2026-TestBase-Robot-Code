@@ -154,7 +154,20 @@ public class RobotContainer {
         //         Constants.CameraConstants.CAMERA2.getRobotToCamera(),
         //         _drive::addVisionMeasurement,_drive::getPose));
         
-        
+        if(_cameras.size() == 0){
+            cameras_paused = true; // If no cameras are configured, set paused to true to avoid null pointer exceptions
+        }else{
+            boolean atLeastOneConfigured = false;
+            for (var camera : _cameras) {
+                if(camera.isConfigured()){
+                    atLeastOneConfigured = true;
+                    break;
+                }
+            }
+            if(!atLeastOneConfigured){
+                cameras_paused = true; // If no cameras are configured, set paused to true to avoid null pointer exceptions
+            }
+        }
          /****************************************************************
          * Initialize Field Visualization
          *****************************************************************/
