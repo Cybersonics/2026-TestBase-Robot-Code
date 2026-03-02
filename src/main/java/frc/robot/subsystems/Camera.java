@@ -299,6 +299,9 @@ public class Camera extends SubsystemBase {
         }
 
     }
+    public Boolean isConfigured(){
+        return camera.isConnected();
+    }
     // Cache for AprilTag field poses during estimation calculations
     private Optional<Pose3d> tagPose;
     
@@ -377,4 +380,5 @@ public class Camera extends SubsystemBase {
     public static interface EstimateConsumer {
         public void accept(Pose2d pose, double timestamp, Matrix<N3, N1> estimationStdDevs);
     }
+    
 }
