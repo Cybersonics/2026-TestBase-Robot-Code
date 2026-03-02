@@ -700,22 +700,7 @@ Two Xbox controllers are used: **Driver** (port 0) and **Operator** (port 1).
 
 ### Driver Controller (Port 0)
 
-```
-          ┌─────────────────────────────────────────────────────────┐
-          │                   XBOX CONTROLLER                       │
-          │                                                         │
-          │    [LB] Turbo (100%)          [RB] Precision (25%)      │
-          │    [LT] Field-Centric Toggle  [RT] Slow for Aiming(40%)│
-          │                                                         │
-          │      ┌───┐                      ┌───┐                  │
-          │      │ L │ Drive               │ R │ Rotation          │
-          │      │Joy│ Forward/Strafe      │Joy│ Yaw               │
-          │      └───┘                      └───┘                  │
-          │                                                         │
-          │    [B] Reset Pose Rotation                              │
-          │    [Start] Toggle Camera Updates                        │
-          └─────────────────────────────────────────────────────────┘
-```
+![Driver Controller](driver-Controller.png)
 
 | Input | Action | Source |
 |---|---|---|
@@ -748,22 +733,7 @@ Two Xbox controllers are used: **Driver** (port 0) and **Operator** (port 1).
 
 ### Operator Controller (Port 1)
 
-```
-          ┌─────────────────────────────────────────────────────────┐
-          │                   XBOX CONTROLLER                       │
-          │                                                         │
-          │    [LB] Intake On             [RB]                      │
-          │    [LT] Flywheel Spin-Up      [RT] Feeder Fire          │
-          │                                                         │
-          │      ┌───┐                      ┌───┐                  │
-          │      │ L │ Intake Arm          │ R │ Aiming Offset     │
-          │      │Joy│ Raise/Lower         │Joy│ X/Y Target Nudge  │
-          │      └───┘                      └───┘                  │
-          │                                                         │
-          │         D-Pad Left: Hood ▲ Raise                       │
-          │         D-Pad Right: Hood ▼ Lower                      │
-          └─────────────────────────────────────────────────────────┘
-```
+![Operator Controller](operator-Controller.png)
 
 | Input | Action | Source |
 |---|---|---|
