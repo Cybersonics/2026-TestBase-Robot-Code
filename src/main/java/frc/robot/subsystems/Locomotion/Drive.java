@@ -224,10 +224,10 @@ public class Drive extends SubsystemBase {
     
     // Gyro sensor for rotation measurement
     private Gyro _gyro;
-    // Supplier for shooter solver yaw requirement
-    private Supplier<Double> ShooterSolverYawSupplier;
-    // Supplier for shooter solver solution validity
-    private Supplier<Boolean> AutoAimRequestedFlag;
+    // Supplier for shooter solver yaw requirement (safe default: 0 rad until linked)
+    private Supplier<Double> ShooterSolverYawSupplier = () -> 0.0;
+    // Supplier for shooter solver solution validity (safe default: no auto-aim until linked)
+    private Supplier<Boolean> AutoAimRequestedFlag = () -> false;
     // Flag indicating shooter solver is providing valid commands
     private boolean _driveCorrect = false;
 
@@ -683,6 +683,14 @@ public class Drive extends SubsystemBase {
         states[3] = backRight.getState();
         return states;
     }
+
+    /****************************************************************
+     * Swerve module accessors for CAN health monitoring
+     *****************************************************************/
+    public SwerveModule getSwerveFL() { return frontLeft; }
+    public SwerveModule getSwerveFR() { return frontRight; }
+    public SwerveModule getSwerveBL() { return backLeft; }
+    public SwerveModule getSwerveBR() { return backRight; }
 
     private boolean isCoastMode = false;
 

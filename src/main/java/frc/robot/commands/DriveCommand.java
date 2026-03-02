@@ -77,8 +77,8 @@ public class DriveCommand extends Command {
         // - Neither: 60% speed (default)
         double speedMultiplier;
         if (_leftBumper.getAsBoolean()) {
-            // speedMultiplier = 1.0;
-            speedMultiplier = 0.60;
+            speedMultiplier = 1.0;
+            // speedMultiplier = 0.60;
         } else if (this._driveController.rightTrigger().getAsBoolean()) { // slow down for shooting
             speedMultiplier = 0.4;
         } else if (_rightBumper.getAsBoolean()) {
@@ -113,7 +113,7 @@ public class DriveCommand extends Command {
             
             // Adjust for alliance color: Red alliance rotates field coordinates 180° for consistency
             var alliance = DriverStation.getAlliance();
-            if (alliance.get() == DriverStation.Alliance.Red) {
+            if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
                 FieldVelocity = FieldVelocity.rotateBy(Rotation2d.fromDegrees(180));
             }
             

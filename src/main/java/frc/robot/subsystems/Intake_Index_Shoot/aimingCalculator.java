@@ -249,6 +249,7 @@ public class aimingCalculator extends SubsystemBase {
     private double SSRequiredAngleRobotrel = 0;
     private double solve_time = 0;
     private GenericEntry simulatedV0NoiseSTD;
+    private GenericEntry simulatedThetaNoiseSTD;
 
     // Internal class representing a projectile trajectory solution
     private static class Trajectory {
@@ -344,7 +345,8 @@ public class aimingCalculator extends SubsystemBase {
         aimingLayout.addDouble("Required Pitch", (()->Math.toDegrees(_best_solution.requiredShooterPitchRad)));
         aimingLayout.addDouble("Time of Flight", (()->_best_solution.timeOfFlight));
         aimingLayout.addDouble("Solve Time (ms)", ()->this.solve_time);
-        simulatedV0NoiseSTD = tuningTab.add("Sim MuzzleV0 STD", 0.00002).getEntry();
+        simulatedV0NoiseSTD = tuningTab.add("Sim MuzzleV0 STD", 0.075).getEntry();
+        simulatedThetaNoiseSTD = tuningTab.add("Sim MuzzleTheta STD", 0.0325).getEntry();
         
     }
     
@@ -494,7 +496,7 @@ public class aimingCalculator extends SubsystemBase {
                     shooterVelocityCheck.getY()*randomVelocityNoise,
                     shooterVelocityCheck.getZ()*randomVelocityNoise
                 );
-                randomVelocityNoise = random.nextGaussian(1,simulatedV0NoiseSTD.getDouble(.000001));
+                randomVelocityNoise = random.nextGaussian(1,simulatedThetaNoiseSTD.getDouble(.000001));
                 // Add second trajectory for dual shooter visualization
                 trajectoryvis[ball_index+1] = new Translation3d(shooterPoseWorld.getX(), shooterPoseWorld.getY()+Units.inchesToMeters(3), shooterPoseWorld.getZ());
                 trajectoryvis_prime[ball_index+1] = new Translation3d(

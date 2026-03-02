@@ -32,6 +32,11 @@ public class PigeonGyro extends SubsystemBase implements Gyro {
         return instance;
     }
 
+    /** @return the underlying Pigeon2 hardware instance for health monitoring. */
+    public static Pigeon2 getPigeon() {
+        return pigeon;
+    }
+
     @Override
     public double getGyroHeading() {
         double heading = pigeon.getYaw().getValueAsDouble();

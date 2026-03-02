@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
@@ -23,6 +24,7 @@ public class shooterAimingSubsystem {
     *****************************************************************/
     private aimingCalculator _aiming_calculator;
     private Pose3d targetPose = Constants.HopperPose;   
+    private Transform3d targetPoseOffset = new Transform3d(new Translation3d(0,0,0), new Rotation3d(0,0,0)); // can be used to adjust target pose based on distance to target or other factors. Currently set to 0 for no adjustment.
     /****************************************************************
      * Supplier definitions
     *****************************************************************/
@@ -35,7 +37,7 @@ public class shooterAimingSubsystem {
      *  Backup Pose Definitions 
     ****************************************************************/
    // TODO: get backup poses working
-    private Pose2d BackupPoses[] = {new Pose2d(), new Pose2d(), new Pose2d()};
+    private Pose2d BackupPoses[] = {new Pose2d(4,0.718, new Rotation2d()), new Pose2d(4,7.4, new Rotation2d()), new Pose2d(1.8,4, new Rotation2d())}; // backup poses to use if pose prediction is faulted. currently set to 3 random poses on the field, but should be set to specific poses that are useful for shooting based on where the robot is on the field.
     public int backupPoseIndex = 0;
 
     /****************************************************************
@@ -95,7 +97,7 @@ public class shooterAimingSubsystem {
      * Supplier for target pose
     *****************************************************************/
     private Pose3d targetPoseSup(){
-        return this.targetPose;
+        return this.targetPose.plus(targetPoseOffset);
     }
     public double distanceToTarget(){
         Pose2d currentPose = robotPoseSupplier.get();
@@ -197,6 +199,16 @@ public class shooterAimingSubsystem {
     }
     public double getShooterRequiredPitchRad(){
         return _aiming_calculator.getShooterRequiredPitchRad();
+    }
+    public void setTargetPoseOffset(double xOffset, double yOffset){
+        this.targetPoseOffset = new Transform3d(new Translation3d(xOffset, yOffset, 0), new Rotation3d(0,0,0));
+    }
+    public void incrementBackupPoseIndex(boolean down){
+        if(down){
+            backupPoseIndex = (backupPoseIndex - 1 + BackupPoses.length) % BackupPoses.length;
+        }else{
+            backupPoseIndex = (backupPoseIndex + 1) % BackupPoses.length;
+        }
     }
     
 }

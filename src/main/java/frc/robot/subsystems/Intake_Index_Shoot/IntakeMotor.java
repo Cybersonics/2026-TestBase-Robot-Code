@@ -33,7 +33,8 @@ public class IntakeMotor extends SubsystemBase {
 
     private SparkFlex IntakePickup;
     private SparkFlexConfig intakePickupConfig;
-    private AbsoluteEncoder intakePickupEncoder;
+    private AbsoluteEncoder intakePickupAbsEncoder;
+    private RelativeEncoder intakePickupRelEncoder;
     private boolean IntakeSparkInitialized = true;
 
     private ShuffleboardTab compTab = Shuffleboard.getTab("Competition");
@@ -90,15 +91,18 @@ public class IntakeMotor extends SubsystemBase {
         intakePickupConfig.inverted(false);
 
         // Absolute encoder — on the output shaft, reads arm position directly.
-        // No gear ratio needed. Convert from rotations (0-1) to degrees (0-360).
+        // Used ONLY to seed the relative encoder on startup.
         intakePickupConfig.absoluteEncoder.positionConversionFactor(Constants.INTAKE_ARM_ENCODER_POS_FACTOR);
         intakePickupConfig.absoluteEncoder.velocityConversionFactor(Constants.INTAKE_ARM_ENCODER_VEL_FACTOR);
         intakePickupConfig.absoluteEncoder.inverted(false);
         intakePickupConfig.absoluteEncoder.zeroCentered(true);
 
-        // Hardware-enforced soft limits — the SparkFlex will cut motor output
-        // if the encoder position goes beyond these values, regardless of what
-        // your code commands. Runs on the controller's 1kHz loop.
+        // Relative (internal) encoder — doesn't wrap, safe for soft limits.
+        // Conversion factors: motor rotations → output degrees.
+        intakePickupConfig.encoder.positionConversionFactor(Constants.INTAKE_ARM_REL_POS_FACTOR);
+        intakePickupConfig.encoder.velocityConversionFactor(Constants.INTAKE_ARM_REL_VEL_FACTOR);
+
+        // Soft limits use the primary (relative) encoder so they never see a wrap.
         intakePickupConfig.softLimit
             .forwardSoftLimitEnabled(true)
             .forwardSoftLimit(Constants.INTAKE_ARM_MAX_DEG)
@@ -113,9 +117,16 @@ public class IntakeMotor extends SubsystemBase {
             e.printStackTrace();
         }
 
-        // Apply config & get encoder
+        // Apply config & get encoders
         IntakePickup.configure(intakePickupConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        intakePickupEncoder = IntakePickup.getAbsoluteEncoder();
+        intakePickupAbsEncoder = IntakePickup.getAbsoluteEncoder();
+        intakePickupRelEncoder = IntakePickup.getEncoder();
+
+        // Seed the relative encoder from the absolute encoder so the
+        // relative encoder starts at the true arm position.  From here on
+        // the relative encoder tracks continuously (no wrap), which keeps
+        // the soft limits happy.
+        intakePickupRelEncoder.setPosition(intakePickupAbsEncoder.getPosition());
 
         /****************************************************************
          * Shuffleboard Telemetry
@@ -136,7 +147,6 @@ public class IntakeMotor extends SubsystemBase {
         }
         Intake.set(0.0);
     }
-    // TODO: DANGER DANGER We need to tune these and set the zero on the absolute encoder before use. make sure direction is correct
     public void liftIntake(){
         if (!IntakeSparkInitialized){
             return;
@@ -173,14 +183,28 @@ public class IntakeMotor extends SubsystemBase {
      * SysId reads position and velocity to fit the arm model.
      */
     public AbsoluteEncoder getIntakePickupEncoder() {
-        return intakePickupEncoder;
+        return intakePickupAbsEncoder;
     }
+
+    /**
+     * Returns the IntakePickup relative encoder (seeded from absolute).
+     * Use this for position tracking and soft-limit feedback.
+     */
+    public RelativeEncoder getIntakePickupRelEncoder() {
+        return intakePickupRelEncoder;
+    }
+
+    /****************************************************************
+     * CAN device accessors for health monitoring
+     *****************************************************************/
+    public SparkFlex getIntakeLeadMotor()     { return Intake; }
+    public SparkFlex getIntakeFollowerMotor()  { return IntakeFollower; }
 
     
     @Override
     public void periodic() {
         // This method will be called once per scheduler run
-        IntakeEncoderPosition.setDouble(intakePickupEncoder.getPosition());
+        IntakeEncoderPosition.setDouble(intakePickupRelEncoder.getPosition());
     }
 
 }

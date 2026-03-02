@@ -15,8 +15,9 @@
 6. [Utility / Non-Subsystem Classes](#utility--non-subsystem-classes)
 7. [Periodic Methods](#periodic-methods)
 8. [Shuffleboard / Dashboard Tabs](#shuffleboard--dashboard-tabs)
-9. [Connection Map — Objects, Suppliers, Consumers & Callbacks](#connection-map)
-10. [Data Flow Diagrams](#data-flow-diagrams)
+9. [Controller Mappings](#controller-mappings)
+10. [Connection Map — Objects, Suppliers, Consumers & Callbacks](#connection-map)
+11. [Data Flow Diagrams](#data-flow-diagrams)
 
 ---
 
@@ -687,6 +688,115 @@ All action bindings use `whileTrue()` + `StartEndCommand` or `RunCommand` to ens
 | `"ChangeTargetHopper"` | `shooterAimingSubsystem.change_target(HopperPose)` |
 | `"ChangeTargetNearFieldLeft"` | `shooterAimingSubsystem.change_target(nearfieldLeftPose)` |
 | `"ChangeTargetNearFieldRight"` | `shooterAimingSubsystem.change_target(nearfieldRightPose)` |
+
+---
+
+## Controller Mappings
+
+Two Xbox controllers are used: **Driver** (port 0) and **Operator** (port 1).
+
+> Configured in `RobotContainer.configureBindings()` and `DriveCommand`.
+> Set `Constants.SYSID_MODE = true` to swap to SysId bindings instead.
+
+### Driver Controller (Port 0)
+
+```
+          ┌─────────────────────────────────────────────────────────┐
+          │                   XBOX CONTROLLER                       │
+          │                                                         │
+          │    [LB] Turbo (100%)          [RB] Precision (25%)      │
+          │    [LT] Field-Centric Toggle  [RT] Slow for Aiming(40%)│
+          │                                                         │
+          │      ┌───┐                      ┌───┐                  │
+          │      │ L │ Drive               │ R │ Rotation          │
+          │      │Joy│ Forward/Strafe      │Joy│ Yaw               │
+          │      └───┘                      └───┘                  │
+          │                                                         │
+          │    [B] Reset Pose Rotation                              │
+          │    [Start] Toggle Camera Updates                        │
+          └─────────────────────────────────────────────────────────┘
+```
+
+| Input | Action | Source |
+|---|---|---|
+| **Left Stick Y** | Drive forward / backward | `DriveCommand.execute()` |
+| **Left Stick X** | Drive strafe left / right | `DriveCommand.execute()` |
+| **Right Stick X** | Rotate (yaw), max 720°/s | `DriveCommand.execute()` |
+| **Left Trigger** | Hold for field-centric driving (default is robot-centric) | `DriveCommand.execute()` |
+| **Left Bumper** | Hold for turbo mode (100% speed) | `DriveCommand.execute()` |
+| **Right Trigger** | Hold for aiming speed (40% speed) | `DriveCommand.execute()` |
+| **Right Bumper** | Hold for precision mode (25% speed) | `DriveCommand.execute()` |
+| **B** | Reset pose rotation (re-zero field-centric heading) | `RobotContainer.configureBindings()` |
+| **Start** | Toggle camera pose updates on/off | `RobotContainer.configureBindings()` |
+| **Right Trigger** (also) | Hold to enable shooter aiming | `RobotContainer.configureBindings()` |
+
+#### Speed Modes (Priority Order)
+
+| Condition | Speed Multiplier |
+|---|---|
+| Left Bumper held | **100%** (turbo) |
+| Right Trigger held | **40%** (aiming) |
+| Right Bumper held | **25%** (precision) |
+| None | **60%** (default) |
+
+#### Drive Mode
+
+| Mode | Behavior |
+|---|---|
+| **Robot-Centric** (default) | Forward = direction robot faces |
+| **Field-Centric** (Left Trigger held) | Forward = always toward far wall; auto-rotated for Red alliance |
+
+### Operator Controller (Port 1)
+
+```
+          ┌─────────────────────────────────────────────────────────┐
+          │                   XBOX CONTROLLER                       │
+          │                                                         │
+          │    [LB] Intake On             [RB]                      │
+          │    [LT] Flywheel Spin-Up      [RT] Feeder Fire          │
+          │                                                         │
+          │      ┌───┐                      ┌───┐                  │
+          │      │ L │ Intake Arm          │ R │ Aiming Offset     │
+          │      │Joy│ Raise/Lower         │Joy│ X/Y Target Nudge  │
+          │      └───┘                      └───┘                  │
+          │                                                         │
+          │         D-Pad Left: Hood ▲ Raise                       │
+          │         D-Pad Right: Hood ▼ Lower                      │
+          └─────────────────────────────────────────────────────────┘
+```
+
+| Input | Action | Source |
+|---|---|---|
+| **Left Trigger** | Hold to spin up flywheel (continuous speed updates) | `RobotContainer.configureBindings()` |
+| **Right Trigger** | Hold to run feeder (fire note) | `RobotContainer.configureBindings()` |
+| **Left Bumper** | Hold to run intake roller | `RobotContainer.configureBindings()` |
+| **Left Stick X** (> 0.5) | Hold to lower intake arm | `RobotContainer.configureBindings()` |
+| **Left Stick X** (< −0.5) | Hold to raise intake arm | `RobotContainer.configureBindings()` |
+| **Right Stick Y** | Aiming target X offset (forward/back nudge, deadband ±0.1) | `RobotContainer.configureBindings()` |
+| **Right Stick X** | Aiming target Y offset (left/right nudge, deadband ±0.1) | `RobotContainer.configureBindings()` |
+| **D-Pad Left** | Hold to raise hood (servo +0.001/cycle) | `RobotContainer.configureBindings()` |
+| **D-Pad Right** | Hold to lower hood (servo −0.001/cycle) | `RobotContainer.configureBindings()` |
+
+### SysId Mode Bindings (Driver Controller — `SYSID_MODE = true`)
+
+> ⚠️ **Never active during competition** — blocked when FMS is attached.
+
+| Input | Action |
+|---|---|
+| **D-Pad Up** | Flywheel quasistatic forward |
+| **D-Pad Down** | Flywheel quasistatic reverse |
+| **D-Pad Right** | Flywheel dynamic forward |
+| **D-Pad Left** | Flywheel dynamic reverse |
+
+### PathPlanner Named Commands (Autonomous)
+
+| Command Name | Action |
+|---|---|
+| `"ShootAtTarget"` | Enable shooter aiming |
+| `"StopShoot"` | Disable shooter aiming |
+| `"ChangeTargetHopper"` | Aim at hopper |
+| `"ChangeTargetNearFieldLeft"` | Aim at near-field left |
+| `"ChangeTargetNearFieldRight"` | Aim at near-field right |
 
 ---
 

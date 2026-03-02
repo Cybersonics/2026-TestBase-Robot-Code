@@ -108,6 +108,7 @@ import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.function.Supplier;
 import java.util.List;
@@ -139,6 +140,8 @@ public class Camera extends SubsystemBase {
     private Transform3d robotToCam;
     // Flag to pause periodic vision updates
     private boolean periodic_paused = false;
+    // Timestamp of the last frame that contained at least one AprilTag target
+    private double lastTargetTimestamp = 0.0;
     // Supplier for current robot pose to validate vision estimates
     private Supplier<Pose2d> robotPoseGetter;
     private StructArrayPublisher<Translation3d> newTransformPublisher;
@@ -170,13 +173,6 @@ public class Camera extends SubsystemBase {
         System.out.println("out of cam");
     }
 
-    public static Camera getInstance(String cameraName, Transform3d robotToCam, EstimateConsumer estConsumer,Supplier<Pose2d> robotPoseGetter) {
-        // Create singleton instance on first call
-        if (instance == null) {
-            instance = new Camera(cameraName, robotToCam, estConsumer,robotPoseGetter);
-        }
-        return instance;
-    }
 
     // Check if camera has new pipeline results to process
     public boolean hasNewFrame() {
@@ -205,6 +201,8 @@ public class Camera extends SubsystemBase {
                 // System.out.println("camera_periodic");
                 continue;
             }
+            // Record the time we last saw a frame with targets
+            lastTargetTimestamp = Timer.getFPGATimestamp();
             // Skip frames without multi-tag detection results
             if(change.multitagResult.isPresent()){
                 visionEst = photonPoseEstimator.estimateCoprocMultiTagPose(change);
@@ -363,6 +361,15 @@ public class Camera extends SubsystemBase {
     // Retrieve the current pose estimation confidence level
     public Matrix<N3, N1> getEstimationStdDevs() {
         return curStdDevs;
+    }
+
+    /**
+     * Returns the FPGA timestamp of the last camera frame that contained
+     * at least one AprilTag target. Returns 0.0 if no targets have ever
+     * been seen (e.g. camera never connected).
+     */
+    public double getLastTargetTimestamp() {
+        return lastTargetTimestamp;
     }
 
     // Functional interface for sending pose updates to the drive subsystem

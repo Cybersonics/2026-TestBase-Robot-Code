@@ -350,6 +350,12 @@ public class SwerveModule extends SubsystemBase {
         return driveMotor.configAccessor.getIdleMode();
     }
 
+    /****************************************************************
+     * CAN device accessors for health monitoring
+     *****************************************************************/
+    public SparkFlex getDriveMotor() { return driveMotor; }
+    public SparkFlex getSteerMotor() { return steerMotor; }
+
     @Override
     public void periodic() {
         // This method will be called once per scheduler run

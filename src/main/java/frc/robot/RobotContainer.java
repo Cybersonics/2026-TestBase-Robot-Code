@@ -14,6 +14,8 @@ import frc.robot.subsystems.Intake_Index_Shoot.IntakeMotor;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterAimingSubsystem;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterMotors;
 import frc.robot.subsystems.Locomotion.Drive;
+import frc.robot.subsystems.Locomotion.SwerveModule;
+import frc.robot.subsystems.utilities.CANHealthMonitor;
 import frc.robot.commands.DriveCommand;
 import frc.robot.commands.GeneticPP_PIDTuning;
 
@@ -42,6 +44,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
 // import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
@@ -86,12 +89,32 @@ public class RobotContainer {
     public static List<Camera> _cameras = new ArrayList<>();
     private boolean cameras_paused = false;
 
+    /****************************************************************
+     * Camera Health Monitoring
+     * If ALL cameras stop reporting targets for longer than
+     * CAMERA_STALE_TIMEOUT_SECONDS, auto-pause camera pose updates
+     * and vibrate both controllers to alert the drivers.
+     *****************************************************************/
+    private static final double CAMERA_STALE_TIMEOUT_SECONDS = 5.0;
+    private boolean cameraHealthFaulted = false;
+
+    /****************************************************************
+     * CAN Bus Health Monitoring
+     * Periodically polls every registered CAN device for faults.
+     * If any faults are detected, vibrates controllers and displays
+     * human-readable status on the Competition Shuffleboard tab.
+     *****************************************************************/
+    private CANHealthMonitor _canHealthMonitor;
+    private boolean shooterAimingLockedOut = false; // true when shooter CAN is dead
+    private boolean canHealthFaulted = false;       // true when ANY CAN device is faulted
+
     // Command/utility used for PID tuning in this project (flowerTest)
     public GeneticPP_PIDTuning PID_TUNING;
 
     // Operator input device(s)
     // Replace with CommandPS4Controller or CommandXboxController if you change controllers
     private final CommandXboxController driverController;
+    private final CommandXboxController operatorController;
 
     // Drive default command instance
     private static DriveCommand _driveCommand;
@@ -155,6 +178,47 @@ public class RobotContainer {
         //         _drive::addVisionMeasurement,_drive::getPose));
         
         
+        /****************************************************************
+         * Initialize CAN Health Monitor
+         * Register every CAN motor with a human-readable description
+         * so faults show the FUNCTION, not just a CAN ID number.
+         *****************************************************************/
+        _canHealthMonitor = new CANHealthMonitor();
+
+        // ── Swerve Drive (8 motors: 4 drive + 4 steer) ──────────
+        SwerveModule fl = _drive.getSwerveFL();
+        SwerveModule fr = _drive.getSwerveFR();
+        SwerveModule bl = _drive.getSwerveBL();
+        SwerveModule br = _drive.getSwerveBR();
+
+        _canHealthMonitor.register(fl.getDriveMotor(),  "Swerve FL", "Front-Left Drive (CAN "  + Constants.DriveConstants.FrontLeftDrive  + ")");
+        _canHealthMonitor.register(fl.getSteerMotor(),  "Swerve FL", "Front-Left Steer (CAN "  + Constants.DriveConstants.FrontLeftSteer  + ")");
+        _canHealthMonitor.register(fr.getDriveMotor(),  "Swerve FR", "Front-Right Drive (CAN " + Constants.DriveConstants.FrontRightDrive + ")");
+        _canHealthMonitor.register(fr.getSteerMotor(),  "Swerve FR", "Front-Right Steer (CAN " + Constants.DriveConstants.FrontRightSteer + ")");
+        _canHealthMonitor.register(bl.getDriveMotor(),  "Swerve BL", "Back-Left Drive (CAN "   + Constants.DriveConstants.BackLeftDrive   + ")");
+        _canHealthMonitor.register(bl.getSteerMotor(),  "Swerve BL", "Back-Left Steer (CAN "   + Constants.DriveConstants.BackLeftSteer   + ")");
+        _canHealthMonitor.register(br.getDriveMotor(),  "Swerve BR", "Back-Right Drive (CAN "  + Constants.DriveConstants.BackRightDrive  + ")");
+        _canHealthMonitor.register(br.getSteerMotor(),  "Swerve BR", "Back-Right Steer (CAN "  + Constants.DriveConstants.BackRightSteer  + ")");
+
+        // ── Shooter Flywheel (4 motors) ──────────────────────────
+        _canHealthMonitor.register(_shooterMotors.getMainFlywheelMotor(), "Shooter", "Flywheel Lead (CAN "       + Constants.SHOOTER_FLYWHEEL_CAN_ID1 + ")");
+        _canHealthMonitor.register(_shooterMotors.getFlywheelMotor2(),    "Shooter", "Flywheel Follower 2 (CAN " + Constants.SHOOTER_FLYWHEEL_CAN_ID2 + ")");
+        _canHealthMonitor.register(_shooterMotors.getFlywheelMotor3(),    "Shooter", "Flywheel Follower 3 (CAN " + Constants.SHOOTER_FLYWHEEL_CAN_ID3 + ")");
+        _canHealthMonitor.register(_shooterMotors.getFlywheelMotor4(),    "Shooter", "Flywheel Follower 4 (CAN " + Constants.SHOOTER_FLYWHEEL_CAN_ID4 + ")");
+
+        // ── Shooter Feeder / Belt / Roller ───────────────────────
+        _canHealthMonitor.register(_shooterMotors.getFeederMotor(),  "Shooter", "Feeder Motor (CAN "  + Constants.SHOOTER_FEEDER_CAN_ID1   + ")");
+        _canHealthMonitor.register(_shooterMotors.getFeederBelt(),   "Shooter", "Feeder Belt (CAN "   + Constants.SHOOTER_FEEDER_BELT_ID    + ")");
+        _canHealthMonitor.register(_shooterMotors.getFeederRoller(), "Shooter", "Feeder Roller (CAN " + Constants.SHOOTER_FEEDER_ROLLER_ID  + ")");
+
+        // ── Intake (3 motors) ────────────────────────────────────
+        _canHealthMonitor.register(_intake.getIntakeLeadMotor(),     "Intake", "Roller Lead (CAN "     + Constants.IntakeCANID         + ")");
+        _canHealthMonitor.register(_intake.getIntakeFollowerMotor(), "Intake", "Roller Follower (CAN " + Constants.IntakeFollowerCANID + ")");
+        _canHealthMonitor.register(_intake.getIntakePickupMotor(),   "Intake", "Pickup Arm (CAN "      + Constants.IntakePickupCANID   + ")");
+
+        // -- Gyro (CTRE Pigeon2) ----------------------------------------
+        _canHealthMonitor.register(PigeonGyro.getPigeon(), "Gyro", "Pigeon2 IMU (CAN " + Constants.DriveConstants.PigeonCANId + ")");
+
          /****************************************************************
          * Initialize Field Visualization
          *****************************************************************/
@@ -188,6 +252,7 @@ public class RobotContainer {
          * Initialize driver controller for manual input
          *****************************************************************/
         driverController = new CommandXboxController(OperatorConstants.DriveController);
+        operatorController = new CommandXboxController(OperatorConstants.OpController);
 
         /****************************************************************
          * Register named commands for PathPlanner auto routines
@@ -241,36 +306,46 @@ public class RobotContainer {
             () -> _aiming_subsystem.AllowAiming(false)
         ));
 
-        this.driverController.x().whileTrue(new RunCommand(
+        this.operatorController.leftTrigger().whileTrue(new RunCommand(
             () -> _shooterMotors.setFlywheelSpeed()  // runs every cycle (~20ms) to continuously update speed
         ).finallyDo(() -> _shooterMotors.stopFlywheel()));
 
-        this.driverController.y().whileTrue(new StartEndCommand(
+        this.operatorController.rightTrigger().whileTrue(new StartEndCommand(
             () -> _shooterMotors.setFeederSpeed(),
             () -> _shooterMotors.stopFeeder()
         ));
 
-        this.driverController.leftBumper().whileTrue(new StartEndCommand(
+        this.operatorController.leftBumper().whileTrue(new StartEndCommand(
             () -> _intake.setIntakeSpeed(),
             () -> _intake.stopIntake()
         ));
 
-        this.driverController.povDown().whileTrue(new RunCommand(
+        this.operatorController.axisGreaterThan(0, 0.5).whileTrue(new RunCommand(
                     () -> _intake.lowerIntake()  // runs every cycle (~20ms) to continuously update speed
                 ).finallyDo(() -> _intake.stopRaiseMotor()));
-        this.driverController.povUp().whileTrue(new RunCommand(
+        this.operatorController.axisLessThan(0, -0.5).whileTrue(new RunCommand(
                     () -> _intake.liftIntake()  // runs every cycle (~20ms) to continuously update speed
                 ).finallyDo(() -> _intake.stopRaiseMotor()));
 
 
-        this.driverController.povLeft().whileTrue(new RunCommand(
+        this.operatorController.povLeft().whileTrue(new RunCommand(
                 () -> _shooterMotors.raiseHood()  // runs every cycle (~20ms) to continuously update speed
             ));
-        this.driverController.povRight().whileTrue(new RunCommand(
+        this.operatorController.povRight().whileTrue(new RunCommand(
                 () -> _shooterMotors.lowerHood()  // runs every cycle (~20ms) to continuously update speed
             ));
 
-
+        // Right stick → aiming target pose offset (X = left stick axis 4, Y = left stick axis 5)
+        this.operatorController.axisGreaterThan(4, 0.1).or(this.operatorController.axisLessThan(4, -0.1))
+            .or(this.operatorController.axisGreaterThan(5, 0.1)).or(this.operatorController.axisLessThan(5, -0.1))
+            .whileTrue(new RunCommand(
+                () -> _aiming_subsystem.setTargetPoseOffset(
+                    -operatorController.getRightY(),  // forward/back on stick → X offset
+                    -operatorController.getRightX()   // left/right on stick → Y offset
+                )
+            ).finallyDo(() -> _aiming_subsystem.setTargetPoseOffset(0, 0)));
+        this.operatorController.povUp().onTrue(new InstantCommand(() -> _aiming_subsystem.incrementBackupPoseIndex(false)));
+        this.operatorController.povDown().onTrue(new InstantCommand(() -> _aiming_subsystem.incrementBackupPoseIndex(true)));
     }
     /****************************************************************
      * Configure SysId input device bindings.
@@ -378,6 +453,109 @@ public class RobotContainer {
         }
         _aiming_subsystem.setCameraUpdatesPaused(this.cameras_paused);
         _shooterMotors.setCameraUpdatesPaused(this.cameras_paused);
+    }
+    @SuppressWarnings("unused")
+    private void setCameraPoseUpdate(boolean paused) {
+        this.cameras_paused = paused;
+        // System.out.printf("Cameras paused = %b", this.cameras_paused);
+        for (var camera : _cameras) {
+            camera.pause_periodic(this.cameras_paused);
+        }
+        _aiming_subsystem.setCameraUpdatesPaused(this.cameras_paused);
+        _shooterMotors.setCameraUpdatesPaused(this.cameras_paused);
+    }
+
+    /****************************************************************
+     * Camera Health Check — call from Robot.robotPeriodic()
+     *
+     * Monitors all cameras for staleness.  If EVERY camera has gone
+     * longer than CAMERA_STALE_TIMEOUT_SECONDS without seeing an
+     * AprilTag target, we:
+     *   1. Auto-pause camera pose updates (same as driver toggle)
+     *   2. Vibrate both controllers so drivers know vision is down
+     *
+     * Once any camera starts producing targets again the fault
+     * clears, rumble stops, and camera updates resume automatically.
+     *****************************************************************/
+    public void checkCameraHealth() {
+        // Nothing to monitor if no cameras are configured
+        if (_cameras.isEmpty()) {
+            return;
+        }
+
+        double now = Timer.getFPGATimestamp();
+        boolean allStale = true;
+
+        for (var camera : _cameras) {
+            double lastSeen = camera.getLastTargetTimestamp();
+            // A timestamp of 0 means the camera has NEVER seen a target
+            if (lastSeen > 0 && (now - lastSeen) < CAMERA_STALE_TIMEOUT_SECONDS) {
+                allStale = false;
+                break;
+            }
+        }
+
+        if (allStale && !cameraHealthFaulted) {
+            // --- Entering fault state ---
+            cameraHealthFaulted = true;
+            setCameraPoseUpdate(true);  // pause camera updates
+            System.out.println("[CameraHealth] ALL cameras stale — pausing vision & rumbling controllers");
+        } else if (!allStale && cameraHealthFaulted) {
+            // --- Clearing fault state ---
+            cameraHealthFaulted = false;
+            setCameraPoseUpdate(false); // resume camera updates
+            System.out.println("[CameraHealth] Camera(s) recovered — resuming vision updates");
+        }
+
+        // Rumble is set centrally in updateControllerRumble() so that
+        // camera and CAN faults can both contribute without overwriting
+        // each other.
+    }
+
+    /****************************************************************
+     * CAN Health Check — call from Robot.robotPeriodic()
+     *
+     * Polls the CANHealthMonitor for any faulted devices.
+     *   • If ANY CAN device is faulted → rumble both controllers
+     *   • If the "Shooter" group is unhealthy → disable the aiming
+     *     solver so we never try to shoot with dead motors.
+     *   • Both conditions auto-clear when the bus recovers.
+     *****************************************************************/
+    public void checkCANHealth() {
+        if (_canHealthMonitor == null) return;
+
+        boolean anyFault     = _canHealthMonitor.hasAnyFault();
+        boolean shooterDead  = !_canHealthMonitor.isGroupHealthy("Shooter");
+
+        // --- Aiming lockout when shooter CAN is lost ---
+        if (shooterDead && !shooterAimingLockedOut) {
+            shooterAimingLockedOut = true;
+            _aiming_subsystem.AllowAiming(false);
+            System.out.println("[CANHealth] Shooter CAN fault — aiming DISABLED");
+        } else if (!shooterDead && shooterAimingLockedOut) {
+            shooterAimingLockedOut = false;
+            // Don't auto-re-enable aiming; let the operator decide
+            System.out.println("[CANHealth] Shooter CAN recovered — aiming lockout cleared (operator must re-enable)");
+        }
+
+        // Rumble state is picked up by updateControllerRumble()
+        canHealthFaulted = anyFault;
+    }
+
+    /****************************************************************
+     * Central Controller Rumble — call from Robot.robotPeriodic()
+     *
+     * Merges rumble requests from camera health and CAN health so
+     * they don't overwrite each other.  Uses the MAXIMUM intensity
+     * across all active fault sources.
+     *****************************************************************/
+    public void updateControllerRumble() {
+        double rumble = 0.0;
+        if (cameraHealthFaulted) rumble = Math.max(rumble, 0.5);
+        if (canHealthFaulted)    rumble = Math.max(rumble, 0.7);  // CAN faults are more urgent
+
+        driverController.getHID().setRumble(RumbleType.kBothRumble, rumble);
+        operatorController.getHID().setRumble(RumbleType.kBothRumble, rumble);
     }
 
     /****************************************************************

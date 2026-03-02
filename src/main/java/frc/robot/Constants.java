@@ -154,10 +154,18 @@ public class Constants extends SubsystemBase{
     public static double INTAKE_ARM_LIFT_DUTY_CYCLE    = 0.2;      // duty cycle to raise arm (tunable)
     public static double INTAKE_ARM_LOWER_DUTY_CYCLE   = -0.2;     // duty cycle to lower arm (tunable)
 
-    // Intake arm absolute encoder conversion
-    // Output shaft reads rotations (0-1); convert to degrees via gear ratio.
-    public static final double INTAKE_ARM_ENCODER_POS_FACTOR = 360.0 / 1.6;          // rotations → degrees
-    public static final double INTAKE_ARM_ENCODER_VEL_FACTOR = 360.0 / 1.6 / 60.0;   // rot/min → deg/s
+    // Intake arm gear ratio (motor turns : output turns)
+    public static final double INTAKE_ARM_GEAR_RATIO         = 1.6;
+    public static final double INTAKE_ARM_GEARBOX_RATIO      = 81.0; // 81:1 gearbox inside the Vortex TODO: Verify
+
+
+    // Absolute encoder conversion (output shaft, 0-1 rotations → degrees)
+    public static final double INTAKE_ARM_ENCODER_POS_FACTOR = 360.0 / INTAKE_ARM_GEAR_RATIO;          // rotations → degrees
+    public static final double INTAKE_ARM_ENCODER_VEL_FACTOR = 360.0 / INTAKE_ARM_GEAR_RATIO / 60.0;   // rot/min → deg/s
+
+    // Relative (internal NEO Vortex) encoder conversion (motor rotations → output degrees)
+    public static final double INTAKE_ARM_REL_POS_FACTOR     = 360.0 / (INTAKE_ARM_GEARBOX_RATIO * INTAKE_ARM_GEAR_RATIO);          // motor rot → degrees
+    public static final double INTAKE_ARM_REL_VEL_FACTOR     = 360.0 / (INTAKE_ARM_GEARBOX_RATIO * INTAKE_ARM_GEAR_RATIO) / 60.0;   // motor RPM → deg/s
 
     private static final ShuffleboardLayout intakeLayout = tab.getLayout("Intake Motors", BuiltInLayouts.kList);
     private static final GenericEntry INTAKE_ROLLER_DUTY_ENTRY   = intakeLayout.add("Intake Roller (%)", INTAKE_ROLLER_DUTY_CYCLE).getEntry();

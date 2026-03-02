@@ -71,8 +71,8 @@ public class shooterMotors extends SubsystemBase {
     private GenericEntry dashboardPitchSupplier = tuningTab.add("flywheelPitchSupplier" , 0.1).getEntry();
     private GenericEntry dashboardPitchreadout = tuningTab.add("flywheelPitchreadback" , 0.1).getEntry();
     private GenericEntry dashboardPitchSetreadout = tuningTab.add("flywheelPitchSet" , 0.1).getEntry();
-    private Supplier<Double> distanceToTargetSupplier;
-    private Supplier<Double> pitchSupplier;
+    private Supplier<Double> distanceToTargetSupplier = () -> 0.0;
+    private Supplier<Double> pitchSupplier = () -> 0.0;
     private boolean pitchSupplierExists = false;
     private boolean cameras_paused = false;
 
@@ -300,7 +300,7 @@ public class shooterMotors extends SubsystemBase {
         double distance = distanceToTargetSupplier.get();
         double height = Constants.HopperPose.getZ();
         double g = 9.8-Constants.MAGNUS_EFFECT_ACCEL;
-        double OptimalBallSpeed = (distance)*Math.sqrt(g/(Math.sqrt(Math.pow(distance,2) + Math.pow(height,2)) - height));
+        double OptimalBallSpeed = .05+(distance)*Math.sqrt(g/(Math.sqrt(Math.pow(distance,2) + Math.pow(height,2)) - height));
         BallLaunchMPS.setDouble(OptimalBallSpeed);
         return OptimalBallSpeed;
     }
@@ -328,6 +328,20 @@ public class shooterMotors extends SubsystemBase {
     public SparkFlex getMainFlywheelMotor() {
         return MainFlywheelMotor;
     }
+
+    /****************************************************************
+     * CAN device accessors for health monitoring.
+     * Each method returns the SparkBase reference so the
+     * CANHealthMonitor can poll faults without needing to know
+     * the internal wiring of this subsystem.
+     *****************************************************************/
+    public SparkFlex getFlywheelMotor2() { return Flywheel2; }
+    public SparkFlex getFlywheelMotor3() { return Flywheel3; }
+    public SparkFlex getFlywheelMotor4() { return Flywheel4; }
+    public SparkMax  getFeederMotor()    { return Feeder; }
+    public SparkFlex getFeederBelt()     { return FeederBelt; }
+    public SparkFlex getFeederRoller()   { return FeederRoller; }
+
     public void setPitchSupplier(Supplier<Double> pitchSupplier){
         this.pitchSupplier = pitchSupplier;
         pitchSupplierExists = true;
