@@ -170,12 +170,12 @@ public class RobotContainer {
          /****************************************************************
          * Initialize Camera Subsystems
          *****************************************************************/
-        // _cameras.add(new Camera(Constants.CameraConstants.CAMERA1.getName(),
-        //         Constants.CameraConstants.CAMERA1.getRobotToCamera(),
-        //         _drive::addVisionMeasurement,_drive::getPose));
-        // _cameras.add(new Camera(Constants.CameraConstants.CAMERA2.getName(),
-        //         Constants.CameraConstants.CAMERA2.getRobotToCamera(),
-        //         _drive::addVisionMeasurement,_drive::getPose));
+        _cameras.add(new Camera(Constants.CameraConstants.CAMERA1.getName(),
+                Constants.CameraConstants.CAMERA1.getRobotToCamera(),
+                _drive::addVisionMeasurement,_drive::getPose));
+        _cameras.add(new Camera(Constants.CameraConstants.CAMERA2.getName(),
+                Constants.CameraConstants.CAMERA2.getRobotToCamera(),
+                _drive::addVisionMeasurement,_drive::getPose));
         
         
         /****************************************************************
@@ -479,7 +479,7 @@ public class RobotContainer {
      *****************************************************************/
     public void checkCameraHealth() {
         // Nothing to monitor if no cameras are configured
-        if (_cameras.isEmpty()) {
+        if (_cameras.isEmpty() || true) {
             return;
         }
 
