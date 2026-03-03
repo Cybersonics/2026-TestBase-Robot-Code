@@ -134,8 +134,8 @@ public class Constants extends SubsystemBase{
      * Set INSIDE the physical hardstops to prevent damage.
      * 0° = fully down, positive = arm rising.
      *****************************************************************/
-    public static final double INTAKE_ARM_MIN_DEG = -95.0;   
-    public static final double INTAKE_ARM_MAX_DEG = 5.0;  
+    public static final double INTAKE_ARM_MIN_DEG = 0;   
+    public static final double INTAKE_ARM_MAX_DEG = 105;  
 
     /****************************************************************
      * Intake Motor Configuration
@@ -156,7 +156,7 @@ public class Constants extends SubsystemBase{
 
     // Intake arm gear ratio (motor turns : output turns)
     public static final double INTAKE_ARM_GEAR_RATIO         = 1.6;
-    public static final double INTAKE_ARM_GEARBOX_RATIO      = 81.0; // 81:1 gearbox inside the Vortex TODO: Verify
+    public static final double INTAKE_ARM_GEARBOX_RATIO      = 45.0; // 81:1 gearbox inside the Vortex TODO: Verify
 
 
     // Absolute encoder conversion (output shaft, 0-1 rotations → degrees)
@@ -438,25 +438,25 @@ public class Constants extends SubsystemBase{
         );
     public enum CameraConstants{
         // initialize values for first camera, copy for second camera and so on
-        CAMERA1("Arducam_OV9281_USB_Camera", 
+        CAMERA1("Left-Camera", 
             new Transform3d( new Translation3d( 
-                -0.19,                                    // x rbt to cam in meters
-                0,                                      // y rbt to cam in meters
-                .36)                                    // z rbt to cam in meters
+                -Units.inchesToMeters(12),                                    // x rbt to cam in meters
+                Units.inchesToMeters(6.625+1.125),                                      // y rbt to cam in meters
+                Units.inchesToMeters(16.45))                                    // z rbt to cam in meters
             , new Rotation3d(
                 Units.degreesToRadians(0),        // roll
                 Units.degreesToRadians(0),        // pitch
-                Units.degreesToRadians(0)         // yaw
+                Units.degreesToRadians(135)         // yaw
             ))),
-        CAMERA2("OV9281BlueRight", 
+        CAMERA2("Right-Camera", 
             new Transform3d( new Translation3d( 
-                .1,                                    // x rbt to cam in meters
-                0,                                      // y rbt to cam in meters
-                .36)                                    // z rbt to cam in meters
+                -Units.inchesToMeters(12),                                    // x rbt to cam in meters
+                -Units.inchesToMeters(6.625+1.125),                                      // y rbt to cam in meters
+                Units.inchesToMeters(16.45))                                    // z rbt to cam in meters
             , new Rotation3d(
-                0.001,                              // roll
-                -0.062,                                  // pitch
-                 -3.01058                               // yaw
+                0.000,                              // roll
+                0.00,                                  // pitch
+                Units.degreesToRadians(-135)                               // yaw
             ))),
             
             ;

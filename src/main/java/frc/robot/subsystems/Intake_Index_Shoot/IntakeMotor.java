@@ -96,12 +96,12 @@ public class IntakeMotor extends SubsystemBase {
         intakePickupConfig.absoluteEncoder.velocityConversionFactor(Constants.INTAKE_ARM_ENCODER_VEL_FACTOR);
         intakePickupConfig.absoluteEncoder.inverted(false);
         intakePickupConfig.absoluteEncoder.zeroCentered(true);
-
+        
         // Relative (internal) encoder — doesn't wrap, safe for soft limits.
         // Conversion factors: motor rotations → output degrees.
         intakePickupConfig.encoder.positionConversionFactor(Constants.INTAKE_ARM_REL_POS_FACTOR);
         intakePickupConfig.encoder.velocityConversionFactor(Constants.INTAKE_ARM_REL_VEL_FACTOR);
-
+        // intakePickupConfig.encoder.setPosition(intakePickupConfig.absoluteEncoder.getPosition());
         // Soft limits use the primary (relative) encoder so they never see a wrap.
         intakePickupConfig.softLimit
             .forwardSoftLimitEnabled(true)
@@ -116,8 +116,8 @@ public class IntakeMotor extends SubsystemBase {
             System.out.println("Intake Pickup Motor Failed to Initialize");
             e.printStackTrace();
         }
-
-        // Apply config & get encoders
+ 
+        // Apply config & get encoders well
         IntakePickup.configure(intakePickupConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         intakePickupAbsEncoder = IntakePickup.getAbsoluteEncoder();
         intakePickupRelEncoder = IntakePickup.getEncoder();

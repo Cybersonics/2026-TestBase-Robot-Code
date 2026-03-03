@@ -459,6 +459,7 @@ public class Drive extends SubsystemBase {
             useAngleCommandNotOmega = true;
             omegain_or_anglein = ShooterSolverYawSupplier.get();
             deadStick = false;
+            // System.out.println(omegain_or_anglein);
         }
         // Reset input if dead stick engaged
         if(deadStick){
@@ -472,6 +473,7 @@ public class Drive extends SubsystemBase {
         // Calculate angle command from angular velocity or direct angle
         if(useAngleCommandNotOmega){
             this.angleCommand = omegain_or_anglein;
+            directOmega =false;
         }else{
             this.angleCommand = MathUtil.angleModulus(this.angleCommand + 0.02*omegain_or_anglein*0.6);
         }
@@ -488,7 +490,7 @@ public class Drive extends SubsystemBase {
             // P control for angle: gain of 4 rad/s per radian error
             omega_out = angleErr * 4;
         }
-        
+        System.out.printf("%f %f %f /n", omega_out, this.angleCommand,angleErr);
         
         // Calculate kinematics values for each module
         omegaL2 = omega_out * (DriveConstants.FrameConstants.kWheelBase / 2.0);
