@@ -138,6 +138,7 @@ public class IntakeMotor extends SubsystemBase {
         if (!IntakeSparkInitialized){
             return;
         }
+        System.out.println("Intake Speed Set");
         Intake.set(Constants.INTAKE_ROLLER_DUTY_CYCLE);
         
     }
@@ -145,6 +146,7 @@ public class IntakeMotor extends SubsystemBase {
         if (!IntakeSparkInitialized){
             return;
         }
+        System.out.println("Intake Stopped");
         Intake.set(0.0);
     }
     public void liftIntake(){
@@ -158,6 +160,12 @@ public class IntakeMotor extends SubsystemBase {
             return;
         }
         IntakePickup.set(Constants.INTAKE_ARM_LOWER_DUTY_CYCLE);
+    }
+    public void liftIntakeSlow(){
+        if (!IntakeSparkInitialized){
+            return;
+        }
+        IntakePickup.set(Constants.INTAKE_ARM_LIFT_DUTY_CYCLE * 0.3);
     }
     public void stopRaiseMotor(){
         if (!IntakeSparkInitialized){

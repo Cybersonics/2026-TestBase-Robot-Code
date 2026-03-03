@@ -36,7 +36,7 @@ public class shooterAimingSubsystem {
     /****************************************************************
      *  Backup Pose Definitions 
     ****************************************************************/
-   // TODO: get backup poses working
+   
     private Pose2d BackupPoses[] = {new Pose2d(4,0.718, new Rotation2d()), new Pose2d(4,7.4, new Rotation2d()), new Pose2d(1.8,4, new Rotation2d())}; // backup poses to use if pose prediction is faulted. currently set to 3 random poses on the field, but should be set to specific poses that are useful for shooting based on where the robot is on the field.
     public int backupPoseIndex = 0;
 
@@ -128,7 +128,7 @@ public class shooterAimingSubsystem {
                 this.change_target(Constants.nearfieldRightPose);
             }
         }
-           
+        System.out.println("allow aiming: " + allow);
 
         _aiming_calculator.AllowShooting(allow);
 

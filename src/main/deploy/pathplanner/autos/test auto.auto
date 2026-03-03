@@ -7,13 +7,7 @@
         {
           "type": "named",
           "data": {
-            "name": "StopShoot"
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "ChangeTargetHopper"
+            "name": "lowerIntake"
           }
         },
         {
@@ -23,15 +17,21 @@
           }
         },
         {
-          "type": "named",
-          "data": {
-            "name": "ShootAtTarget"
-          }
-        },
-        {
           "type": "path",
           "data": {
             "pathName": "cas2"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "AutoAim"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "Shoot"
           }
         }
       ]

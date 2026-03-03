@@ -367,12 +367,62 @@ public class Constants extends SubsystemBase{
                                                                     Units.inchesToMeters(0)),new Rotation3d(0,0,0));
     public static final double LOCAL_ZONE_X_LIMIT = Units.inchesToMeters(156);
 
+    /****************************************************************
+     * Line-Align Waypoints
+     *
+     * Each Pose2d defines a "rail" the driver can slide along:
+     *   • Translation = anchor point of the line on the field
+     *   • Rotation    = direction of the line (robot slides along
+     *                   the X-axis of this pose)
+     *
+     * Waypoints are authored for the BLUE alliance.  Call
+     * getLineAlignWaypoints() at runtime to get the correct list
+     * for the current alliance (Red poses are mirrored across
+     * the field center-line).
+     *****************************************************************/
+    public static final class LineAlignConstants {
+        // PID gains for cross-track (perpendicular-to-line) correction
+        public static final double kCrossTrackP = 3.0;   // m/s per meter of error
+        public static final double kCrossTrackI = 0.0;
+        public static final double kCrossTrackD = 0.1;
+        public static final double kMaxCrossTrackCorrection = 2.0; // m/s clamp
 
+        // Maximum distance (meters) from the closest waypoint before
+        // the feature refuses to engage (prevents locking to a far-away line)
+        public static final double kMaxSnapDistance = 3.0; // meters
 
+        // Blue-alliance waypoints — add / remove entries as needed
+        // Example: a line along the X-axis at field coordinates (3, 2) heading 0°
+        //          means the robot slides left/right along the +X direction at Y=2
+        private static final Pose2d[] BLUE_WAYPOINTS = {
+            // ---- EXAMPLE waypoints — replace with real field positions ----
+            new Pose2d(4.57,.655, Rotation2d.fromDegrees(0)),
+            new Pose2d(4.57,7.477, Rotation2d.fromDegrees(0)),
+            new Pose2d(8.57,.655, Rotation2d.fromDegrees(0)),
+            new Pose2d(8.57,7.477, Rotation2d.fromDegrees(0)),
+            // new Pose2d(4.0, 2.0, Rotation2d.fromDegrees(90)),
+        };
 
-
-
-
+        /** Return the waypoint list for the current alliance colour. */
+        public static Pose2d[] getWaypoints() {
+            var alliance = edu.wpi.first.wpilibj.DriverStation.getAlliance();
+            boolean isRed = alliance.isPresent()
+                         && alliance.get() == edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
+            if (!isRed) {
+                return BLUE_WAYPOINTS;
+            }
+            // Mirror each pose for Red: X → FIELD_LENGTH - X, heading → heading + 180°
+            Pose2d[] red = new Pose2d[BLUE_WAYPOINTS.length];
+            for (int i = 0; i < BLUE_WAYPOINTS.length; i++) {
+                Pose2d bp = BLUE_WAYPOINTS[i];
+                red[i] = new Pose2d(
+                    FIELD_LENGTH - bp.getX(),
+                    bp.getY(),
+                    bp.getRotation().rotateBy(Rotation2d.fromDegrees(180)));
+            }
+            return red;
+        }
+    }
 
     // Camera Constants
 

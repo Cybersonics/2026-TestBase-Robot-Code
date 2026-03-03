@@ -18,6 +18,7 @@ import frc.robot.subsystems.Locomotion.SwerveModule;
 import frc.robot.subsystems.utilities.CANHealthMonitor;
 import frc.robot.commands.DriveCommand;
 import frc.robot.commands.GeneticPP_PIDTuning;
+import frc.robot.commands.LineAlignCommand;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -301,6 +302,9 @@ public class RobotContainer {
         // this.driverController.a().onTrue(new InstantCommand(()-> _intake.setIntakeSpeed()));
         // this.driverController.a().onFalse(new InstantCommand(()-> _intake.stopIntake()));
 
+        // Line-Align: hold X to lock the robot to the nearest waypoint line
+        this.driverController.x().whileTrue(new LineAlignCommand(_drive, driverController));
+
         this.driverController.rightTrigger().whileTrue(new StartEndCommand( // startEndCommands protects against sticky functions over disable cycles.
             () -> _aiming_subsystem.AllowAiming(true),
             () -> _aiming_subsystem.AllowAiming(false)
@@ -311,8 +315,8 @@ public class RobotContainer {
         ).finallyDo(() -> _shooterMotors.stopFlywheel()));
 
         this.operatorController.rightTrigger().whileTrue(new StartEndCommand(
-            () -> _shooterMotors.setFeederSpeed(),
-            () -> _shooterMotors.stopFeeder()
+            () ->{ _shooterMotors.setFeederSpeed(); _intake.setIntakeSpeed();},
+            () -> {_shooterMotors.stopFeeder(); _intake.stopIntake();}
         ));
 
         this.operatorController.leftBumper().whileTrue(new StartEndCommand(
@@ -411,15 +415,24 @@ public class RobotContainer {
         /****************************************************************
          * Shooter Commands
         *****************************************************************/
-        NamedCommands.registerCommand("ShootAtTarget", new InstantCommand(() -> this._aiming_subsystem.AllowAiming(true)));
-        NamedCommands.registerCommand("StopShoot",     new InstantCommand(() -> this._aiming_subsystem.AllowAiming(false)));
         
-        NamedCommands.registerCommand("ChangeTargetHopper", new InstantCommand(() -> this._aiming_subsystem.change_target(Constants.HopperPose)));
-        
-        NamedCommands.registerCommand("ChangeTargetNearFieldLeft", new InstantCommand(() ->  this._aiming_subsystem.change_target(Constants.nearfieldLeftPose)));
-        NamedCommands.registerCommand("ChangeTargetNearFieldRight", new InstantCommand(() -> this._aiming_subsystem.change_target(Constants.nearfieldRightPose)));
+        NamedCommands.registerCommand("lowerIntake", new InstantCommand(() -> _intake.lowerIntake()));
+        NamedCommands.registerCommand("liftIntake", new InstantCommand(() -> _intake.liftIntake()));
+
+        NamedCommands.registerCommand("RunIntake", new StartEndCommand(
+            () -> _intake.setIntakeSpeed(),
+            () -> _intake.stopIntake()));
+
+        NamedCommands.registerCommand("AutoAim", new RunCommand(
+            () -> _aiming_subsystem.AllowAiming(true))
+            .finallyDo(() -> _aiming_subsystem.AllowAiming(false)));
+
+        NamedCommands.registerCommand("Shoot", new StartEndCommand(
+            () -> {_shooterMotors.setFlywheelSpeed();_shooterMotors.setFeederSpeed(); _intake.setIntakeSpeed(); _intake.liftIntakeSlow();},
+            () -> {_shooterMotors.stopFlywheel();_shooterMotors.stopFeeder(); _intake.stopIntake(); _intake.lowerIntake();}));
 
 
+        
     }
 
     /****************************************************************
