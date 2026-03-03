@@ -2,6 +2,7 @@ package frc.robot.subsystems.Intake_Index_Shoot;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import frc.robot.Constants;
+import frc.robot.subsystems.utilities.LinearServo;
 
 import java.util.function.Supplier;
 
@@ -52,8 +53,8 @@ public class shooterMotors extends SubsystemBase {
     private SparkFlexConfig FeederRollerConfig;
     private SparkFlex FeederRoller;
 
-    private Servo HoodServo;
-    private Servo HoodServo2;
+    private LinearServo HoodServo;
+    private LinearServo HoodServo2;
     private double hoodPosition = 0.2; // Start with hood in middle position (0.0-1.0)
     private double LasthoodPosition = 0.2; // Start with hood in middle position (0.0-1.0)
     private boolean FlywheelSparkInitialized = true;
@@ -79,20 +80,10 @@ public class shooterMotors extends SubsystemBase {
     private final InterpolatingDoubleTreeMap ballVelocityToFlywheel = new InterpolatingDoubleTreeMap();
     private final InterpolatingDoubleTreeMap flywheelToBallVelocity = new InterpolatingDoubleTreeMap();
 
-    private static final double HOOD_MAX_POSITION = 0.475; // percent servo travel to max hood position
+    private static final double HOOD_MAX_POSITION = 50.0; // percent servo travel to max hood position
     private static final double HOOD_MIN_POSITION = 0.0; // percent servo travel to min hood position
 
-    private static final int MAX_SERVO_US = 2000; // microseconds - servo hardware max
-    private static final int MIN_SERVO_US = 1000; // microseconds - servo hardware min
-    private static final int SERVO_RANGE_US = MAX_SERVO_US - MIN_SERVO_US; // 1000 us
-
-    // Map hood position limits to PWM microseconds for setBoundsMicroseconds()
-    // setBoundsMicroseconds(max, deadbandMax, center, deadbandMin, min)
-    // After calling this, set(0.0) → min and set(1.0) → max
-    private static final int HOOD_MAX_US = MIN_SERVO_US + (int)(SERVO_RANGE_US * HOOD_MAX_POSITION); // 1475 us
-    private static final int HOOD_MIN_US = MIN_SERVO_US + (int)(SERVO_RANGE_US * HOOD_MIN_POSITION); // 1200 us
-    private static final int HOOD_CENTER_US = (HOOD_MAX_US + HOOD_MIN_US) / 2;                       // 1337 us
-
+   
     public shooterMotors(){
         setupInterpolationMap();
 
@@ -220,15 +211,14 @@ public class shooterMotors extends SubsystemBase {
         /****************************************************************
          * Hood Servo (PWM)
          *****************************************************************/
-        HoodServo = new Servo(0); // Change 0 to your desired PWM port
-        HoodServo.setBoundsMicroseconds(HOOD_MAX_US, HOOD_CENTER_US, HOOD_CENTER_US, HOOD_CENTER_US, HOOD_MIN_US);
+        HoodServo = new LinearServo(0,140,50); // Change 0 to your desired PWM port
+        
 
 
-        HoodServo2 = new Servo(1); // Change 1 to your desired PWM port for second servo
-        HoodServo2.setBoundsMicroseconds(HOOD_MAX_US, HOOD_CENTER_US, HOOD_CENTER_US, HOOD_CENTER_US, HOOD_MIN_US);
+        HoodServo2 = new LinearServo(1,140,50); // Change 1 to your desired PWM port for second servo
                 
-        HoodServo.set(hoodPosition); // Set initial position to middle (0.0-1.0)
-        HoodServo2.set(hoodPosition); // Set initial position to middle (0.0-1.0)
+        HoodServo.setPosition(hoodPosition); 
+        HoodServo2.setPosition(hoodPosition);
 
         /****************************************************************
          * Shuffleboard Telemetry
@@ -369,11 +359,11 @@ public class shooterMotors extends SubsystemBase {
      */
     public void raiseHood() {
         hoodPosition += 0.001; // Adjust this value to control how much the hood moves when raising
-        if (hoodPosition > 0.475) {
-            hoodPosition = 0.475; // Ensure hood position does not exceed 0.5
+        if (hoodPosition > 30) {
+            hoodPosition = 30; // Ensure hood position does not exceed 30
         }
-        HoodServo.set(hoodPosition);
-        HoodServo2.set(hoodPosition); //
+        HoodServo.setPosition(hoodPosition);
+        HoodServo2.setPosition(hoodPosition); //
     }
     
     /**
@@ -381,11 +371,11 @@ public class shooterMotors extends SubsystemBase {
      */
     public void lowerHood() {
         hoodPosition -= 0.001; // Adjust this value to control how much the hood moves when lowering
-        if (hoodPosition < 0.2) {
-            hoodPosition = 0.2; // Ensure hood position does not go below 0.0
+        if (hoodPosition < 0.0) {
+            hoodPosition = 0.0; // Ensure hood position does not go below 0.0
         }
-        HoodServo.set(hoodPosition);
-        HoodServo2.set(hoodPosition); //
+        HoodServo.setPosition(hoodPosition);
+        HoodServo2.setPosition(hoodPosition); //
     }
     
     /**
@@ -394,7 +384,7 @@ public class shooterMotors extends SubsystemBase {
      */
     public double getHoodPosition() {
         if (HoodServo != null) {
-            return HoodServo.get();
+            return HoodServo.getPosition();
         }
         return 0.0;
     }
@@ -403,9 +393,9 @@ public class shooterMotors extends SubsystemBase {
         this.cameras_paused = paused;
         if(cameras_paused){
             ShooterMotorMPS.setDouble(17.0);
-            hoodPosition = 0.475;
-            HoodServo.set(hoodPosition);
-            HoodServo2.set(hoodPosition);
+            hoodPosition = 30;
+            HoodServo.setPosition(hoodPosition);
+            HoodServo2.setPosition(hoodPosition);
         }
     }
     
@@ -423,7 +413,9 @@ public class shooterMotors extends SubsystemBase {
             // HoodServo.set(hoodPosition);
             // HoodServo2.set(hoodPosition); // Second servo follows the first
         }
-        dashboardPitchreadout.setDouble(HoodServo.get());
+        HoodServo.updateCurPos();
+        HoodServo2.updateCurPos();
+        dashboardPitchreadout.setDouble(HoodServo.getPosition());
         dashboardPitchSetreadout.setDouble(hoodPosition);
         LasthoodPosition = hoodPosition;
     }
