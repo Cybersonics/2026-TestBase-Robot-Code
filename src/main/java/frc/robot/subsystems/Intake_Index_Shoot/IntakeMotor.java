@@ -116,8 +116,8 @@ public class IntakeMotor extends SubsystemBase {
             System.out.println("Intake Pickup Motor Failed to Initialize");
             e.printStackTrace();
         }
-
-        // Apply config & get encoders
+ 
+        // Apply config & get encoders well
         IntakePickup.configure(intakePickupConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         intakePickupAbsEncoder = IntakePickup.getAbsoluteEncoder();
         intakePickupRelEncoder = IntakePickup.getEncoder();
