@@ -142,6 +142,7 @@ public class Camera extends SubsystemBase {
     private boolean periodic_paused = false;
     // Timestamp of the last frame that contained at least one AprilTag target
     private double lastTargetTimestamp = 0.0;
+    private double lastFrameTimestamp = 0.0;
     // Supplier for current robot pose to validate vision estimates
     private Supplier<Pose2d> robotPoseGetter;
     private StructArrayPublisher<Translation3d> newTransformPublisher;
@@ -195,6 +196,9 @@ public class Camera extends SubsystemBase {
         Optional<EstimatedRobotPose> visionEst = Optional.empty();
         // Process all new camera frames since last update
         for (var change : camera.getAllUnreadResults()) {
+            if (change.getTimestampSeconds() >= lastFrameTimestamp) {
+                lastFrameTimestamp = change.getTimestampSeconds();
+            }
             // Skip frames with no detected AprilTags
             if(!change.hasTargets()){
                 
@@ -373,6 +377,10 @@ public class Camera extends SubsystemBase {
      */
     public double getLastTargetTimestamp() {
         return lastTargetTimestamp;
+    }
+
+    public double getLastFrameTimestamp() {
+        return camera.getLatestResult().getTimestampSeconds();
     }
 
     // Functional interface for sending pose updates to the drive subsystem

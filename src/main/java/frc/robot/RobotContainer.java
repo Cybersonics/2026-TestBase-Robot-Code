@@ -34,6 +34,7 @@ import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardLayout;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import edu.wpi.first.wpilibj.shuffleboard.BuiltInLayouts;
+import edu.wpi.first.wpilibj.shuffleboard.BuiltInWidgets;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -99,6 +100,20 @@ public class RobotContainer {
     private static final double CAMERA_STALE_TIMEOUT_SECONDS = 5.0;
     private boolean cameraHealthFaulted = false;
 
+    // Camera Health dashboard widgets (Competition tab)
+    private final ShuffleboardLayout cameraHealthLayout =
+            compTab.getLayout("Camera Health", BuiltInLayouts.kList)
+                   .withSize(2, 3)
+                   .withPosition(6, 0);
+    private final GenericEntry cameraStatusText =
+            cameraHealthLayout.add("Camera Status", "Initializing...")
+                              .withWidget(BuiltInWidgets.kTextView)
+                              .getEntry();
+    private final GenericEntry cameraAllOkEntry =
+            cameraHealthLayout.add("All Cameras OK", true)
+                              .withWidget(BuiltInWidgets.kBooleanBox)
+                              .getEntry();
+
     /****************************************************************
      * CAN Bus Health Monitoring
      * Periodically polls every registered CAN device for faults.
@@ -108,6 +123,11 @@ public class RobotContainer {
     private CANHealthMonitor _canHealthMonitor;
     private boolean shooterAimingLockedOut = false; // true when shooter CAN is dead
     private boolean canHealthFaulted = false;       // true when ANY CAN device is faulted
+
+    // Rumble pulse tracking — rumble fires for RUMBLE_DURATION_SECONDS then stops
+    private static final double RUMBLE_DURATION_SECONDS = 0.5;
+    private double rumbleStartTimestamp = 0.0;       // FPGA timestamp when rumble was triggered
+    private boolean rumbleActive = false;            // true while the pulse is in progress
 
     // Command/utility used for PID tuning in this project (flowerTest)
     public GeneticPP_PIDTuning PID_TUNING;
@@ -492,26 +512,55 @@ public class RobotContainer {
      *****************************************************************/
     public void checkCameraHealth() {
         // Nothing to monitor if no cameras are configured
-        if (_cameras.isEmpty() || true) {
+        if (_cameras.isEmpty()) {
+            cameraStatusText.setString("No cameras configured");
+            cameraAllOkEntry.setBoolean(true);
             return;
         }
 
         double now = Timer.getFPGATimestamp();
         boolean allStale = true;
+        int staleCount = 0;
+        StringBuilder sb = new StringBuilder();
 
         for (var camera : _cameras) {
-            double lastSeen = camera.getLastTargetTimestamp();
-            // A timestamp of 0 means the camera has NEVER seen a target
-            if (lastSeen > 0 && (now - lastSeen) < CAMERA_STALE_TIMEOUT_SECONDS) {
+            double lastSeen = camera.getLastFrameTimestamp();
+            double age = (lastSeen > 0) ? (now - lastSeen) : Double.MAX_VALUE;
+            boolean stale = age >= CAMERA_STALE_TIMEOUT_SECONDS;
+
+            if (!stale) {
                 allStale = false;
-                break;
+                sb.append("OK     ")
+                  .append(camera.name)
+                  .append(String.format("  (%.1fs ago)%n", age));
+            } else {
+                staleCount++;
+                if (lastSeen > 0) {
+                    sb.append("STALE  ")
+                      .append(camera.name)
+                      .append(String.format("  (%.1fs ago)%n", age));
+                } else {
+                    sb.append("STALE  ")
+                      .append(camera.name)
+                      .append("  (never seen)\n");
+                }
             }
         }
+
+        // -- Update dashboard widgets --
+        if (staleCount == 0) {
+            sb.insert(0, "All cameras OK (" + _cameras.size() + " monitored)\n");
+        } else {
+            sb.insert(0, staleCount + " of " + _cameras.size() + " camera(s) STALE:\n");
+        }
+        cameraStatusText.setString(sb.toString());
+        cameraAllOkEntry.setBoolean(staleCount == 0);
 
         if (allStale && !cameraHealthFaulted) {
             // --- Entering fault state ---
             cameraHealthFaulted = true;
             setCameraPoseUpdate(true);  // pause camera updates
+            triggerRumblePulse();
             System.out.println("[CameraHealth] ALL cameras stale — pausing vision & rumbling controllers");
         } else if (!allStale && cameraHealthFaulted) {
             // --- Clearing fault state ---
@@ -551,24 +600,44 @@ public class RobotContainer {
             System.out.println("[CANHealth] Shooter CAN recovered — aiming lockout cleared (operator must re-enable)");
         }
 
-        // Rumble state is picked up by updateControllerRumble()
+        // Trigger rumble pulse on new fault edge
+        if (anyFault && !canHealthFaulted) {
+            triggerRumblePulse();
+        }
         canHealthFaulted = anyFault;
     }
 
     /****************************************************************
      * Central Controller Rumble — call from Robot.robotPeriodic()
      *
-     * Merges rumble requests from camera health and CAN health so
-     * they don't overwrite each other.  Uses the MAXIMUM intensity
-     * across all active fault sources.
+     * Rumble fires as a short pulse (RUMBLE_DURATION_SECONDS) when a
+     * fault is first detected, then stops automatically.  This avoids
+     * continuous vibration while still alerting the drivers.
      *****************************************************************/
     public void updateControllerRumble() {
-        double rumble = 0.0;
-        if (cameraHealthFaulted) rumble = Math.max(rumble, 0.5);
-        if (canHealthFaulted)    rumble = Math.max(rumble, 0.7);  // CAN faults are more urgent
+        if (rumbleActive) {
+            double elapsed = Timer.getFPGATimestamp() - rumbleStartTimestamp;
+            if (elapsed >= RUMBLE_DURATION_SECONDS) {
+                // Pulse finished — turn off
+                rumbleActive = false;
+                driverController.getHID().setRumble(RumbleType.kBothRumble, 0.0);
+                operatorController.getHID().setRumble(RumbleType.kBothRumble, 0.0);
+            }
+            // else: rumble is already on, let it continue until the duration expires
+        }
+    }
 
-        driverController.getHID().setRumble(RumbleType.kBothRumble, rumble);
-        operatorController.getHID().setRumble(RumbleType.kBothRumble, rumble);
+    /**
+     * Start a rumble pulse on both controllers.  If a pulse is already
+     * in progress it restarts the timer so the new fault is still felt.
+     */
+    private void triggerRumblePulse() {
+        double intensity = 0.7;
+        rumbleStartTimestamp = Timer.getFPGATimestamp();
+        rumbleActive = true;
+        driverController.getHID().setRumble(RumbleType.kBothRumble, intensity);
+        operatorController.getHID().setRumble(RumbleType.kBothRumble, intensity);
+        
     }
 
     /****************************************************************
