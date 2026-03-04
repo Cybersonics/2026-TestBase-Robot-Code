@@ -730,7 +730,14 @@ public class Drive extends SubsystemBase {
     // Reset robot heading to zero degrees
     public void resetPoseRotation() {
         System.out.println("\n\n\nResetting angle");
-        robotPoseEstimate.resetRotation(Rotation2d.fromDegrees(0));
+        var alliance = DriverStation.getAlliance();
+        if (alliance.isPresent()) {
+            if(alliance.get() == DriverStation.Alliance.Red){   
+                robotPoseEstimate.resetRotation(Rotation2d.fromDegrees(180));
+            }else{
+               robotPoseEstimate.resetRotation(Rotation2d.fromDegrees(0));
+            }
+        }
     }
     
     // ================================================================================================

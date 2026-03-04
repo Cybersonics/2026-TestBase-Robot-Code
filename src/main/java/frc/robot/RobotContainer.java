@@ -326,7 +326,11 @@ public class RobotContainer {
         this.driverController.x().whileTrue(new LineAlignCommand(_drive, driverController));
 
         this.driverController.rightTrigger().whileTrue(new StartEndCommand( // startEndCommands protects against sticky functions over disable cycles.
-            () -> _aiming_subsystem.AllowAiming(true),
+            () -> {
+                if(!cameras_paused){
+                    _aiming_subsystem.AllowAiming(true);
+                }
+            },
             () -> _aiming_subsystem.AllowAiming(false)
         ));
 
@@ -334,15 +338,28 @@ public class RobotContainer {
             () -> _shooterMotors.setFlywheelSpeed()  // runs every cycle (~20ms) to continuously update speed
         ).finallyDo(() -> _shooterMotors.stopFlywheel()));
 
-        this.operatorController.rightTrigger().whileTrue(new StartEndCommand(
+
+
+        this.operatorController.rightTrigger().and(this.operatorController.x().negate()).whileTrue(new StartEndCommand(
             () ->{ _shooterMotors.setFeederSpeed(); _intake.setIntakeSpeed();},
             () -> {_shooterMotors.stopFeeder(); _intake.stopIntake();}
         ));
 
-        this.operatorController.leftBumper().whileTrue(new StartEndCommand(
+        this.operatorController.leftBumper().and(this.operatorController.x().negate()).whileTrue(new StartEndCommand(
             () -> _intake.setIntakeSpeed(),
             () -> _intake.stopIntake()
         ));
+        this.operatorController.rightTrigger().and(this.operatorController.x()).whileTrue(new StartEndCommand(
+            () ->{ _shooterMotors.setFeederSpeed_reverse(); _intake.setIntakeSpeed_reverse();},
+            () -> {_shooterMotors.stopFeeder(); _intake.stopIntake();}
+        ));
+
+        this.operatorController.leftBumper().and(this.operatorController.x()).whileTrue(new StartEndCommand(
+            () -> _intake.setIntakeSpeed_reverse(),
+            () -> _intake.stopIntake()
+        ));
+
+
 
         this.operatorController.axisGreaterThan(0, 0.5).whileTrue(new RunCommand(
                     () -> _intake.lowerIntake()  // runs every cycle (~20ms) to continuously update speed
@@ -480,12 +497,7 @@ public class RobotContainer {
     @SuppressWarnings("unused")
     private void toggleCameraPoseUpdate() {
         this.cameras_paused = !this.cameras_paused;
-        // System.out.printf("Cameras paused = %b", this.cameras_paused);
-        for (var camera : _cameras) {
-            camera.pause_periodic(this.cameras_paused);
-        }
-        _aiming_subsystem.setCameraUpdatesPaused(this.cameras_paused);
-        _shooterMotors.setCameraUpdatesPaused(this.cameras_paused);
+        setCameraPoseUpdate(this.cameras_paused);
     }
     @SuppressWarnings("unused")
     private void setCameraPoseUpdate(boolean paused) {
@@ -496,6 +508,9 @@ public class RobotContainer {
         }
         _aiming_subsystem.setCameraUpdatesPaused(this.cameras_paused);
         _shooterMotors.setCameraUpdatesPaused(this.cameras_paused);
+        if(_aiming_subsystem.isAimingAllowed()){
+            _aiming_subsystem.AllowAiming(false);
+        }
     }
 
     /****************************************************************
@@ -544,6 +559,7 @@ public class RobotContainer {
                       .append(camera.name)
                       .append("  (never seen)\n");
                 }
+                // camera.reset_camera()
             }
         }
 

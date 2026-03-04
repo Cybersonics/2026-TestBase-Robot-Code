@@ -88,7 +88,7 @@ public class IntakeMotor extends SubsystemBase {
         intakePickupConfig.idleMode(IdleMode.kCoast);
         intakePickupConfig.openLoopRampRate(Constants.INTAKE_ARM_RAMP_RATE);
         intakePickupConfig.smartCurrentLimit(Constants.INTAKE_ARM_CURRENT_LIMIT);
-        intakePickupConfig.inverted(false);
+        intakePickupConfig.inverted(true);
 
         // Absolute encoder — on the output shaft, reads arm position directly.
         // Used ONLY to seed the relative encoder on startup.
@@ -126,6 +126,7 @@ public class IntakeMotor extends SubsystemBase {
         // relative encoder starts at the true arm position.  From here on
         // the relative encoder tracks continuously (no wrap), which keeps
         // the soft limits happy.
+        System.out.println("\n\nseeding intake relative with " + intakePickupAbsEncoder.getPosition());
         intakePickupRelEncoder.setPosition(intakePickupAbsEncoder.getPosition());
 
         /****************************************************************
@@ -138,15 +139,23 @@ public class IntakeMotor extends SubsystemBase {
         if (!IntakeSparkInitialized){
             return;
         }
-        System.out.println("Intake Speed Set");
+        // System.out.println("Intake Speed Set");
         Intake.set(Constants.INTAKE_ROLLER_DUTY_CYCLE);
+        
+    }
+    public void setIntakeSpeed_reverse(){
+        if (!IntakeSparkInitialized){
+            return;
+        }
+        // System.out.println("Intake Speed Set");
+        Intake.set(-Constants.INTAKE_ROLLER_DUTY_CYCLE);
         
     }
     public void stopIntake(){
         if (!IntakeSparkInitialized){
             return;
         }
-        System.out.println("Intake Stopped");
+        // System.out.println("Intake Stopped");
         Intake.set(0.0);
     }
     public void liftIntake(){

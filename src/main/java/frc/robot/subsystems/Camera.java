@@ -173,7 +173,9 @@ public class Camera extends SubsystemBase {
             .publish();
         System.out.println("out of cam");
     }
-
+    // public reset_camera(){
+    //     this.camera.
+    // }
 
     // Check if camera has new pipeline results to process
     public boolean hasNewFrame() {
@@ -380,7 +382,7 @@ public class Camera extends SubsystemBase {
     }
 
     public double getLastFrameTimestamp() {
-        return camera.getLatestResult().getTimestampSeconds();
+        return lastFrameTimestamp;
     }
 
     // Functional interface for sending pose updates to the drive subsystem

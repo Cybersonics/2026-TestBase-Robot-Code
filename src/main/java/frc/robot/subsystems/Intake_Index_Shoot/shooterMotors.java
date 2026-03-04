@@ -271,6 +271,17 @@ public class shooterMotors extends SubsystemBase {
         // FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
         
     }
+    public void setFeederSpeed_reverse(){
+        if (!FeederSparkInitialized){
+            return;
+        }
+        Feeder.set(-Constants.FEEDER_DUTY_CYCLE);
+        FeederBelt.set(-Constants.FEEDER_BELT_DUTY_CYCLE);
+        FeederRoller.set(-Constants.FEEDER_ROLLER_DUTY_CYCLE);
+        // double RPM = FeederMotorRPM.getDouble(1000.0);
+        // FeederPIClosedLoopController.setSetpoint(RPM,ControlType.kVelocity);
+        
+    }
     public void stopFeeder(){
         if (!FeederSparkInitialized){
             return;
@@ -358,7 +369,7 @@ public class shooterMotors extends SubsystemBase {
      * Raise the hood (set servo to maximum position)
      */
     public void raiseHood() {
-        hoodPosition += 0.001; // Adjust this value to control how much the hood moves when raising
+        hoodPosition += 0.1; // Adjust this value to control how much the hood moves when raising
         if (hoodPosition > 30) {
             hoodPosition = 30; // Ensure hood position does not exceed 30
         }

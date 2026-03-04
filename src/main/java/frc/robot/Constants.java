@@ -105,8 +105,8 @@ public class Constants extends SubsystemBase{
 
     // Feeder / belt / roller duty-cycle setpoints (tunable via Shuffleboard)
     public static double FEEDER_DUTY_CYCLE           = -0.85;
-    public static double FEEDER_BELT_DUTY_CYCLE      = 0.5;
-    public static double FEEDER_ROLLER_DUTY_CYCLE    = 0.5;
+    public static double FEEDER_BELT_DUTY_CYCLE      = 0.6;
+    public static double FEEDER_ROLLER_DUTY_CYCLE    = 0.7;
 
     private static final ShuffleboardLayout feederLayout = tab.getLayout("Feeder Motors", BuiltInLayouts.kList);
     private static final GenericEntry FEEDER_DUTY_ENTRY        = feederLayout.add("Feeder Wheel (%)", FEEDER_DUTY_CYCLE).getEntry();
@@ -134,8 +134,8 @@ public class Constants extends SubsystemBase{
      * Set INSIDE the physical hardstops to prevent damage.
      * 0° = fully down, positive = arm rising.
      *****************************************************************/
-    public static final double INTAKE_ARM_MIN_DEG = 0;   
-    public static final double INTAKE_ARM_MAX_DEG = 105;  
+    public static final double INTAKE_ARM_MIN_DEG = -100;   
+    public static final double INTAKE_ARM_MAX_DEG = 0;  
 
     /****************************************************************
      * Intake Motor Configuration
@@ -146,7 +146,7 @@ public class Constants extends SubsystemBase{
     public static final double INTAKE_ROLLER_PID_P           = 5.0 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double INTAKE_ROLLER_PID_I           = 0.0;
     public static final double INTAKE_ROLLER_PID_D           = 0.0;
-    public static double INTAKE_ROLLER_DUTY_CYCLE      = 0.5;      // duty cycle when running (tunable)
+    public static double INTAKE_ROLLER_DUTY_CYCLE      = 0.6;      // duty cycle when running (tunable)
 
     // Intake pickup arm motor config
     public static final double INTAKE_ARM_RAMP_RATE          = 0.5;      // seconds, open-loop ramp

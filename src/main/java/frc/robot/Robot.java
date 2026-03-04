@@ -28,7 +28,7 @@ import java.time.ZoneId;
  */
 public class Robot extends TimedRobot {
     private Command m_autonomousCommand;
-
+    private int cam_health_count = 0;
     private final RobotContainer m_robotContainer;
 
     /**
@@ -108,7 +108,10 @@ public class Robot extends TimedRobot {
         m_robotContainer.checkPoseOverride();
 
         // Monitor camera health — auto-pause vision & rumble controllers if all cameras go stale
-        m_robotContainer.checkCameraHealth();
+        if(cam_health_count % 10 == 0){
+            m_robotContainer.checkCameraHealth();
+        }
+        cam_health_count = cam_health_count + 1;
 
         // Monitor CAN bus health — disable aiming if shooter is lost, rumble controllers
         m_robotContainer.checkCANHealth();

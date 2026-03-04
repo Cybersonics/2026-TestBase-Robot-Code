@@ -72,7 +72,7 @@
     }
   ],
   "globalConstraints": {
-    "maxVelocity": 3.5,
+    "maxVelocity": 1.0,
     "maxAcceleration": 2.5,
     "maxAngularVelocity": 540.0,
     "maxAngularAcceleration": 540.0,
@@ -89,5 +89,5 @@
     "velocity": 2.0,
     "rotation": -177.97439116106395
   },
-  "useDefaultConstraints": false
+  "useDefaultConstraints": true
 }
