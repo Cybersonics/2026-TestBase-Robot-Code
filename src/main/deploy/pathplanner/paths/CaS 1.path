@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.613309481216458,
-        "y": 7.304418604651163
+        "x": 3.622028469750891,
+        "y": 7.451043890865955
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.8080143112701252,
-        "y": 7.6127012522361355
+        "x": 6.494733096085411,
+        "y": 7.784578884934756
       },
       "isLocked": false,
       "linkedName": null
@@ -48,12 +48,12 @@
     },
     {
       "anchor": {
-        "x": 5.381878354203935,
-        "y": 0.6541418418954834
+        "x": 4.837817319098459,
+        "y": 0.4898457888493476
       },
       "prevControl": {
-        "x": 6.436529516994633,
-        "y": 0.6379164393910115
+        "x": 7.108007117437724,
+        "y": 0.39301304863582465
       },
       "nextControl": null,
       "isLocked": false,
@@ -75,8 +75,8 @@
   "eventMarkers": [
     {
       "name": "RunIntake",
-      "waypointRelativePos": 0.42711864406779637,
-      "endWaypointRelativePos": 2.735593220338982,
+      "waypointRelativePos": 0.0,
+      "endWaypointRelativePos": 3.0,
       "command": {
         "type": "named",
         "data": {
@@ -94,8 +94,8 @@
     "unlimited": false
   },
   "goalEndState": {
-    "velocity": 2.0,
-    "rotation": -177.97439116106395
+    "velocity": 0.0,
+    "rotation": 180.0
   },
   "reversed": false,
   "folder": "collect and shoot",

@@ -162,19 +162,19 @@ public class IntakeMotor extends SubsystemBase {
         if (!IntakeSparkInitialized){
             return;
         }
-        IntakePickup.set(Constants.INTAKE_ARM_LIFT_DUTY_CYCLE);
+        IntakePickup.set(-Constants.INTAKE_ARM_LIFT_DUTY_CYCLE);
     }
     public void lowerIntake(){
         if (!IntakeSparkInitialized){
             return;
         }
-        IntakePickup.set(Constants.INTAKE_ARM_LOWER_DUTY_CYCLE);
+        IntakePickup.set(-Constants.INTAKE_ARM_LOWER_DUTY_CYCLE);
     }
     public void liftIntakeSlow(){
         if (!IntakeSparkInitialized){
             return;
         }
-        IntakePickup.set(Constants.INTAKE_ARM_LIFT_DUTY_CYCLE * 0.3);
+        IntakePickup.set(-Constants.INTAKE_ARM_LIFT_DUTY_CYCLE * 0.3);
     }
     public void stopRaiseMotor(){
         if (!IntakeSparkInitialized){
