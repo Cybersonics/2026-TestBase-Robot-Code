@@ -4,6 +4,7 @@
 
 package frc.robot.commands;
 
+import frc.robot.Constants;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -90,12 +91,17 @@ public class LineAlignCommand extends Command {
         Pose2d robotPose = _drive.getPose();
         Translation2d robotPos = robotPose.getTranslation();
 
-        Pose2d[] waypoints = LineAlignConstants.getWaypoints();
+        
+        Pose2d[] waypoints;
+        if(robotPose.getX() > Constants.LOCAL_ZONE_X_LIMIT) {
+            waypoints = LineAlignConstants.getMidFieldWaypoints();
+        } else {
+            waypoints = LineAlignConstants.getWaypoints();
+        }
         if (waypoints.length == 0) {
             noWaypoint = true;
             return;
         }
-
         // --- Find closest waypoint by Euclidean distance ---
         double bestDist = Double.MAX_VALUE;
         Pose2d bestWP   = waypoints[0];

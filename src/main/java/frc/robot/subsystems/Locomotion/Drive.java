@@ -490,7 +490,6 @@ public class Drive extends SubsystemBase {
             // P control for angle: gain of 4 rad/s per radian error
             omega_out = angleErr * 4;
         }
-        System.out.printf("%f %f %f /n", omega_out, this.angleCommand,angleErr);
         
         // Calculate kinematics values for each module
         omegaL2 = omega_out * (DriveConstants.FrameConstants.kWheelBase / 2.0);

@@ -74,6 +74,7 @@ public class shooterMotors extends SubsystemBase {
     private GenericEntry dashboardPitchSetreadout = tuningTab.add("flywheelPitchSet" , 0.1).getEntry();
     private Supplier<Double> distanceToTargetSupplier = () -> 0.0;
     private Supplier<Double> pitchSupplier = () -> 0.0;
+    private Supplier<Double> radialVelocitySupplier = () -> 0.0; // m/s toward target (negative = closing, positive = opening)
     private boolean pitchSupplierExists = false;
     private boolean cameras_paused = false;
 
@@ -238,6 +239,9 @@ public class shooterMotors extends SubsystemBase {
     }
     public void setTargetDistanceSupplier(Supplier<Double> distanceToTargetSupplier){
         this.distanceToTargetSupplier = distanceToTargetSupplier;
+    }
+    public void setRadialVelocitySupplier(Supplier<Double> radialVelocitySupplier){
+        this.radialVelocitySupplier = radialVelocitySupplier;
     }   
     public void setFlywheelSpeed(){
         if (!FlywheelSparkInitialized){
@@ -302,6 +306,13 @@ public class shooterMotors extends SubsystemBase {
         double height = Constants.HopperPose.getZ();
         double g = 9.8-Constants.MAGNUS_EFFECT_ACCEL;
         double OptimalBallSpeed = .05+(distance)*Math.sqrt(g/(Math.sqrt(Math.pow(distance,2) + Math.pow(height,2)) - height));
+
+        // Radial velocity compensation: if the robot is moving away from the target
+        // (positive radialVelocity), add speed; if closing, subtract.
+        // This keeps the ball's ground-frame velocity consistent with the static solution.
+        double radialVel = radialVelocitySupplier.get(); // m/s, positive = opening distance
+        OptimalBallSpeed += radialVel * Constants.RADIAL_VELOCITY_SCALE;
+
         BallLaunchMPS.setDouble(OptimalBallSpeed);
         return OptimalBallSpeed;
     }

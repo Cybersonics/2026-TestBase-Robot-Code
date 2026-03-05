@@ -8,6 +8,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.networktables.GenericEntry;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -104,6 +105,10 @@ public class shooterAimingSubsystem {
         double dx = targetPose.getX() - currentPose.getX();
         double dy = targetPose.getY() - currentPose.getY();
         return Math.hypot(dx, dy);
+    }
+    /** Returns the current target position projected to the XY plane. */
+    public Translation2d getTargetTranslation2d(){
+        return targetPose.toPose2d().getTranslation();
     }
     /****************************************************************
      * Function to allow or disallow shooting based on robot position. Function also takes position into account 

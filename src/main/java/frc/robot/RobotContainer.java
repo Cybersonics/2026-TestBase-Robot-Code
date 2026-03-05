@@ -50,6 +50,7 @@ import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.networktables.GenericEntry;
 import edu.wpi.first.wpilibj.Timer;
@@ -184,6 +185,24 @@ public class RobotContainer {
         _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier,shooterMuzzleV0Supplier);
 
         _shooterMotors.setTargetDistanceSupplier(() -> _aiming_subsystem.distanceToTarget()); // Provide distance to target for flywheel velocity calculations
+
+        // Radial velocity supplier: dot(robotFieldVelocity, unit vector FROM robot TO target)
+        // Positive = robot moving away from target → ball needs more speed
+        // Negative = robot closing on target → ball needs less speed
+        _shooterMotors.setRadialVelocitySupplier(() -> {
+            Translation2d robotPos   = _drive.getPose().getTranslation();
+            Translation2d targetPos  = _aiming_subsystem.getTargetTranslation2d();
+            Translation2d toTarget   = targetPos.minus(robotPos);
+            double dist = toTarget.getNorm();
+            if (dist < 0.01) return 0.0; // avoid divide-by-zero when on top of target
+            // Unit vector from robot toward target
+            double ux = toTarget.getX() / dist;
+            double uy = toTarget.getY() / dist;
+            // Field-relative robot velocity
+            Transform2d vel = robotVelocitySupplier.get();
+            // Dot product gives radial component; negate so positive = moving AWAY
+            return -(vel.getX() * ux + vel.getY() * uy);
+        });
 
         Supplier<Double> ShooterSolverYawSupplier = () -> _aiming_subsystem.getRobotRequiredYawRad();
         Supplier<Boolean> ShooterSolverSolutionFoundSupplier = () -> _aiming_subsystem.isAimingAllowed();
@@ -327,7 +346,7 @@ public class RobotContainer {
 
         this.driverController.rightTrigger().whileTrue(new StartEndCommand( // startEndCommands protects against sticky functions over disable cycles.
             () -> {
-                if(!cameras_paused){
+                if(!cameras_paused || RobotBase.isSimulation()) { // Allow aiming even if cameras are paused in simulation for testing purposes
                     _aiming_subsystem.AllowAiming(true);
                 }
             },
@@ -501,6 +520,9 @@ public class RobotContainer {
     }
     @SuppressWarnings("unused")
     private void setCameraPoseUpdate(boolean paused) {
+        if (RobotBase.isSimulation()) {
+            return;
+        }
         this.cameras_paused = paused;
         // System.out.printf("Cameras paused = %b", this.cameras_paused);
         for (var camera : _cameras) {

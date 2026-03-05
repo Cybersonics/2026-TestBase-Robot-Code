@@ -75,12 +75,17 @@ public class Constants extends SubsystemBase{
     public static final double SHOOTER_YAW_TO_ROBOT_DEG  = 0.0;                          // yaw offset from robot heading
 
     // Magnus effect – tunable from Shuffleboard at runtime
-    public static double MAGNUS_EFFECT_ACCEL = 0.9;                               // Counteracts gravity on projectile
-    private static final GenericEntry MAGNUS_EFFECT_ACCEL_ENTRY = tab.add("Magnus Effect Accel", 0.9).getEntry();
-    public static double MAGNUS_EFFECT_ACCEL_SIM = 0.9;                               // Counteracts gravity on projectile
-    private static final GenericEntry MAGNUS_EFFECT_ACCEL_SIM_ENTRY = tab.add("Magnus Effect Accel Sim", 0.9).getEntry();
-    public static  double MAGNUS_EFFECT_ACCEL_SIM_STDDEV = 0.1;                // Standard deviation for simulation randomness
-    private static final GenericEntry MAGNUS_EFFECT_ACCEL_SIM_STDDEV_ENTRY = tab.add("Magnus Effect Accel Sim StdDev", 0.1).getEntry();
+    public static double MAGNUS_EFFECT_ACCEL = 0.0;                               // Counteracts gravity on projectile
+    private static final GenericEntry MAGNUS_EFFECT_ACCEL_ENTRY = tab.add("Magnus Effect Accel", 0.0).getEntry();
+    public static double MAGNUS_EFFECT_ACCEL_SIM = 0.0;                               // Counteracts gravity on projectile
+    private static final GenericEntry MAGNUS_EFFECT_ACCEL_SIM_ENTRY = tab.add("Magnus Effect Accel Sim", 0.0).getEntry();
+    public static  double MAGNUS_EFFECT_ACCEL_SIM_STDDEV = 0.0;                // Standard deviation for simulation randomness
+    private static final GenericEntry MAGNUS_EFFECT_ACCEL_SIM_STDDEV_ENTRY = tab.add("Magnus Effect Accel Sim StdDev", 0.0).getEntry();
+
+    // Radial velocity compensation – scales the robot's radial speed (m/s toward/away from target)
+    // and adds it to the ball launch speed.  Positive = moving away → more power.
+    public static double RADIAL_VELOCITY_SCALE = 1.0;                             // dimensionless multiplier
+    private static final GenericEntry RADIAL_VELOCITY_SCALE_ENTRY = tab.add("Radial Vel Scale", 1.0).getEntry();
 
 
     /****************************************************************
@@ -338,14 +343,14 @@ public class Constants extends SubsystemBase{
     public static final AprilTagFieldLayout aprilTagFieldLayout = new AprilTagFieldLayout(java.util.List.of(AllAprilTags), realFieldAprilTagLayout.getFieldLength(), realFieldAprilTagLayout.getFieldWidth());
     
     private static AprilTagFieldLayout loadAprilTagFieldLayout(String relativePath) {
-    try {
-        String fullPath = Filesystem.getDeployDirectory().toPath().resolve(relativePath).toString();
-        System.out.printf("Loading AprilTag field layout from %s\n", fullPath);
-        return new AprilTagFieldLayout(fullPath);
-    } catch (IOException e) {
-        throw new UncheckedIOException("Failed to load AprilTag field layout from " + relativePath, e);
+        try {
+            String fullPath = Filesystem.getDeployDirectory().toPath().resolve(relativePath).toString();
+            System.out.printf("Loading AprilTag field layout from %s\n", fullPath);
+            return new AprilTagFieldLayout(fullPath);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load AprilTag field layout from " + relativePath, e);
+        }
     }
-}
     public static final double FIELD_LENGTH = realFieldAprilTagLayout.getFieldLength();
     public static final double FIELD_WIDTH = realFieldAprilTagLayout.getFieldWidth();
     
@@ -402,6 +407,14 @@ public class Constants extends SubsystemBase{
             new Pose2d(8.57,7.477, Rotation2d.fromDegrees(0)),
             // new Pose2d(4.0, 2.0, Rotation2d.fromDegrees(90)),
         };
+        private static final Pose2d[] BLUE_WAYPOINTS_MID_FIELD = {
+            new Pose2d(4.57,.655, Rotation2d.fromDegrees(0)),
+            new Pose2d(4.57,7.477, Rotation2d.fromDegrees(0)),
+            new Pose2d(8.57,.655, Rotation2d.fromDegrees(0)),
+            new Pose2d(8.57,7.477, Rotation2d.fromDegrees(0)),
+            new Pose2d(5.73,3.64, Rotation2d.fromDegrees(90)),
+            new Pose2d(10.85,3.64, Rotation2d.fromDegrees(90)),
+        };
 
         /** Return the waypoint list for the current alliance colour. */
         public static Pose2d[] getWaypoints() {
@@ -410,6 +423,24 @@ public class Constants extends SubsystemBase{
                          && alliance.get() == edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
             if (!isRed) {
                 return BLUE_WAYPOINTS;
+            }
+            // Mirror each pose for Red: X → FIELD_LENGTH - X, heading → heading + 180°
+            Pose2d[] red = new Pose2d[BLUE_WAYPOINTS.length];
+            for (int i = 0; i < BLUE_WAYPOINTS.length; i++) {
+                Pose2d bp = BLUE_WAYPOINTS[i];
+                red[i] = new Pose2d(
+                    FIELD_LENGTH - bp.getX(),
+                    bp.getY(),
+                    bp.getRotation().rotateBy(Rotation2d.fromDegrees(180)));
+            }
+            return red;
+        }
+        public static Pose2d[] getMidFieldWaypoints() {
+            var alliance = edu.wpi.first.wpilibj.DriverStation.getAlliance();
+            boolean isRed = alliance.isPresent()
+                         && alliance.get() == edu.wpi.first.wpilibj.DriverStation.Alliance.Red;
+            if (!isRed) {
+                return BLUE_WAYPOINTS_MID_FIELD;
             }
             // Mirror each pose for Red: X → FIELD_LENGTH - X, heading → heading + 180°
             Pose2d[] red = new Pose2d[BLUE_WAYPOINTS.length];
@@ -484,6 +515,8 @@ public class Constants extends SubsystemBase{
         MAGNUS_EFFECT_ACCEL = MAGNUS_EFFECT_ACCEL_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL);
         MAGNUS_EFFECT_ACCEL_SIM = MAGNUS_EFFECT_ACCEL_SIM_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM);
         MAGNUS_EFFECT_ACCEL_SIM_STDDEV = MAGNUS_EFFECT_ACCEL_SIM_STDDEV_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM_STDDEV);
+        // Radial velocity compensation scale
+        RADIAL_VELOCITY_SCALE = RADIAL_VELOCITY_SCALE_ENTRY.getDouble(RADIAL_VELOCITY_SCALE);
         // Feeder motor duty cycles
         FEEDER_DUTY_CYCLE        = FEEDER_DUTY_ENTRY.getDouble(FEEDER_DUTY_CYCLE);
         FEEDER_BELT_DUTY_CYCLE   = FEEDER_BELT_DUTY_ENTRY.getDouble(FEEDER_BELT_DUTY_CYCLE);
