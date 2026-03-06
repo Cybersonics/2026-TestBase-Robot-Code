@@ -101,6 +101,11 @@ public class Constants extends SubsystemBase{
     public static final double FLYWHEEL_PID_I              = 0.0;
     public static final double FLYWHEEL_PID_D              = 0.0;
 
+    // Flywheel max velocity and acceleration (m/s and m/s²)
+    public static final double FLYWHEEL_MAX_VELOCITY = 25.0;      // m/s – tune based on mechanism capabilities
+    public static final double FLYWHEEL_MAX_ACCELERATION = 50.0; // m/s² – tune based on mechanism capabilities
+    public static final double FLYWHEEL_ALLOWED_ERROR = 0.5;     // m/s – how close to target is "close enough" for PID
+
     // Feeder motor config
     public static final double FEEDER_RAMP_RATE            = 0.5;        // seconds, open-loop ramp
     public static final int    FEEDER_CURRENT_LIMIT        = 55;         // amps, smart current limit
@@ -109,9 +114,9 @@ public class Constants extends SubsystemBase{
     public static final double FEEDER_PID_D                = 0.0;
 
     // Feeder / belt / roller duty-cycle setpoints (tunable via Shuffleboard)
-    public static double FEEDER_DUTY_CYCLE           = -0.85;
-    public static double FEEDER_BELT_DUTY_CYCLE      = 0.6;
-    public static double FEEDER_ROLLER_DUTY_CYCLE    = 0.7;
+    public static double FEEDER_DUTY_CYCLE           = -0.95;
+    public static double FEEDER_BELT_DUTY_CYCLE      = 0.9;
+    public static double FEEDER_ROLLER_DUTY_CYCLE    = 0.95;
 
     private static final ShuffleboardLayout feederLayout = tab.getLayout("Feeder Motors", BuiltInLayouts.kList);
     private static final GenericEntry FEEDER_DUTY_ENTRY        = feederLayout.add("Feeder Wheel (%)", FEEDER_DUTY_CYCLE).getEntry();
@@ -139,8 +144,8 @@ public class Constants extends SubsystemBase{
      * Set INSIDE the physical hardstops to prevent damage.
      * 0° = fully down, positive = arm rising.
      *****************************************************************/
-    public static final double INTAKE_ARM_MIN_DEG = -100;   
-    public static final double INTAKE_ARM_MAX_DEG = 0;  
+    public static final double INTAKE_ARM_MIN_DEG = -95;   
+    public static final double INTAKE_ARM_MAX_DEG = 10;  
 
     /****************************************************************
      * Intake Motor Configuration
@@ -475,9 +480,9 @@ public class Constants extends SubsystemBase{
                 Units.inchesToMeters(6.625+1.125),                                      // y rbt to cam in meters
                 Units.inchesToMeters(16.45))                                    // z rbt to cam in meters
             , new Rotation3d(
-                Units.degreesToRadians(0),        // roll
-                Units.degreesToRadians(0),        // pitch
-                Units.degreesToRadians(135)         // yaw
+                Units.degreesToRadians(0)+0.02,        // roll
+                Units.degreesToRadians(0)+0.01,        // pitch
+                Units.degreesToRadians(132)         // yaw
             ))),
         CAMERA2("Right-Camera", 
             new Transform3d( new Translation3d( 
@@ -485,8 +490,8 @@ public class Constants extends SubsystemBase{
                 -Units.inchesToMeters(6.625+1.125),                                      // y rbt to cam in meters
                 Units.inchesToMeters(16.45))                                    // z rbt to cam in meters
             , new Rotation3d(
-                0.000,                              // roll
-                0.00,                                  // pitch
+                0.034,                              // roll
+                0.057,                                  // pitch
                 Units.degreesToRadians(-135)                               // yaw
             ))),
             

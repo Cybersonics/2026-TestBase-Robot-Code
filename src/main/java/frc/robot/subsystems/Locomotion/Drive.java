@@ -216,8 +216,8 @@ public class Drive extends SubsystemBase {
     // Physical robot dimensions for kinematics
     public static final double length_with_bumpers = .9271;
     // Default starting position for autonomous
-    public static final Pose2d start_pose_defualt = new Pose2d(1,1, Rotation2d.fromDegrees(0));
-
+    public static final Pose2d start_pose_defualt = new Pose2d(16.54175-.45, 8.0137-.45, Rotation2d.fromDegrees(180));
+    
     // Motor inversion flags for swerve module configuration
     private final boolean invertDrive = false;
     private final boolean invertSteer = true;
@@ -345,7 +345,7 @@ public class Drive extends SubsystemBase {
             robotPoseEstimate = new SwerveDrivePoseEstimator(DriveConstants.FrameConstants.kDriveKinematics,
                     this._gyro.getGyroRotation2D(), getPositions(), start_pose_defualt,
                     VecBuilder.fill(0.05, 0.05, Units.degreesToRadians(5)),
-                    VecBuilder.fill(0.5, 0.5, Units.degreesToRadians(30)));
+                    VecBuilder.fill(1.5, 1.5, Units.degreesToRadians(30)));
         }
 
         try {
