@@ -21,7 +21,7 @@
       },
       "prevControl": {
         "x": 1.5,
-        "y": 2.0
+        "y": 2.0000000000000004
       },
       "nextControl": null,
       "isLocked": false,

@@ -487,6 +487,7 @@ public class RobotContainer {
             () -> {_shooterMotors.setFlywheelSpeed();_shooterMotors.setFeederSpeed(); _intake.setIntakeSpeed(); _intake.liftIntakeSlow();},
             () -> {_shooterMotors.stopFlywheel();_shooterMotors.stopFeeder(); _intake.stopIntake(); _intake.lowerIntake();}));
 
+        NamedCommands.registerCommand("SpinUp", new InstantCommand(() -> _shooterMotors.setFlywheelSpeed()));
 
         
     }
