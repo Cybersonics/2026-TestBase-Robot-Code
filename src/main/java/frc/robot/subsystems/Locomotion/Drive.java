@@ -515,7 +515,7 @@ public class Drive extends SubsystemBase {
         double forward = RobotVelocity.getX();
         double strafe = RobotVelocity.getY();
         double omega = fieldRelativeSpeeds.omegaRadiansPerSecond;
-        
+        // System.out.println("Auto drive command: forward=" + forward + " strafe=" + strafe + " omega=" + omega);
         // Process input to drive modules
         this.processInput(forward, strafe, omega, false, true, false);
     }
@@ -523,6 +523,7 @@ public class Drive extends SubsystemBase {
     // Core input processing: convert command values to swerve module states
     public void processInput(double forward, double strafe, double omegain_or_anglein, boolean deadStick, boolean directOmega, boolean useAngleCommandNotOmega) {
         double dt = 0.02;
+        
         if(AutoAimRequestedFlag.get()){ // if Trigger is pulled to auto aim, use shooter solver yaw as angle command instead of supplying an omega
             useAngleCommandNotOmega = true;
             omegain_or_anglein = ShooterSolverYawSupplier.get();
@@ -530,6 +531,9 @@ public class Drive extends SubsystemBase {
             // System.out.println(omegain_or_anglein);
         }
         // Reset input if dead stick engaged
+        if(directOmega && forward == 0 && strafe == 0 && omegain_or_anglein == 0){
+            deadStick = true;
+        }
         if(deadStick){
             forward = 0;
             strafe = 0;
@@ -631,15 +635,13 @@ public class Drive extends SubsystemBase {
 
         // Apply commands to modules or stop if dead stick
         if (deadStick) {
-            frontLeft.setDriveSpeed(0);
-            frontRight.setDriveSpeed(0);
-            backLeft.setDriveSpeed(0);
-            backRight.setDriveSpeed(0);
-
-            frontLeft.setSteerSpeed(0);
-            frontRight.setSteerSpeed(0);
-            backLeft.setSteerSpeed(0);
-            backRight.setSteerSpeed(0);
+            // Use setSwerve with zero speed to keep closed-loop velocity hold active.
+            // Previously used setDriveSpeed(0) which is open-loop duty cycle = 0,
+            // causing the robot to coast instead of actively braking to zero.
+            frontLeft.setSwerve(angleFL, 0, this._driveCorrect);
+            frontRight.setSwerve(angleFR, 0, this._driveCorrect);
+            backLeft.setSwerve(angleBL, 0, this._driveCorrect);
+            backRight.setSwerve(angleBR, 0, this._driveCorrect);
 
         } else {
             // Send angles and speeds to each swerve module
