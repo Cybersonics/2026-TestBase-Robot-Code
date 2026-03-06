@@ -243,12 +243,14 @@ public class Camera extends SubsystemBase {
                         est -> {
                             // Adjust confidence based on tag detection quality
                             var estStdDevs = getEstimationStdDevs();
-                            // Calculate difference between vision and odometry estimates
-                            var err = robotPoseGetter.get().minus(est.estimatedPose.toPose2d());
-                            double distErr = Math.abs(Math.hypot(err.getX(),err.getY()));
-                            // Only use vision updates that are close to our current position estimate
-                            if(distErr < Constants.ACCEPTABLE_CAMERA_POSE_UPDATE_DISTANCE){
-                                estConsumer.accept(est.estimatedPose.toPose2d(), est.timestampSeconds, estStdDevs);
+                            // Basic sanity: reject poses that are clearly off the field
+                            // (e.g. negative coordinates or way beyond field boundaries).
+                            // Fine-grained rejection (innovation, velocity, convergence)
+                            // is handled inside Drive.addVisionMeasurement.
+                            var pose = est.estimatedPose.toPose2d();
+                            if (pose.getX() > -1 && pose.getX() < 20
+                                    && pose.getY() > -1 && pose.getY() < 10) {
+                                estConsumer.accept(pose, est.timestampSeconds, estStdDevs);
                             }
                         });
                 if(visionEst.isPresent()){
