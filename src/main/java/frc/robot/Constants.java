@@ -462,7 +462,13 @@ public class Constants extends SubsystemBase{
     // At the risk of complicating this camera related part of the constants, 
     // I have made it so that multiple camera parameters can be added here,
     //  and there should not be any other changes elsewhere in the code. CMR
-    public static final double ACCEPTABLE_CAMERA_POSE_UPDATE_DISTANCE = 20.0; // meters
+    // Hard rejection radius for Camera → Drive vision measurements.
+    // This is a safety net against tag misidentification; it does NOT need
+    // to be large enough for initial relocalization (Drive handles that
+    // internally via the poseInitialized state machine).  The innovation
+    // gate in Drive.addVisionMeasurement provides soft rejection for
+    // measurements within this radius.
+    public static final double ACCEPTABLE_CAMERA_POSE_UPDATE_DISTANCE = 2.0; // meters
     public static final Pose2d ROBOT_POSE_FOR_CALIBRATION = new Pose2d(
         new Translation2d(0.0, 0.0),
         new Rotation2d(0.0)

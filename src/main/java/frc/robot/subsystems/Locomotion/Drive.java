@@ -307,6 +307,74 @@ public class Drive extends SubsystemBase {
     private double lastInputTime = 0;
     private double input_velocity_magnitude = 0;
 
+    // ── Vision convergence tracking for anti-oscillation ──────────────────
+    //
+    // Three layers of protection against noisy / disagreeing cameras:
+    //
+    //  Layer 1 – Velocity gate
+    //     Stationary odometry is ground-truth ("I haven't moved").  Inflate
+    //     vision stddevs at low speed so cameras can't yank the pose around.
+    //
+    //  Layer 2 – Innovation gate
+    //     A single measurement far from the current estimate is likely from a
+    //     badly-placed tag.  Scale stddevs proportionally to innovation so
+    //     outliers have less authority even while moving.
+    //
+    //  Layer 3 – Convergence decay
+    //     Consecutive agreeing measurements progressively suppress further
+    //     corrections, simulating the P_k shrinkage of a real EKF.  A large
+    //     innovation resets the counter so vision can correct again.
+    //
+    // Together these layers prevent oscillation at rest AND while driving
+    // through areas with imprecise AprilTag placement.
+    // ───────────────────────────────────────────────────────────────────────
+
+    // Counts consecutive vision measurements with small innovation
+    private int visionAgreementCount = 0;
+    // Innovation below this counts as "agreement" (meters)
+    private static final double kVisionAgreementThresholdMeters = 0.15;
+    // Maximum stddev multiplier when stationary (layer 1)
+    private static final double kMaxStationaryStdDevMultiplier = 8.0;
+    // Speed at which velocity multiplier decays to 1× (layer 1)
+    private static final double kFullSpeedThreshold = 1.0;
+    // Per-frame convergence gain (layer 3)
+    private static final double kConvergenceGainPerFrame = 0.3;
+    // Innovation (meters) at which the innovation multiplier reaches 2× (layer 2)
+    // Measurements within this distance get mild scaling; beyond it, scaling grows quadratically
+    private static final double kInnovationHalfMeters = 0.3;
+
+    // Cross-camera disagreement tracking: stores the last pose reported by each camera
+    // so we can detect when cameras disagree and inflate both stddevs
+    private Pose2d lastCameraPoseA = null;
+    @SuppressWarnings("unused") // assigned for history rotation; available for telemetry
+    private Pose2d lastCameraPoseB = null;
+    private double lastCameraTimestampA = 0;
+    @SuppressWarnings("unused") // assigned for history rotation; available for telemetry
+    private double lastCameraTimestampB = 0;
+    // If cameras disagree by more than this, inflate stddevs for both (meters)
+    private static final double kCameraDisagreementThreshold = 0.25;
+    // Maximum age of a cross-camera measurement to still be considered "recent" (seconds)
+    private static final double kCameraMeasurementStaleSeconds = 0.25;
+    // Multiplier applied when cameras disagree with each other
+    private static final double kCameraDisagreementMultiplier = 4.0;
+
+    // ── Pose initialization state ─────────────────────────────────────────
+    // false until we receive a confident vision fix OR auto sets a starting pose.
+    // While false: first confident vision measurement hard-resets the pose
+    //              (relocalization from anywhere on the field).
+    // While true:  normal gated addVisionMeasurement with tight rejection.
+    // This eliminates the need for a 20 m rejection radius.
+    private boolean poseInitialized = false;
+    // Number of confident vision measurements required before accepting the
+    // initial relocalization (guards against a single bad frame snapping
+    // the pose to a wrong location).
+    private static final int kInitRequiredAgreements = 3;
+    // Buffer for collecting initial vision candidates
+    private Pose2d initCandidatePose = null;
+    private int initAgreementCount = 0;
+    // How close consecutive init candidates must be to count as agreeing (meters)
+    private static final double kInitAgreementThreshold = 0.5;
+
     // ================================================================================================
     //
     //  END OF VARIABLE DECLARATION
@@ -613,8 +681,121 @@ public class Drive extends SubsystemBase {
         robotPoseEstimate.addVisionMeasurement(poseEst, timestamp);
     }
 
+    /**
+     * Vision measurement injection with three-layer stddev scaling and
+     * automatic initial relocalization.
+     *
+     * INITIALIZATION (poseInitialized == false):
+     *   On the test field (no auto to set a starting pose) the estimator
+     *   starts at (1,1,0) which may be far from the real location.
+     *   Instead of using a huge rejection radius, we collect vision
+     *   candidates and require kInitRequiredAgreements consecutive
+     *   measurements within kInitAgreementThreshold of each other before
+     *   hard-resetting the pose.  This ensures we don't snap to a single
+     *   bad frame, while allowing relocalization from anywhere on the field.
+     *
+     * NORMAL OPERATION (poseInitialized == true):
+     *   Layer 1 — Velocity gate:
+     *     Stationary odometry is ground-truth.  Inflate vision stddevs at
+     *     low speed so disagreeing cameras can't yank the pose around.
+     *
+     *   Layer 2 — Innovation gate:
+     *     Measurements far from the current estimate get their stddevs
+     *     scaled up proportionally to innovation².  Works at any speed.
+     *
+     *   Layer 3 — Convergence decay:
+     *     Consecutive agreeing measurements progressively inflate stddevs,
+     *     simulating P_k shrinkage of a real EKF.
+     *
+     *   Cross-camera disagreement:
+     *     Tracks recent vision measurements.  If consecutive measurements
+     *     disagree, an additional multiplier is applied.
+     */
     public void addVisionMeasurement(Pose2d poseEst, double timestamp, Matrix<N3, N1> stdDevs) {
-        robotPoseEstimate.addVisionMeasurement(poseEst, timestamp, stdDevs);    
+        // ── Initial relocalization ──────────────────────────────────
+        // Before pose is initialized, collect agreeing candidates then
+        // hard-reset.  No rejection radius needed — any tag on the field
+        // is accepted as a candidate.
+        if (!poseInitialized) {
+            if (initCandidatePose == null) {
+                // First candidate — store it
+                initCandidatePose = poseEst;
+                initAgreementCount = 1;
+                System.out.println("[Drive] Init candidate #1: " + poseEst);
+                return;
+            }
+            double distToCandidate = initCandidatePose.getTranslation()
+                    .getDistance(poseEst.getTranslation());
+            if (distToCandidate < kInitAgreementThreshold) {
+                // Agrees with candidate — count it
+                initAgreementCount++;
+                // Average the candidate with the new measurement for stability
+                initCandidatePose = new Pose2d(
+                    (initCandidatePose.getX() + poseEst.getX()) / 2.0,
+                    (initCandidatePose.getY() + poseEst.getY()) / 2.0,
+                    poseEst.getRotation());
+                System.out.println("[Drive] Init candidate #" + initAgreementCount
+                        + ": " + initCandidatePose + " (dist=" + distToCandidate + ")");
+                if (initAgreementCount >= kInitRequiredAgreements) {
+                    // Enough agreement — hard-reset to the averaged candidate
+                    System.out.println("[Drive] ★ Pose initialized from vision: "
+                            + initCandidatePose);
+                    resetPose(initCandidatePose);
+                    // resetPose sets poseInitialized = true
+                }
+            } else {
+                // Disagrees — restart with this measurement as the new candidate
+                initCandidatePose = poseEst;
+                initAgreementCount = 1;
+                System.out.println("[Drive] Init candidate reset (dist="
+                        + distToCandidate + "): " + poseEst);
+            }
+            return;
+        }
+
+        // ── Layer 1: Velocity gate ──────────────────────────────────
+        double speedFraction = MathUtil.clamp(
+            input_velocity_magnitude / kFullSpeedThreshold, 0.0, 1.0);
+        double velocityMultiplier = MathUtil.interpolate(
+            kMaxStationaryStdDevMultiplier, 1.0, speedFraction);
+
+        // ── Layer 2: Innovation gate ────────────────────────────────
+        double innovation = getPose().getTranslation().getDistance(poseEst.getTranslation());
+        double innovationMultiplier = 1.0 + (innovation * innovation)
+                                            / (kInnovationHalfMeters * kInnovationHalfMeters);
+
+        // ── Layer 3: Convergence decay ──────────────────────────────
+        if (innovation < kVisionAgreementThresholdMeters) {
+            visionAgreementCount++;
+        } else {
+            visionAgreementCount = 0;
+        }
+        double convergenceMultiplier = 1.0 + visionAgreementCount * kConvergenceGainPerFrame;
+
+        // ── Cross-camera disagreement ───────────────────────────────
+        double now = Timer.getFPGATimestamp();
+        double cameraDisagreementMultiplier = 1.0;
+        if (lastCameraPoseA != null
+                && (now - lastCameraTimestampA) < kCameraMeasurementStaleSeconds) {
+            double interCameraDistance = lastCameraPoseA.getTranslation()
+                    .getDistance(poseEst.getTranslation());
+            if (interCameraDistance > kCameraDisagreementThreshold) {
+                cameraDisagreementMultiplier = kCameraDisagreementMultiplier;
+            }
+        }
+        lastCameraPoseB = lastCameraPoseA;
+        lastCameraTimestampB = lastCameraTimestampA;
+        lastCameraPoseA = poseEst;
+        lastCameraTimestampA = now;
+
+        // ── Combine all multipliers ─────────────────────────────────
+        double combinedMultiplier = velocityMultiplier
+                                  * innovationMultiplier
+                                  * convergenceMultiplier
+                                  * cameraDisagreementMultiplier;
+        Matrix<N3, N1> scaledStdDevs = stdDevs.times(combinedMultiplier);
+
+        robotPoseEstimate.addVisionMeasurement(poseEst, timestamp, scaledStdDevs);
     }
 
     public void addPIDTUNING(GeneticPP_PIDTuning PIDTUN){
@@ -724,6 +905,10 @@ public class Drive extends SubsystemBase {
         }else{
             robotPoseEstimate.resetPosition(_gyro.getRotation2d(), getPositions(), pose);
         }
+        // Mark pose as initialized so vision gating uses tight thresholds
+        poseInitialized = true;
+        initCandidatePose = null;
+        initAgreementCount = 0;
     }
 
     // Reset robot heading to zero degrees
