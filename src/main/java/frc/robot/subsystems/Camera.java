@@ -109,6 +109,7 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import java.util.function.Supplier;
 import java.util.List;
@@ -149,9 +150,9 @@ public class Camera extends SubsystemBase {
         
     
     // Standard deviation for single AprilTag detections (higher uncertainty)
-    public static final Matrix<N3, N1> kSingleTagStdDevs = VecBuilder.fill(2, 2, 4);
+    public static final Matrix<N3, N1> kSingleTagStdDevs = VecBuilder.fill(4, 4, 8);
     // Standard deviation for multiple AprilTag detections (lower uncertainty)
-    public static final Matrix<N3, N1> kMultiTagStdDevs = VecBuilder.fill(.5, .5, 1);
+    public static final Matrix<N3, N1> kMultiTagStdDevs = VecBuilder.fill(1, 1, 2);
 
     public Camera(String cameraName, Transform3d robotToCam_in, EstimateConsumer estconsumer,Supplier<Pose2d> robotPoseGetter) {
         // System.out.printf("before %s\n", cameraName);
@@ -231,6 +232,13 @@ public class Camera extends SubsystemBase {
             }
             if(!calibration_targets_found){
                 // Validate and send pose to drive subsystem
+                var pose3d = visionEst.get().estimatedPose;
+                SmartDashboard.putNumber("pose_" + name + "_X", pose3d.getX());
+                SmartDashboard.putNumber("pose_" + name + "_Y", pose3d.getY());
+                SmartDashboard.putNumber("pose_" + name + "_Z", pose3d.getZ());
+                SmartDashboard.putNumber("pose_" + name + "_Roll", pose3d.getRotation().getX());
+                SmartDashboard.putNumber("pose_" + name + "_Pitch", pose3d.getRotation().getY());
+                SmartDashboard.putNumber("pose_" + name + "_Yaw", pose3d.getRotation().getZ());
                 visionEst.ifPresent(
                         est -> {
                             // Adjust confidence based on tag detection quality
@@ -363,7 +371,7 @@ public class Camera extends SubsystemBase {
                     estStdDevs = estStdDevs.times(1 + (avgDist * avgDist / 30));
                     
                 // Apply ambiguity penalty to uncertainty
-                estStdDevs = estStdDevs.times(1 + avgAmbiguity);
+                estStdDevs = estStdDevs.times(Math.pow((1 + avgAmbiguity),2));
                 curStdDevs = estStdDevs;
             }
         }
