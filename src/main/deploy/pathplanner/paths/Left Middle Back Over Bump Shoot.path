@@ -3,29 +3,29 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 7.81262417218543,
-        "y": 4.6883940397350985
+        "x": 7.8,
+        "y": 5.15
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.672814569536424,
-        "y": 5.879023178807946
+        "x": 6.660190397350994,
+        "y": 6.340629139072848
       },
       "isLocked": false,
       "linkedName": "Left Middle Pickup"
     },
     {
       "anchor": {
-        "x": 2.2587748344370855,
-        "y": 5.748344370860926
+        "x": 1.8,
+        "y": 5.5
       },
       "prevControl": {
-        "x": 3.1227069536423837,
-        "y": 5.748344370860926
+        "x": 2.663932119205298,
+        "y": 5.5
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Left Side Shoot Position"
     }
   ],
   "rotationTargets": [
@@ -62,7 +62,7 @@
     "rotation": -33.9765440362567
   },
   "reversed": false,
-  "folder": "Left Trench Autos",
+  "folder": "Left Trench Auto",
   "idealStartingState": {
     "velocity": 0,
     "rotation": -90.0

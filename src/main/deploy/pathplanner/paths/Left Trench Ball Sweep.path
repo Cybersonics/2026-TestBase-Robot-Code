@@ -16,12 +16,12 @@
     },
     {
       "anchor": {
-        "x": 7.81262417218543,
-        "y": 4.6883940397350985
+        "x": 7.8,
+        "y": 5.15
       },
       "prevControl": {
-        "x": 7.81262417218543,
-        "y": 7.0392005051445405
+        "x": 7.8,
+        "y": 7.5008064654094415
       },
       "nextControl": null,
       "isLocked": false,
@@ -95,7 +95,7 @@
     "rotation": -90.0
   },
   "reversed": false,
-  "folder": "Left Trench Autos",
+  "folder": "Left Trench Auto",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

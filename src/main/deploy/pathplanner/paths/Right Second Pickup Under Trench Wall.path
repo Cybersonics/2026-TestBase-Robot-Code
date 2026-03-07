@@ -1,0 +1,106 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 2.055496688741722,
+        "y": 2.4741142384105967
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.56182119205298,
+        "y": -0.05234271523178746
+      },
+      "isLocked": false,
+      "linkedName": "Right Side Shoot Position"
+    },
+    {
+      "anchor": {
+        "x": 5.518485099337749,
+        "y": 0.7172102649006615
+      },
+      "prevControl": {
+        "x": 4.855405695244884,
+        "y": 0.7299617919024468
+      },
+      "nextControl": {
+        "x": 6.273518211920529,
+        "y": 0.7026903973509935
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.485927152317881,
+        "y": 0.7172102649006615
+      },
+      "prevControl": {
+        "x": 6.5856953642384095,
+        "y": 0.7099503311258286
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.2,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 0.7239709443099273,
+      "rotationDegrees": 0.0
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.9272084805653762,
+      "maxWaypointRelativePos": 2.0,
+      "constraints": {
+        "maxVelocity": 1.0,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 540.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "lowerIntake",
+      "waypointRelativePos": 0.3901060070671374,
+      "endWaypointRelativePos": 3.0,
+      "command": null
+    },
+    {
+      "name": "RunIntake",
+      "waypointRelativePos": 0.5003533568904749,
+      "endWaypointRelativePos": 3.0,
+      "command": null
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "reversed": false,
+  "folder": "Right Trench Auto",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 29.981639368849358
+  },
+  "useDefaultConstraints": true
+}

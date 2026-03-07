@@ -7,13 +7,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Left Trench Ball Sweep"
+            "pathName": "Right Trench Ball Sweep"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "Left Middle Back Over Bump Shoot"
+            "pathName": "Right Middle Back Over Bump Shoot"
           }
         },
         {
@@ -33,7 +33,7 @@
                     {
                       "type": "wait",
                       "data": {
-                        "waitTime": 4.0
+                        "waitTime": 3.0
                       }
                     },
                     {
@@ -43,7 +43,7 @@
                           {
                             "type": "wait",
                             "data": {
-                              "waitTime": 0.5
+                              "waitTime": 0.75
                             }
                           },
                           {
@@ -62,15 +62,15 @@
           }
         },
         {
-          "type": "wait",
-          "data": {
-            "waitTime": 7.0
-          }
-        },
-        {
           "type": "named",
           "data": {
             "name": "StopShoot"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Right Second Pickup Under Trench Wall"
           }
         }
       ]
