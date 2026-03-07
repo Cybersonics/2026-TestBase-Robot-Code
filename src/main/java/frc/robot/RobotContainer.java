@@ -360,8 +360,10 @@ public class RobotContainer {
 
 
         this.operatorController.rightTrigger().and(this.operatorController.x().negate()).whileTrue(new StartEndCommand(
-            () ->{ _shooterMotors.setFeederSpeed(); _intake.setIntakeSpeed();},
-            () -> {_shooterMotors.stopFeeder(); _intake.stopIntake();}
+            () ->{ _shooterMotors.setFeederSpeed(); //_intake.setIntakeSpeed();
+                },
+            () -> {_shooterMotors.stopFeeder(); //_intake.stopIntake();
+                }
         ));
 
         this.operatorController.leftBumper().and(this.operatorController.x().negate()).whileTrue(new StartEndCommand(
@@ -483,8 +485,10 @@ public class RobotContainer {
             () -> _aiming_subsystem.AllowAiming(true))
             .finallyDo(() -> _aiming_subsystem.AllowAiming(false)));
 
-        NamedCommands.registerCommand("Shoot", new StartEndCommand(
-            () -> {_shooterMotors.setFlywheelSpeed();_shooterMotors.setFeederSpeed(); _intake.setIntakeSpeed(); _intake.liftIntakeSlow();},
+        NamedCommands.registerCommand("Shoot", new InstantCommand(
+            () -> {_shooterMotors.setFlywheelSpeed();_shooterMotors.setFeederSpeed();//_intake.setIntakeSpeed();
+                _intake.liftIntakeSlow();}));
+        NamedCommands.registerCommand("StopShoot", new InstantCommand(
             () -> {_shooterMotors.stopFlywheel();_shooterMotors.stopFeeder(); _intake.stopIntake(); _intake.lowerIntake();}));
 
         NamedCommands.registerCommand("SpinUp", new InstantCommand(() -> _shooterMotors.setFlywheelSpeed()));

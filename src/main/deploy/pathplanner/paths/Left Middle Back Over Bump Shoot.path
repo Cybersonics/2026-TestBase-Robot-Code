@@ -9,19 +9,19 @@
       "prevControl": null,
       "nextControl": {
         "x": 6.672814569536424,
-        "y": 5.879023178807947
+        "y": 5.879023178807946
       },
       "isLocked": false,
       "linkedName": "Left Middle Pickup"
     },
     {
       "anchor": {
-        "x": 2.33137417218543,
-        "y": 5.879023178807947
+        "x": 2.2587748344370855,
+        "y": 5.748344370860926
       },
       "prevControl": {
-        "x": 3.1953062913907284,
-        "y": 5.879023178807947
+        "x": 3.1227069536423837,
+        "y": 5.748344370860926
       },
       "nextControl": null,
       "isLocked": false,
@@ -59,7 +59,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -40.0
+    "rotation": -33.9765440362567
   },
   "reversed": false,
   "folder": "Left Trench Autos",
