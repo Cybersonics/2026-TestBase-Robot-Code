@@ -306,6 +306,11 @@ public class Drive extends SubsystemBase {
     @SuppressWarnings("unused")
     private double lastInputTime = 0;
     private double input_velocity_magnitude = 0;
+    // True if processInput was already called this scheduler cycle.
+    // Reset in periodic(), set in processInput().  Used by
+    // processInputIfIdle() so that AutoAimCommand can drive the
+    // robot only when no other command has driven it this cycle.
+    private boolean processInputCalledThisCycle = false;
 
     // ── Vision convergence tracking for anti-oscillation ──────────────────
     //
@@ -480,6 +485,10 @@ public class Drive extends SubsystemBase {
      */
     @Override()
     public void periodic() {
+        // Reset per-cycle flag so processInputIfIdle() knows whether
+        // another command has already driven the modules this cycle.
+        processInputCalledThisCycle = false;
+
         // Update pose estimate from odometry and gyro
         if (!RobotBase.isSimulation()) {
             // Hardware: use real gyro rotation
@@ -522,6 +531,7 @@ public class Drive extends SubsystemBase {
     
     // Core input processing: convert command values to swerve module states
     public void processInput(double forward, double strafe, double omegain_or_anglein, boolean deadStick, boolean directOmega, boolean useAngleCommandNotOmega) {
+        processInputCalledThisCycle = true;
         double dt = 0.02;
         
         if(AutoAimRequestedFlag.get()){ // if Trigger is pulled to auto aim, use shooter solver yaw as angle command instead of supplying an omega
@@ -658,6 +668,22 @@ public class Drive extends SubsystemBase {
         lastSpeedBR = speedBR;
 
         lastInputTime = Timer.getFPGATimestamp();
+    }
+
+    /**
+     * Calls {@link #processInput} only if no other caller has already
+     * invoked it during this scheduler cycle.  This allows commands
+     * that do NOT require Drive (e.g. AutoAimCommand running in a
+     * PathPlanner parallel group) to drive the modules as a fallback
+     * without conflicting with DriveCommand or path-following.
+     */
+    public void processInputIfIdle(double forward, double strafe,
+            double omegain_or_anglein, boolean deadStick,
+            boolean directOmega, boolean useAngleCommandNotOmega) {
+        if (!processInputCalledThisCycle) {
+            processInput(forward, strafe, omegain_or_anglein,
+                         deadStick, directOmega, useAngleCommandNotOmega);
+        }
     }
     
     // Helper: calculate speed magnitude from two velocity components

@@ -19,6 +19,12 @@ import frc.robot.subsystems.utilities.CANHealthMonitor;
 import frc.robot.commands.DriveCommand;
 import frc.robot.commands.GeneticPP_PIDTuning;
 import frc.robot.commands.LineAlignCommand;
+import frc.robot.commands.named_commands.AutoAimCommand;
+import frc.robot.commands.named_commands.LiftIntakeCommand;
+import frc.robot.commands.named_commands.LowerIntakeCommand;
+import frc.robot.commands.named_commands.RunIntakeCommand;
+import frc.robot.commands.named_commands.ShootCommand;
+import frc.robot.commands.named_commands.SpinUpCommand;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -472,22 +478,16 @@ public class RobotContainer {
          * Shooter Commands
         *****************************************************************/
         
-        NamedCommands.registerCommand("lowerIntake", new InstantCommand(() -> _intake.lowerIntake()));
-        NamedCommands.registerCommand("liftIntake", new InstantCommand(() -> _intake.liftIntake()));
+        NamedCommands.registerCommand("lowerIntake", new LowerIntakeCommand(_intake));
+        NamedCommands.registerCommand("liftIntake", new LiftIntakeCommand(_intake));
 
-        NamedCommands.registerCommand("RunIntake", new StartEndCommand(
-            () -> _intake.setIntakeSpeed(),
-            () -> _intake.stopIntake()));
+        NamedCommands.registerCommand("RunIntake", new RunIntakeCommand(_intake));
 
-        NamedCommands.registerCommand("AutoAim", new RunCommand(
-            () -> _aiming_subsystem.AllowAiming(true))
-            .finallyDo(() -> _aiming_subsystem.AllowAiming(false)));
+        NamedCommands.registerCommand("AutoAim", new AutoAimCommand(_aiming_subsystem, _drive));
 
-        NamedCommands.registerCommand("Shoot", new StartEndCommand(
-            () -> {_shooterMotors.setFlywheelSpeed();_shooterMotors.setFeederSpeed(); _intake.setIntakeSpeed(); _intake.liftIntakeSlow();},
-            () -> {_shooterMotors.stopFlywheel();_shooterMotors.stopFeeder(); _intake.stopIntake(); _intake.lowerIntake();}));
+        NamedCommands.registerCommand("Shoot", new ShootCommand(_shooterMotors, _intake));
 
-        NamedCommands.registerCommand("SpinUp", new InstantCommand(() -> _shooterMotors.setFlywheelSpeed()));
+        NamedCommands.registerCommand("SpinUp", new SpinUpCommand(_shooterMotors));
 
         
     }
