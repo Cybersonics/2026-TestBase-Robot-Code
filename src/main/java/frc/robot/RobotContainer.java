@@ -366,8 +366,10 @@ public class RobotContainer {
 
 
         this.operatorController.rightTrigger().and(this.operatorController.x().negate()).whileTrue(new StartEndCommand(
-            () ->{ _shooterMotors.setFeederSpeed(); _intake.setIntakeSpeed();},
-            () -> {_shooterMotors.stopFeeder(); _intake.stopIntake();}
+            () ->{ _shooterMotors.setFeederSpeed(); //_intake.setIntakeSpeed();
+                },
+            () -> {_shooterMotors.stopFeeder(); //_intake.stopIntake();
+                }
         ));
 
         this.operatorController.leftBumper().and(this.operatorController.x().negate()).whileTrue(new StartEndCommand(

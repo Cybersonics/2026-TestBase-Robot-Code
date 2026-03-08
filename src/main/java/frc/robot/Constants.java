@@ -75,8 +75,9 @@ public class Constants extends SubsystemBase{
     public static final double SHOOTER_YAW_TO_ROBOT_DEG  = 0.0;                          // yaw offset from robot heading
 
     // Magnus effect – tunable from Shuffleboard at runtime
-    public static double MAGNUS_EFFECT_ACCEL = 0.0;                               // Counteracts gravity on projectile
-    private static final GenericEntry MAGNUS_EFFECT_ACCEL_ENTRY = tab.add("Magnus Effect Accel", 0.0).getEntry();
+    public static double MAGNUS_EFFECT_ACCEL = 0.9;                               // Counteracts gravity on projectile. Set to 0.9 for normal operation
+    //private static final GenericEntry MAGNUS_EFFECT_ACCEL_ENTRY = tab.add("Magnus Effect Accel", 0.0).getEntry();
+        private static final GenericEntry MAGNUS_EFFECT_ACCEL_ENTRY = tab.addPersistent("Magnus Effect Accel", 0.9).getEntry();
     public static double MAGNUS_EFFECT_ACCEL_SIM = 0.0;                               // Counteracts gravity on projectile
     private static final GenericEntry MAGNUS_EFFECT_ACCEL_SIM_ENTRY = tab.add("Magnus Effect Accel Sim", 0.0).getEntry();
     public static  double MAGNUS_EFFECT_ACCEL_SIM_STDDEV = 0.0;                // Standard deviation for simulation randomness

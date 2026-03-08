@@ -7,19 +7,31 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Left Trench Ball Sweep"
+            "pathName": "New Path"
           }
         },
         {
-          "type": "path",
+          "type": "wait",
           "data": {
-            "pathName": "Left Middle Back Over Bump Shoot"
+            "waitTime": 0.1
           }
         },
         {
           "type": "named",
           "data": {
             "name": "Shoot"
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 5.0
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "StopShoot"
           }
         }
       ]
