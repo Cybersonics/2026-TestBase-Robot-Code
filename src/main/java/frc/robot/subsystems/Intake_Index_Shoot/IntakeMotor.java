@@ -89,25 +89,31 @@ public class IntakeMotor extends SubsystemBase {
         intakePickupConfig.openLoopRampRate(Constants.INTAKE_ARM_RAMP_RATE);
         intakePickupConfig.smartCurrentLimit(Constants.INTAKE_ARM_CURRENT_LIMIT);
         intakePickupConfig.inverted(true);
+        intakePickupConfig.closedLoop.feedbackSensor(FeedbackSensor.kAbsoluteEncoder);
 
         // Absolute encoder — on the output shaft, reads arm position directly.
         // Used ONLY to seed the relative encoder on startup.
-        intakePickupConfig.absoluteEncoder.positionConversionFactor(Constants.INTAKE_ARM_ENCODER_POS_FACTOR);
+        intakePickupConfig.absoluteEncoder.positionConversionFactor(360);
+        
+        //intakePickupConfig.absoluteEncoder.positionConversionFactor(Constants.INTAKE_ARM_ENCODER_POS_FACTOR);
         intakePickupConfig.absoluteEncoder.velocityConversionFactor(Constants.INTAKE_ARM_ENCODER_VEL_FACTOR);
         intakePickupConfig.absoluteEncoder.inverted(false);
         intakePickupConfig.absoluteEncoder.zeroCentered(true);
         
         // Relative (internal) encoder — doesn't wrap, safe for soft limits.
         // Conversion factors: motor rotations → output degrees.
-        intakePickupConfig.encoder.positionConversionFactor(Constants.INTAKE_ARM_REL_POS_FACTOR);
-        intakePickupConfig.encoder.velocityConversionFactor(Constants.INTAKE_ARM_REL_VEL_FACTOR);
+        // TODO: Uncomment?
+        // intakePickupConfig.encoder.positionConversionFactor(Constants.INTAKE_ARM_REL_POS_FACTOR);
+        // intakePickupConfig.encoder.velocityConversionFactor(Constants.INTAKE_ARM_REL_VEL_FACTOR);
         // intakePickupConfig.encoder.setPosition(intakePickupConfig.absoluteEncoder.getPosition());
         // Soft limits use the primary (relative) encoder so they never see a wrap.
         intakePickupConfig.softLimit
             .forwardSoftLimitEnabled(true)
-            .forwardSoftLimit(Constants.INTAKE_ARM_MAX_DEG)
+            .forwardSoftLimit(15)
+            // .forwardSoftLimit(Constants.INTAKE_ARM_MAX_DEG)
             .reverseSoftLimitEnabled(true)
-            .reverseSoftLimit(Constants.INTAKE_ARM_MIN_DEG);
+            .reverseSoftLimit(-148);
+            // .reverseSoftLimit(Constants.INTAKE_ARM_MIN_DEG);
 
         // Instantiate pickup motor
         try {
@@ -221,7 +227,7 @@ public class IntakeMotor extends SubsystemBase {
     @Override
     public void periodic() {
         // This method will be called once per scheduler run
-        IntakeEncoderPosition.setDouble(intakePickupRelEncoder.getPosition());
+        IntakeEncoderPosition.setDouble(getIntakePickupEncoder().getPosition());
     }
 
 }

@@ -145,8 +145,8 @@ public class Constants extends SubsystemBase{
      * Set INSIDE the physical hardstops to prevent damage.
      * 0° = fully down, positive = arm rising.
      *****************************************************************/
-    public static final double INTAKE_ARM_MIN_DEG = -95;   
-    public static final double INTAKE_ARM_MAX_DEG = 10;  
+    public static final double INTAKE_ARM_MIN_DEG = -13;   // was at -95
+    public static final double INTAKE_ARM_MAX_DEG = 90; //was 10 
 
     /****************************************************************
      * Intake Motor Configuration
