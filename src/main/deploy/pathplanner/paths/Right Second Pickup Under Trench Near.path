@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.055496688741722,
-        "y": 2.4741142384105967
+        "x": 1.8159188741721857,
+        "y": 2.343435430463577
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.56182119205298,
-        "y": -0.05234271523178746
+        "x": 1.322243377483444,
+        "y": -0.18302152317880704
       },
       "isLocked": false,
-      "linkedName": "Right Side Shoot Position"
+      "linkedName": "Right Side Far Shoot Position"
     },
     {
       "anchor": {
@@ -84,7 +84,7 @@
       "minWaypointRelativePos": 1.140636042402817,
       "maxWaypointRelativePos": 3.0,
       "constraints": {
-        "maxVelocity": 1.0,
+        "maxVelocity": 1.5,
         "maxAcceleration": 2.5,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 540.0,
@@ -124,7 +124,7 @@
   "folder": "Right Trench Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 29.981639368849358
+    "rotation": 35.31121343963299
   },
   "useDefaultConstraints": true
 }

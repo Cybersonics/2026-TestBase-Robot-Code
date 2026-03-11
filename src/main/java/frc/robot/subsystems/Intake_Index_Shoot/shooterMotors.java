@@ -417,7 +417,7 @@ public class shooterMotors extends SubsystemBase {
         // If there were camera updates in this subsystem, we would pause them here
         this.cameras_paused = paused;
         if(cameras_paused){
-            ShooterMotorMPS.setDouble(17.0);
+            ShooterMotorMPS.setDouble(14.5);
             hoodPosition = 30;
             HoodServo.setPosition(hoodPosition);
             HoodServo2.setPosition(hoodPosition);

@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.055496688741722,
-        "y": 2.4741142384105967
+        "x": 3.129966887417218,
+        "y": 1.769900662251655
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.56182119205298,
-        "y": -0.05234271523178746
+        "x": 2.636291390728476,
+        "y": -0.7565562913907291
       },
       "isLocked": false,
       "linkedName": "Right Side Shoot Position"
@@ -100,7 +100,7 @@
   "folder": "Right Trench Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 29.981639368849358
+    "rotation": 57.200468727380766
   },
   "useDefaultConstraints": true
 }
