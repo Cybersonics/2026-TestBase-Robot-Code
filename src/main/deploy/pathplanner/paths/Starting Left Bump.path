@@ -3,25 +3,25 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.7,
-        "y": 6.0
+        "x": 3.4929635761589406,
+        "y": 4.027740066225165
       },
       "prevControl": null,
       "nextControl": {
-        "x": 3.45,
-        "y": 6.0
+        "x": 3.2429635761589406,
+        "y": 4.027740066225165
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 2.5,
-        "y": 6.0
+        "x": 1.728799668874172,
+        "y": 4.027740066225165
       },
       "prevControl": {
-        "x": 2.75,
-        "y": 6.0
+        "x": 1.978799668874172,
+        "y": 4.027740066225165
       },
       "nextControl": null,
       "isLocked": false,
@@ -32,17 +32,6 @@
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [
-    {
-      "name": "AutoAim",
-      "waypointRelativePos": 0,
-      "endWaypointRelativePos": 1.0,
-      "command": {
-        "type": "named",
-        "data": {
-          "name": "AutoAim"
-        }
-      }
-    },
     {
       "name": "Spin up Launcher",
       "waypointRelativePos": 0,

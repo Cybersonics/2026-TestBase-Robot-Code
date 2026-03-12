@@ -7,13 +7,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Right Trench Ball Sweep"
+            "pathName": "Right Trench Ball Sweep Far"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "Right Close Back Over Bump Shoot"
+            "pathName": "Far Right Close Back Over Bump Shoot"
           }
         },
         {
@@ -148,6 +148,6 @@
     }
   },
   "resetOdom": true,
-  "folder": null,
+  "folder": "Right",
   "choreoAuto": false
 }

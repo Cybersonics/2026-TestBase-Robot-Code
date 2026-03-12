@@ -9,7 +9,9 @@
     "collect and shoot"
   ],
   "autoFolders": [
-    "Calibration Autos"
+    "Calibration Autos",
+    "Left",
+    "Right"
   ],
   "defaultMaxVel": 4.0,
   "defaultMaxAccel": 2.5,

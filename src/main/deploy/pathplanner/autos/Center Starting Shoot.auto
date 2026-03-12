@@ -7,17 +7,11 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Right Trench Ball Sweep"
+            "pathName": "Starting Left Bump"
           }
         },
         {
-          "type": "path",
-          "data": {
-            "pathName": "Right Middle Back Over Bump Shoot"
-          }
-        },
-        {
-          "type": "parallel",
+          "type": "race",
           "data": {
             "commands": [
               {
@@ -37,7 +31,7 @@
                           {
                             "type": "wait",
                             "data": {
-                              "waitTime": 3.0
+                              "waitTime": 3.5
                             }
                           },
                           {
@@ -72,12 +66,6 @@
                 }
               }
             ]
-          }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "Right Second Pickup Under Trench Wall"
           }
         }
       ]
