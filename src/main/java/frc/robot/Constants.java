@@ -157,7 +157,7 @@ public class Constants extends SubsystemBase{
     public static final double INTAKE_ROLLER_PID_P           = 5.0 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double INTAKE_ROLLER_PID_I           = 0.0;
     public static final double INTAKE_ROLLER_PID_D           = 0.0;
-    public static double INTAKE_ROLLER_DUTY_CYCLE      = 0.6;      // duty cycle when running (tunable)
+    public static double INTAKE_ROLLER_DUTY_CYCLE      = 0.8;      // duty cycle when running (tunable)
 
     // Intake pickup arm motor config
     public static final double INTAKE_ARM_RAMP_RATE          = 0.5;      // seconds, open-loop ramp
