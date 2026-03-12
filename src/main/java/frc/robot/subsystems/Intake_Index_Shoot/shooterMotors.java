@@ -252,7 +252,7 @@ public class shooterMotors extends SubsystemBase {
         }
         double MPS;
         if(cameras_paused){
-            MPS = ShooterMotorMPS.getDouble(17.0);
+            MPS = ShooterMotorMPS.getDouble(Constants.DEFAULT_FLYWHEEL_SPEED_MPS);
         }else{
             MPS = getOptimalFlywheelSpeed();
         }
@@ -308,13 +308,13 @@ public class shooterMotors extends SubsystemBase {
         double distance = distanceToTargetSupplier.get();
         double height = Constants.HopperPose.getZ();
         double g = 9.8-Constants.MAGNUS_EFFECT_ACCEL;
-        double OptimalBallSpeed = .05+(distance)*Math.sqrt(g/(Math.sqrt(Math.pow(distance,2) + Math.pow(height,2)) - height));
+        double OptimalBallSpeed = .5+(distance)*Math.sqrt(g/(Math.sqrt(Math.pow(distance,2) + Math.pow(height,2)) - height));
 
         // Radial velocity compensation: if the robot is moving away from the target
         // (positive radialVelocity), add speed; if closing, subtract.
         // This keeps the ball's ground-frame velocity consistent with the static solution.
-        double radialVel = radialVelocitySupplier.get(); // m/s, positive = opening distance
-        OptimalBallSpeed += radialVel * Constants.RADIAL_VELOCITY_SCALE;
+        // double radialVel = radialVelocitySupplier.get(); // m/s, positive = opening distance
+        // OptimalBallSpeed += radialVel * Constants.RADIAL_VELOCITY_SCALE;
 
         BallLaunchMPS.setDouble(OptimalBallSpeed);
         return OptimalBallSpeed;
@@ -417,7 +417,7 @@ public class shooterMotors extends SubsystemBase {
         // If there were camera updates in this subsystem, we would pause them here
         this.cameras_paused = paused;
         if(cameras_paused){
-            ShooterMotorMPS.setDouble(14.5);
+            ShooterMotorMPS.setDouble(Constants.DEFAULT_FLYWHEEL_SPEED_MPS);
             hoodPosition = 30;
             HoodServo.setPosition(hoodPosition);
             HoodServo2.setPosition(hoodPosition);
