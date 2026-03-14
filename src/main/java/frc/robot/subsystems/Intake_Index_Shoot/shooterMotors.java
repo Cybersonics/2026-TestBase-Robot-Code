@@ -308,7 +308,7 @@ public class shooterMotors extends SubsystemBase {
         double distance = distanceToTargetSupplier.get();
         double height = Constants.HopperPose.getZ();
         double g = 9.8-Constants.MAGNUS_EFFECT_ACCEL;
-        double OptimalBallSpeed = .5+(distance)*Math.sqrt(g/(Math.sqrt(Math.pow(distance,2) + Math.pow(height,2)) - height));
+        double OptimalBallSpeed = 0.3+(distance)*Math.sqrt(g/(Math.sqrt(Math.pow(distance,2) + Math.pow(height,2)) - height));
 
         // Radial velocity compensation: if the robot is moving away from the target
         // (positive radialVelocity), add speed; if closing, subtract.

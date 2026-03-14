@@ -21,12 +21,6 @@
           "data": {
             "commands": [
               {
-                "type": "named",
-                "data": {
-                  "name": "AutoAim"
-                }
-              },
-              {
                 "type": "deadline",
                 "data": {
                   "commands": [
@@ -90,12 +84,6 @@
           "type": "race",
           "data": {
             "commands": [
-              {
-                "type": "named",
-                "data": {
-                  "name": "AutoAim"
-                }
-              },
               {
                 "type": "deadline",
                 "data": {

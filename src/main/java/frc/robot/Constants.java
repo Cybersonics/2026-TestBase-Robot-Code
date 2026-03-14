@@ -66,7 +66,7 @@ public class Constants extends SubsystemBase{
      *****************************************************************/
     public static final double FLYWHEEL_RPM_TO_MPS_CF = 0.3292 * 0.7 / 60;       // RPM → m/s (circumference * gear ratio / 60)
     public static final double FLYWHEEL_SPEED_RANGE_MPS = 5;                      // m/s subtracted at close range to prevent overshooting
-    public static final double DEFAULT_FLYWHEEL_SPEED_MPS = 14.5;                 // Default flywheel target (Shuffleboard initial value)
+    public static final double DEFAULT_FLYWHEEL_SPEED_MPS = 15.0;                 // Default flywheel target (Shuffleboard initial value) was 14.5
 
     // Shooter mount position relative to robot center (meters)
     public static final double SHOOTER_OFFSET_X_METERS   = -Units.inchesToMeters(9.5);   // behind center

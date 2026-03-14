@@ -535,9 +535,10 @@ public class Drive extends SubsystemBase {
         double dt = 0.02;
         
         if(AutoAimRequestedFlag.get()){ // if Trigger is pulled to auto aim, use shooter solver yaw as angle command instead of supplying an omega
-            useAngleCommandNotOmega = true;
             omegain_or_anglein = ShooterSolverYawSupplier.get();
+            useAngleCommandNotOmega = true;
             deadStick = false;
+            directOmega = false;
             // System.out.println(omegain_or_anglein);
         }
         // Reset input if dead stick engaged

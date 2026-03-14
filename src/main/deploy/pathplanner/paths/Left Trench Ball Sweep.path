@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 5.641903973509934,
-        "y": 7.890024834437085
+        "x": 6.825273178807946,
+        "y": 7.541548013245032
       },
       "isLocked": false,
       "linkedName": null
@@ -20,8 +20,8 @@
         "y": 4.72469370860927
       },
       "prevControl": {
-        "x": 7.805364238410595,
-        "y": 7.075500174018711
+        "x": 8.110281456953642,
+        "y": 7.759346026490066
       },
       "nextControl": null,
       "isLocked": false,
@@ -35,7 +35,7 @@
       "minWaypointRelativePos": 0.6021201413427568,
       "maxWaypointRelativePos": 1.0,
       "constraints": {
-        "maxVelocity": 1.0,
+        "maxVelocity": 0.8,
         "maxAcceleration": 2.5,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 540.0,
