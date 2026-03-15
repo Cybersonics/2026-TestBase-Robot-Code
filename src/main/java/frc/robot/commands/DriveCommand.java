@@ -30,6 +30,7 @@ public class DriveCommand extends Command {
     private CommandXboxController _driveController; // Primary input device for driving (left stick: forward/strafe, right stick: rotation)
     private JoystickButton _leftBumper;  // Turbo mode (100% speed)
     private JoystickButton _rightBumper; // Precision mode (25% speed)
+    private JoystickButton _aButton; // Precision mode (25% speed)
     // Joystick control constants
     public static final double OMEGA_SCALE = 1.0 / 2.0; // Scaling factor for rotation speed to limit yaw rate
     public static final double DEADZONE_LSTICK = 0.1; // Left joystick deadzone; prevents drift from stick centering errors
@@ -52,6 +53,7 @@ public class DriveCommand extends Command {
         this._leftBumper = new JoystickButton(this._driveController.getHID(), XboxController.Button.kLeftBumper.value);
         this._rightBumper = new JoystickButton(this._driveController.getHID(),
                 XboxController.Button.kRightBumper.value);
+        this._aButton = new JoystickButton(this._driveController.getHID(), XboxController.Button.kA.value);
         this.deadStick = false;
         // Use addRequirements() here to declare subsystem dependencies.
         addRequirements(drive);
@@ -132,10 +134,14 @@ public class DriveCommand extends Command {
         } else {
             this.deadStick = false;
         }
-
+        
         // Send the processed velocity command to the drive subsystem for execution.
         // Pass deadStick flag to allow drive to optimize power when robot is stationary.
-        this._drive.processInput(forward, strafe, omega, this.deadStick, !stickFieldCentric, false);
+        if(this._aButton.getAsBoolean()){
+            this._drive.x_out_drives();
+        } else {
+            this._drive.processInput(forward, strafe, omega, this.deadStick, !stickFieldCentric, false);
+        }
     }
 
     // Called once the command ends or is interrupted. No cleanup needed for drive command.

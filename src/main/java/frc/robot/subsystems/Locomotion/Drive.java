@@ -669,7 +669,12 @@ public class Drive extends SubsystemBase {
 
         lastInputTime = Timer.getFPGATimestamp();
     }
-
+    public void x_out_drives(){
+        frontLeft.setSwerve(45, 0, this._driveCorrect);
+        frontRight.setSwerve(-45, 0, this._driveCorrect);
+        backLeft.setSwerve(-45, 0, this._driveCorrect);
+        backRight.setSwerve(45, 0, this._driveCorrect);
+    }
     /**
      * Calls {@link #processInput} only if no other caller has already
      * invoked it during this scheduler cycle.  This allows commands
