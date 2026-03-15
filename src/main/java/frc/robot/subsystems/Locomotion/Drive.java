@@ -670,6 +670,7 @@ public class Drive extends SubsystemBase {
         lastInputTime = Timer.getFPGATimestamp();
     }
     public void x_out_drives(){
+        processInputCalledThisCycle = true;
         frontLeft.setSwerve(45, 0, this._driveCorrect);
         frontRight.setSwerve(-45, 0, this._driveCorrect);
         backLeft.setSwerve(-45, 0, this._driveCorrect);
