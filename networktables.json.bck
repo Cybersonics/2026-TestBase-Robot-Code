@@ -1,8 +1,48 @@
 [
   {
-    "name": "/Shuffleboard/Tuning/Magnus Effect Accel",
+    "name": "/Preferences/PID/transP",
     "type": "double",
-    "value": 0.9,
+    "value": 5.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/transI",
+    "type": "double",
+    "value": 0.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/transD",
+    "type": "double",
+    "value": 0.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/rotP",
+    "type": "double",
+    "value": 5.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/rotI",
+    "type": "double",
+    "value": 0.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/Preferences/PID/rotD",
+    "type": "double",
+    "value": 0.0,
     "properties": {
       "persistent": true
     }
