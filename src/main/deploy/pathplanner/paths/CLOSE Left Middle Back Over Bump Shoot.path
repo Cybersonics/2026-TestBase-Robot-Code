@@ -1,0 +1,89 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 5.903261589403973,
+        "y": 4.760993377483443
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 6.033940397350993,
+        "y": 6.060521523178807
+      },
+      "isLocked": false,
+      "linkedName": "LeftCloseSweep"
+    },
+    {
+      "anchor": {
+        "x": 2.178915562913907,
+        "y": 6.525157284768211
+      },
+      "prevControl": {
+        "x": 2.4620529801324507,
+        "y": 5.2691887417218535
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Left Side Shoot Position"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.37772397094430976,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 0.548426150121065,
+      "rotationDegrees": 0.0
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.3533568904593665,
+      "maxWaypointRelativePos": 0.617667844522968,
+      "constraints": {
+        "maxVelocity": 2.0,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 540.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "SpinUp",
+      "waypointRelativePos": 0.5,
+      "endWaypointRelativePos": 1.0,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "SpinUp"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -46.36392753160284
+  },
+  "reversed": false,
+  "folder": "Left Trench Auto",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -90.0
+  },
+  "useDefaultConstraints": true
+}

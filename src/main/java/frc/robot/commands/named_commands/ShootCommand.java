@@ -29,7 +29,8 @@ public class ShootCommand extends Command {
     public void initialize() {
         m_timer.restart();
         m_feedingStarted = false;
-        m_shooterMotors.setFlywheelSpeed();
+        // m_shooterMotors.setFlywheelSpeed();
+        m_shooterMotors.setFlywheelSpeed14_5();
     }
 
     @Override

@@ -330,7 +330,7 @@ public class RobotContainer {
                 .setDefaultCommand(_drive, _driveCommand);
         _drive.angleCommandNotSet = true;  
         
-        _aiming_subsystem.change_target(Constants.HopperPose);// Set initial aiming target to hopper for teleop. Auto routines will change this as needed.
+        _aiming_subsystem.change_to_close_hopper();// Set initial aiming target to hopper for teleop. Auto routines will change this as needed.
         _shooterMotors.setPitchSupplier(() -> _aiming_subsystem.getShooterRequiredPitchRad());
         
     }

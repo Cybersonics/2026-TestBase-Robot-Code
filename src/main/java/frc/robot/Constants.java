@@ -108,7 +108,7 @@ public class Constants extends SubsystemBase{
     public static final double FLYWHEEL_ALLOWED_ERROR = 0.5;     // m/s – how close to target is "close enough" for PID
 
     // Feeder motor config
-    public static final double FEEDER_RAMP_RATE            = 0.5;        // seconds, open-loop ramp
+    public static final double FEEDER_RAMP_RATE            = 0.25;        // 1seconds, open-loop ramp
     public static final int    FEEDER_CURRENT_LIMIT        = 55;         // amps, smart current limit
     public static final double FEEDER_PID_P                = 0.5 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double FEEDER_PID_I                = 0.0;
@@ -152,7 +152,7 @@ public class Constants extends SubsystemBase{
      * Intake Motor Configuration
      *****************************************************************/
     // Intake roller motor config
-    public static final double INTAKE_ROLLER_RAMP_RATE       = 0.5;      // seconds, open-loop ramp
+    public static final double INTAKE_ROLLER_RAMP_RATE       = 1;      // seconds, open-loop ramp
     public static final int    INTAKE_ROLLER_CURRENT_LIMIT   = 55;       // amps, smart current limit
     public static final double INTAKE_ROLLER_PID_P           = 5.0 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double INTAKE_ROLLER_PID_I           = 0.0;
@@ -160,7 +160,7 @@ public class Constants extends SubsystemBase{
     public static double INTAKE_ROLLER_DUTY_CYCLE      = 0.8;      // duty cycle when running (tunable)
 
     // Intake pickup arm motor config
-    public static final double INTAKE_ARM_RAMP_RATE          = 0.5;      // seconds, open-loop ramp
+    public static final double INTAKE_ARM_RAMP_RATE          = 1;      // seconds, open-loop ramp
     public static final int    INTAKE_ARM_CURRENT_LIMIT      = 45;       // amps (lower — safety for arm)
     public static double INTAKE_ARM_LIFT_DUTY_CYCLE    = 0.2;      // duty cycle to raise arm (tunable)
     public static double INTAKE_ARM_LOWER_DUTY_CYCLE   = -0.2;     // duty cycle to lower arm (tunable)
@@ -377,7 +377,9 @@ public class Constants extends SubsystemBase{
                                                                     Units.inchesToMeters(90.32), 
                                                                     Units.inchesToMeters(0)),new Rotation3d(0,0,0));
     public static final double LOCAL_ZONE_X_LIMIT = Units.inchesToMeters(156);
-
+    public static final Pose3d HopperPoseBlue = HopperPose;
+    // public static final Transform3d HopperPoseRedTransform3d = Constants.RED_ALLIANCE_COORDINATE_TRANSFORM.plus(new Transform3d(HopperPose.getTranslation(),HopperPose.getRotation()));
+    public static final Pose3d HopperPoseRed = new Pose3d(new Translation3d(Constants.FIELD_LENGTH-HopperPose.getX(),HopperPose.getY(),HopperPose.getZ()),HopperPose.getRotation());
     /****************************************************************
      * Line-Align Waypoints
      *

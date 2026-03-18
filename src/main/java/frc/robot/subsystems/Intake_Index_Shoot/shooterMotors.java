@@ -97,6 +97,7 @@ public class shooterMotors extends SubsystemBase {
         MainFlywheelConfig = new SparkFlexConfig();
         MainFlywheelConfig.idleMode(IdleMode.kCoast);
         MainFlywheelConfig.openLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
+        MainFlywheelConfig.closedLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
         MainFlywheelConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
         MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF);
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
@@ -258,6 +259,11 @@ public class shooterMotors extends SubsystemBase {
         }
         FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kMAXMotionVelocityControl);
         
+    }
+    public void setFlywheelSpeed14_5(){
+        ShooterMotorMPS.setDouble(Constants.DEFAULT_FLYWHEEL_SPEED_MPS);
+        FlywheelPIClosedLoopController.setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kMAXMotionVelocityControl);
+
     }
     public void stopFlywheel(){
         if (!FlywheelSparkInitialized){

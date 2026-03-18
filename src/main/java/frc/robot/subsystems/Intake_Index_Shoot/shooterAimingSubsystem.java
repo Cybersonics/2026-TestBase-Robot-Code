@@ -70,29 +70,26 @@ public class shooterAimingSubsystem {
             BackupPoses[i] = new Pose2d(fieldPoseTransform3d.getTranslation().toTranslation2d(), fieldPoseTransform3d.getRotation().toRotation2d());
         }
     }
+    public void change_to_close_hopper(){
+        var alliance = DriverStation.getAlliance();
+        boolean isRed = false;
+        
+        if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
+            isRed = true;
+        }
+        if(isRed ){
+            this.change_target(Constants.HopperPoseRed);
+        
+        }else{
+            this.change_target(Constants.HopperPoseBlue);
+        }
+    }
     /****************************************************************
      * Used to change the target pose, with transform based on alliance
     *****************************************************************/
     public void change_target(Pose3d targetPose){
         // Determine the current alliance
-        var alliance = DriverStation.getAlliance();
-        
-        // Initialize with identity transform (no change for Blue alliance)
-        Transform3d allianceTransform = new Transform3d(new Translation3d(0,0,0), new Rotation3d(0,0,0));
-        
-        // Apply Red alliance coordinate transform if applicable
-        if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
-            allianceTransform = Constants.RED_ALLIANCE_COORDINATE_TRANSFORM;
-        }
-        
-        // Create transform from the input target pose (assuming flat target with no rotation)
-        Transform3d fieldTargetTransform3d = new Transform3d(targetPose.getTranslation(), new Rotation3d(0,0,0));
-        
-        // Combine alliance transform with target pose transform
-        fieldTargetTransform3d = allianceTransform.plus(fieldTargetTransform3d);
-        
-        // Update the internal target pose with the transformed coordinates
-        this.targetPose = new Pose3d(fieldTargetTransform3d.getTranslation(),fieldTargetTransform3d.getRotation());
+        this.targetPose = targetPose;        
     }
     /****************************************************************
      * Supplier for target pose
@@ -101,6 +98,7 @@ public class shooterAimingSubsystem {
         return this.targetPose.plus(targetPoseOffset);
     }
     public double distanceToTarget(){
+        change_to_close_hopper();
         Pose2d currentPose = robotPoseSupplier.get();
         double dx = targetPose.getX() - currentPose.getX();
         double dy = targetPose.getY() - currentPose.getY();
@@ -116,23 +114,11 @@ public class shooterAimingSubsystem {
     *****************************************************************/
     public void AllowAiming(boolean allow){
         // Determine the current alliance
-        var alliance = DriverStation.getAlliance();
-        boolean isRed = false;
-        if (alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red) {
-            isRed = true;
-        }
+        
         Pose2d currentPose = robotPoseSupplier.get();
         
         // if within the local zone, target hopper, else target nearfield left or right based on which side of the field the robot is on
-        if((!isRed &&  currentPose.getX() < Constants.LOCAL_ZONE_X_LIMIT) || (isRed && (currentPose.getX() > (Constants.FIELD_LENGTH - Constants.LOCAL_ZONE_X_LIMIT)))){
-            this.change_target(Constants.HopperPose);
-        }else{ // if outside local zone, shoot home nearfield based on which side of the field the robot is on
-            if((!isRed && currentPose.getY() > Constants.FIELD_WIDTH/2 ) || (isRed && (currentPose.getY() < (Constants.FIELD_WIDTH/2)))){
-                this.change_target(Constants.nearfieldLeftPose);
-            }else{
-                this.change_target(Constants.nearfieldRightPose);
-            }
-        }
+        change_to_close_hopper();
         System.out.println("allow aiming: " + allow);
 
         _aiming_calculator.AllowShooting(allow);
@@ -149,11 +135,11 @@ public class shooterAimingSubsystem {
         Supplier<Pose3d> targetPoseSupplier = () -> targetPoseSup();
         // further protect the suppliers in case the camera updates are paused or broken / we instead work with set backup poses
         this.robotPoseSupplier = () -> {
-                                        if(PosePredictionFaulted){
-                                            return BackupPoses[backupPoseIndex];
-                                        }else{ 
+                                        // if(PosePredictionFaulted){
+                                        //     return BackupPoses[backupPoseIndex];
+                                        // }else{ 
                                             return robotPoseSupplier.get();
-                                        }
+                                        // }
                                         };
         this.robotVelocitySupplier = () -> {
                                         if(PosePredictionFaulted){
