@@ -108,7 +108,7 @@ public class Constants extends SubsystemBase{
     public static final double FLYWHEEL_ALLOWED_ERROR = 0.5;     // m/s – how close to target is "close enough" for PID
 
     // Feeder motor config
-    public static final double FEEDER_RAMP_RATE            = 0.25;        // 1seconds, open-loop ramp
+    public static final double FEEDER_RAMP_RATE            = 0.35;        // 1seconds, open-loop ramp
     public static final int    FEEDER_CURRENT_LIMIT        = 55;         // amps, smart current limit
     public static final double FEEDER_PID_P                = 0.5 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double FEEDER_PID_I                = 0.0;
