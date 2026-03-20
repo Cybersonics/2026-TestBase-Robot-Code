@@ -85,7 +85,7 @@ public class IntakeMotor extends SubsystemBase {
 
         // Pickup arm config
         intakePickupConfig = new SparkFlexConfig();
-        intakePickupConfig.idleMode(IdleMode.kBrake);
+        intakePickupConfig.idleMode(IdleMode.kCoast);
         intakePickupConfig.openLoopRampRate(Constants.INTAKE_ARM_RAMP_RATE);
         intakePickupConfig.smartCurrentLimit(Constants.INTAKE_ARM_CURRENT_LIMIT);
         intakePickupConfig.inverted(true);

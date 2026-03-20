@@ -127,7 +127,7 @@ public class RobotContainer {
      * If any faults are detected, vibrates controllers and displays
      * human-readable status on the Competition Shuffleboard tab.
      *****************************************************************/
-    private CANHealthMonitor _canHealthMonitor;
+    // private CANHealthMonitor _canHealthMonitor;
     private boolean shooterAimingLockedOut = false; // true when shooter CAN is dead
     private boolean canHealthFaulted = false;       // true when ANY CAN device is faulted
 
@@ -229,7 +229,7 @@ public class RobotContainer {
          * Register every CAN motor with a human-readable description
          * so faults show the FUNCTION, not just a CAN ID number.
          *****************************************************************/
-        _canHealthMonitor = new CANHealthMonitor();
+        // _canHealthMonitor = new CANHealthMonitor();
 
         // ── Swerve Drive (8 motors: 4 drive + 4 steer) ──────────
         SwerveModule fl = _drive.getSwerveFL();
@@ -237,33 +237,33 @@ public class RobotContainer {
         SwerveModule bl = _drive.getSwerveBL();
         SwerveModule br = _drive.getSwerveBR();
 
-        _canHealthMonitor.register(fl.getDriveMotor(),  "Swerve FL", "Front-Left Drive (CAN "  + Constants.DriveConstants.FrontLeftDrive  + ")");
-        _canHealthMonitor.register(fl.getSteerMotor(),  "Swerve FL", "Front-Left Steer (CAN "  + Constants.DriveConstants.FrontLeftSteer  + ")");
-        _canHealthMonitor.register(fr.getDriveMotor(),  "Swerve FR", "Front-Right Drive (CAN " + Constants.DriveConstants.FrontRightDrive + ")");
-        _canHealthMonitor.register(fr.getSteerMotor(),  "Swerve FR", "Front-Right Steer (CAN " + Constants.DriveConstants.FrontRightSteer + ")");
-        _canHealthMonitor.register(bl.getDriveMotor(),  "Swerve BL", "Back-Left Drive (CAN "   + Constants.DriveConstants.BackLeftDrive   + ")");
-        _canHealthMonitor.register(bl.getSteerMotor(),  "Swerve BL", "Back-Left Steer (CAN "   + Constants.DriveConstants.BackLeftSteer   + ")");
-        _canHealthMonitor.register(br.getDriveMotor(),  "Swerve BR", "Back-Right Drive (CAN "  + Constants.DriveConstants.BackRightDrive  + ")");
-        _canHealthMonitor.register(br.getSteerMotor(),  "Swerve BR", "Back-Right Steer (CAN "  + Constants.DriveConstants.BackRightSteer  + ")");
+        // _canHealthMonitor.register(fl.getDriveMotor(),  "Swerve FL", "Front-Left Drive (CAN "  + Constants.DriveConstants.FrontLeftDrive  + ")");
+        // _canHealthMonitor.register(fl.getSteerMotor(),  "Swerve FL", "Front-Left Steer (CAN "  + Constants.DriveConstants.FrontLeftSteer  + ")");
+        // _canHealthMonitor.register(fr.getDriveMotor(),  "Swerve FR", "Front-Right Drive (CAN " + Constants.DriveConstants.FrontRightDrive + ")");
+        // _canHealthMonitor.register(fr.getSteerMotor(),  "Swerve FR", "Front-Right Steer (CAN " + Constants.DriveConstants.FrontRightSteer + ")");
+        // _canHealthMonitor.register(bl.getDriveMotor(),  "Swerve BL", "Back-Left Drive (CAN "   + Constants.DriveConstants.BackLeftDrive   + ")");
+        // _canHealthMonitor.register(bl.getSteerMotor(),  "Swerve BL", "Back-Left Steer (CAN "   + Constants.DriveConstants.BackLeftSteer   + ")");
+        // _canHealthMonitor.register(br.getDriveMotor(),  "Swerve BR", "Back-Right Drive (CAN "  + Constants.DriveConstants.BackRightDrive  + ")");
+        // _canHealthMonitor.register(br.getSteerMotor(),  "Swerve BR", "Back-Right Steer (CAN "  + Constants.DriveConstants.BackRightSteer  + ")");
 
-        // ── Shooter Flywheel (4 motors) ──────────────────────────
-        _canHealthMonitor.register(_shooterMotors.getMainFlywheelMotor(), "Shooter", "Flywheel Lead (CAN "       + Constants.SHOOTER_FLYWHEEL_CAN_ID1 + ")");
-        _canHealthMonitor.register(_shooterMotors.getFlywheelMotor2(),    "Shooter", "Flywheel Follower 2 (CAN " + Constants.SHOOTER_FLYWHEEL_CAN_ID2 + ")");
-        _canHealthMonitor.register(_shooterMotors.getFlywheelMotor3(),    "Shooter", "Flywheel Follower 3 (CAN " + Constants.SHOOTER_FLYWHEEL_CAN_ID3 + ")");
-        _canHealthMonitor.register(_shooterMotors.getFlywheelMotor4(),    "Shooter", "Flywheel Follower 4 (CAN " + Constants.SHOOTER_FLYWHEEL_CAN_ID4 + ")");
+        // // ── Shooter Flywheel (4 motors) ──────────────────────────
+        // _canHealthMonitor.register(_shooterMotors.getMainFlywheelMotor(), "Shooter", "Flywheel Lead (CAN "       + Constants.SHOOTER_FLYWHEEL_CAN_ID1 + ")");
+        // _canHealthMonitor.register(_shooterMotors.getFlywheelMotor2(),    "Shooter", "Flywheel Follower 2 (CAN " + Constants.SHOOTER_FLYWHEEL_CAN_ID2 + ")");
+        // _canHealthMonitor.register(_shooterMotors.getFlywheelMotor3(),    "Shooter", "Flywheel Follower 3 (CAN " + Constants.SHOOTER_FLYWHEEL_CAN_ID3 + ")");
+        // _canHealthMonitor.register(_shooterMotors.getFlywheelMotor4(),    "Shooter", "Flywheel Follower 4 (CAN " + Constants.SHOOTER_FLYWHEEL_CAN_ID4 + ")");
 
-        // ── Shooter Feeder / Belt / Roller ───────────────────────
-        _canHealthMonitor.register(_shooterMotors.getFeederMotor(),  "Shooter", "Feeder Motor (CAN "  + Constants.SHOOTER_FEEDER_CAN_ID1   + ")");
-        _canHealthMonitor.register(_shooterMotors.getFeederBelt(),   "Shooter", "Feeder Belt (CAN "   + Constants.SHOOTER_FEEDER_BELT_ID    + ")");
-        _canHealthMonitor.register(_shooterMotors.getFeederRoller(), "Shooter", "Feeder Roller (CAN " + Constants.SHOOTER_FEEDER_ROLLER_ID  + ")");
+        // // ── Shooter Feeder / Belt / Roller ───────────────────────
+        // _canHealthMonitor.register(_shooterMotors.getFeederMotor(),  "Shooter", "Feeder Motor (CAN "  + Constants.SHOOTER_FEEDER_CAN_ID1   + ")");
+        // _canHealthMonitor.register(_shooterMotors.getFeederBelt(),   "Shooter", "Feeder Belt (CAN "   + Constants.SHOOTER_FEEDER_BELT_ID    + ")");
+        // _canHealthMonitor.register(_shooterMotors.getFeederRoller(), "Shooter", "Feeder Roller (CAN " + Constants.SHOOTER_FEEDER_ROLLER_ID  + ")");
 
-        // ── Intake (3 motors) ────────────────────────────────────
-        _canHealthMonitor.register(_intake.getIntakeLeadMotor(),     "Intake", "Roller Lead (CAN "     + Constants.IntakeCANID         + ")");
-        _canHealthMonitor.register(_intake.getIntakeFollowerMotor(), "Intake", "Roller Follower (CAN " + Constants.IntakeFollowerCANID + ")");
-        _canHealthMonitor.register(_intake.getIntakePickupMotor(),   "Intake", "Pickup Arm (CAN "      + Constants.IntakePickupCANID   + ")");
+        // // ── Intake (3 motors) ────────────────────────────────────
+        // _canHealthMonitor.register(_intake.getIntakeLeadMotor(),     "Intake", "Roller Lead (CAN "     + Constants.IntakeCANID         + ")");
+        // _canHealthMonitor.register(_intake.getIntakeFollowerMotor(), "Intake", "Roller Follower (CAN " + Constants.IntakeFollowerCANID + ")");
+        // _canHealthMonitor.register(_intake.getIntakePickupMotor(),   "Intake", "Pickup Arm (CAN "      + Constants.IntakePickupCANID   + ")");
 
-        // -- Gyro (CTRE Pigeon2) ----------------------------------------
-        _canHealthMonitor.register(PigeonGyro.getPigeon(), "Gyro", "Pigeon2 IMU (CAN " + Constants.DriveConstants.PigeonCANId + ")");
+        // // -- Gyro (CTRE Pigeon2) ----------------------------------------
+        // _canHealthMonitor.register(PigeonGyro.getPigeon(), "Gyro", "Pigeon2 IMU (CAN " + Constants.DriveConstants.PigeonCANId + ")");
 
          /****************************************************************
          * Initialize Field Visualization
@@ -624,29 +624,29 @@ public class RobotContainer {
      *     solver so we never try to shoot with dead motors.
      *   • Both conditions auto-clear when the bus recovers.
      *****************************************************************/
-    public void checkCANHealth() {
-        if (_canHealthMonitor == null) return;
+    // public void checkCANHealth() {
+    //     if (_canHealthMonitor == null) return;
 
-        boolean anyFault     = _canHealthMonitor.hasAnyFault();
-        boolean shooterDead  = !_canHealthMonitor.isGroupHealthy("Shooter");
+    //     boolean anyFault     = _canHealthMonitor.hasAnyFault();
+    //     boolean shooterDead  = !_canHealthMonitor.isGroupHealthy("Shooter");
 
-        // --- Aiming lockout when shooter CAN is lost ---
-        if (shooterDead && !shooterAimingLockedOut) {
-            shooterAimingLockedOut = true;
-            _aiming_subsystem.AllowAiming(false);
-            System.out.println("[CANHealth] Shooter CAN fault — aiming DISABLED");
-        } else if (!shooterDead && shooterAimingLockedOut) {
-            shooterAimingLockedOut = false;
-            // Don't auto-re-enable aiming; let the operator decide
-            System.out.println("[CANHealth] Shooter CAN recovered — aiming lockout cleared (operator must re-enable)");
-        }
+    //     // --- Aiming lockout when shooter CAN is lost ---
+    //     // if (shooterDead && !shooterAimingLockedOut) {
+    //     //     shooterAimingLockedOut = true;
+    //     //     _aiming_subsystem.AllowAiming(false);
+    //     //     System.out.println("[CANHealth] Shooter CAN fault — aiming DISABLED");
+    //     // } else if (!shooterDead && shooterAimingLockedOut) {
+    //     //     shooterAimingLockedOut = false;
+    //     //     // Don't auto-re-enable aiming; let the operator decide
+    //     //     System.out.println("[CANHealth] Shooter CAN recovered — aiming lockout cleared (operator must re-enable)");
+    //     // }
 
-        // Trigger rumble pulse on new fault edge
-        if (anyFault && !canHealthFaulted) {
-            triggerRumblePulse();
-        }
-        canHealthFaulted = anyFault;
-    }
+    //     // Trigger rumble pulse on new fault edge
+    //     if (anyFault && !canHealthFaulted) {
+    //         triggerRumblePulse();
+    //     }
+    //     canHealthFaulted = anyFault;
+    // }
 
     /****************************************************************
      * Central Controller Rumble — call from Robot.robotPeriodic()

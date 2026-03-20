@@ -99,20 +99,25 @@ public class shooterMotors extends SubsystemBase {
         MainFlywheelConfig.openLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
         MainFlywheelConfig.closedLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
         MainFlywheelConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
+        MainFlywheelConfig.disableVoltageCompensation();
         MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF);
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         MainFlywheelConfig.closedLoop.feedForward.sva(Constants.FLYWHEEL_SVA_S, Constants.FLYWHEEL_SVA_V, Constants.FLYWHEEL_SVA_A);
         MainFlywheelConfig.closedLoop.pid(Constants.FLYWHEEL_PID_P, Constants.FLYWHEEL_PID_I, Constants.FLYWHEEL_PID_D);
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
-        MainFlywheelConfig.closedLoop.maxMotion
-            .cruiseVelocity(Constants.FLYWHEEL_MAX_VELOCITY)  // RPM or m/s depending on your conversion factor
-            .maxAcceleration(Constants.FLYWHEEL_MAX_ACCELERATION)  // RPM/s or m/s² 
-            .allowedProfileError(Constants.FLYWHEEL_ALLOWED_ERROR);
+        // MainFlywheelConfig.closedLoop.maxMotion
+        //     .cruiseVelocity(Constants.FLYWHEEL_MAX_VELOCITY)  // RPM or m/s depending on your conversion factor
+        //     .maxAcceleration(Constants.FLYWHEEL_MAX_ACCELERATION)  // RPM/s or m/s² 
+        //     .allowedProfileError(Constants.FLYWHEEL_ALLOWED_ERROR);
         // Follower configs (same direction and inverted)
         FlywheelFollowerConfig = new SparkFlexConfig();
+        FlywheelFollowerConfig.disableVoltageCompensation();
         FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
-
+        FlywheelFollowerConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
+        
         FlywheelFollowerConfigInverted = new SparkFlexConfig();
+        FlywheelFollowerConfigInverted.disableVoltageCompensation();
+        FlywheelFollowerConfigInverted.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
         FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
 
         // Instantiate lead flywheel motor
@@ -167,9 +172,7 @@ public class shooterMotors extends SubsystemBase {
         FeederConfig.smartCurrentLimit(Constants.FEEDER_CURRENT_LIMIT);
         FeederConfig.inverted(true);
         FeederConfig.encoder.velocityConversionFactor(1);
-        FeederConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        FeederConfig.closedLoop.pid(Constants.FEEDER_PID_P, Constants.FEEDER_PID_I, Constants.FEEDER_PID_D);
-        FeederConfig.closedLoop.outputRange(-1, 1);
+        
 
         // Feeder follower config (currently unused)
         FeederFollowerConfig = new SparkMaxConfig();
@@ -257,12 +260,12 @@ public class shooterMotors extends SubsystemBase {
         }else{
             MPS = getOptimalFlywheelSpeed();
         }
-        FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kMAXMotionVelocityControl);
+        FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kVelocity);
         
     }
     public void setFlywheelSpeed14_5(){
         ShooterMotorMPS.setDouble(Constants.DEFAULT_FLYWHEEL_SPEED_MPS);
-        FlywheelPIClosedLoopController.setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kMAXMotionVelocityControl);
+        FlywheelPIClosedLoopController.setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
 
     }
     public void stopFlywheel(){

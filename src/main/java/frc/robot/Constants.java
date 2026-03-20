@@ -94,7 +94,7 @@ public class Constants extends SubsystemBase{
      *****************************************************************/
     // Flywheel motor config
     public static final double FLYWHEEL_RAMP_RATE          = 0.5;        // seconds, open-loop ramp
-    public static final int    FLYWHEEL_CURRENT_LIMIT      = 55;         // amps, smart current limit
+    public static final int    FLYWHEEL_CURRENT_LIMIT      = 75;         // amps, smart current limit
     public static final double FLYWHEEL_SVA_S              = 0.037212;   // SVA feedforward – static
     public static final double FLYWHEEL_SVA_V              = 0.47969;    // SVA feedforward – velocity
     public static final double FLYWHEEL_SVA_A              = 0.070057;   // SVA feedforward – acceleration
@@ -108,11 +108,8 @@ public class Constants extends SubsystemBase{
     public static final double FLYWHEEL_ALLOWED_ERROR = 0.5;     // m/s – how close to target is "close enough" for PID
 
     // Feeder motor config
-    public static final double FEEDER_RAMP_RATE            = 0.35;        // 1seconds, open-loop ramp
+    public static final double FEEDER_RAMP_RATE            = 1;        // 1seconds, open-loop ramp
     public static final int    FEEDER_CURRENT_LIMIT        = 55;         // amps, smart current limit
-    public static final double FEEDER_PID_P                = 0.5 / VortexMotorConstants.kFreeSpeedRpm;
-    public static final double FEEDER_PID_I                = 0.0;
-    public static final double FEEDER_PID_D                = 0.0;
 
     // Feeder / belt / roller duty-cycle setpoints (tunable via Shuffleboard)
     public static double FEEDER_DUTY_CYCLE           = -0.95;

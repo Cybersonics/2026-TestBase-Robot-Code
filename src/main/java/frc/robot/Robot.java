@@ -114,7 +114,7 @@ public class Robot extends TimedRobot {
         cam_health_count = cam_health_count + 1;
 
         // Monitor CAN bus health — disable aiming if shooter is lost, rumble controllers
-        m_robotContainer.checkCANHealth();
+        // m_robotContainer.checkCANHealth();
 
         // Merge all rumble sources into a single controller output
         m_robotContainer.updateControllerRumble();
