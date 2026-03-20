@@ -1,0 +1,132 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 4.4,
+        "y": 0.8
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 7.420587748344372,
+        "y": 0.6809105960264901
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 8.429718543046357,
+        "y": 3.236407284768212
+      },
+      "prevControl": {
+        "x": 8.780343709169426,
+        "y": -0.05070364763553625
+      },
+      "nextControl": {
+        "x": 8.371639072847682,
+        "y": 3.780902317880795
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.4786672185430465,
+        "y": 3.6574834437086086
+      },
+      "prevControl": {
+        "x": 7.7286672185430465,
+        "y": 3.6574834437086086
+      },
+      "nextControl": {
+        "x": 7.2286672185430465,
+        "y": 3.6574834437086086
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.934172185430462,
+        "y": 2.263576158940397
+      },
+      "prevControl": {
+        "x": 7.231829470198676,
+        "y": 3.439685430463575
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Double Right Trench Sweep End"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.89,
+      "rotationDegrees": 101.0
+    },
+    {
+      "waypointRelativePos": 2.2481840193704588,
+      "rotationDegrees": -100.0
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.7547703180212143,
+      "maxWaypointRelativePos": 3.0,
+      "constraints": {
+        "maxVelocity": 0.8,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 540.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "lowerIntake",
+      "waypointRelativePos": 0.2,
+      "endWaypointRelativePos": 3.0,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "lowerIntake"
+        }
+      }
+    },
+    {
+      "name": "RunIntake",
+      "waypointRelativePos": 0.2077738515901002,
+      "endWaypointRelativePos": 3.0,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "RunIntake"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -90.0
+  },
+  "reversed": false,
+  "folder": "Right Trench Auto",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 90.0
+  },
+  "useDefaultConstraints": true
+}
