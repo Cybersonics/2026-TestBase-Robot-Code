@@ -3,25 +3,25 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 6.934172185430462,
-        "y": 2.263576158940397
+        "x": 7.4786672185430465,
+        "y": 2.3511862396204037
       },
       "prevControl": null,
       "nextControl": {
-        "x": 6.309817880794702,
-        "y": 3.0403890728476823
+        "x": 6.9269122516556285,
+        "y": 2.7064321192052976
       },
       "isLocked": false,
       "linkedName": "Double Right Trench Sweep End"
     },
     {
       "anchor": {
-        "x": 2.1607484076433114,
-        "y": 1.6086305732484072
+        "x": 2.6145115894039734,
+        "y": 1.2254056291390725
       },
       "prevControl": {
-        "x": 2.8431821824777486,
-        "y": 2.3636636858311886
+        "x": 3.1662665562913905,
+        "y": 3.3670860927152324
       },
       "nextControl": null,
       "isLocked": false,
@@ -30,7 +30,11 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.32808716707021873,
+      "waypointRelativePos": 0.4237288135593225,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 0.6174334140435835,
       "rotationDegrees": 0.0
     }
   ],
@@ -40,8 +44,8 @@
       "minWaypointRelativePos": 0.0,
       "maxWaypointRelativePos": 1.0,
       "constraints": {
-        "maxVelocity": 1.5,
-        "maxAcceleration": 1.5,
+        "maxVelocity": 2.0,
+        "maxAcceleration": 2.0,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 540.0,
         "nominalVoltage": 12.0,
@@ -73,7 +77,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 45.61605990839914
+    "rotation": 56.79342968491053
   },
   "reversed": false,
   "folder": "Right Trench Auto",

@@ -358,7 +358,7 @@ public class SwerveModule extends SubsystemBase {
     public SparkFlex getSteerMotor() { return steerMotor; }
 
     @Override
-    public void periodic() {
+    public void simulationPeriodic() {
         // This method will be called once per scheduler run
         
         simSpeed += (0.02/tau) * (sim_target_speed - simSpeed);

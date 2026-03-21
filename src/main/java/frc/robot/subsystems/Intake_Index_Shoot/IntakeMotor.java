@@ -227,7 +227,7 @@ public class IntakeMotor extends SubsystemBase {
     @Override
     public void periodic() {
         // This method will be called once per scheduler run
-        IntakeEncoderPosition.setDouble(getIntakePickupEncoder().getPosition());
+        // IntakeEncoderPosition.setDouble(getIntakePickupEncoder().getPosition());
     }
 
 }

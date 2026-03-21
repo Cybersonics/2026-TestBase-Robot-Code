@@ -435,22 +435,22 @@ public class shooterMotors extends SubsystemBase {
     
     @Override
     public void periodic() {
-        double pitch = 0;
-        if (pitchSupplierExists) {
-            pitch = pitchSupplier.get();
-        }else{
-            pitch = dashboardPitchSupplier.getDouble(0);
-        }
-        if(hoodPosition != LasthoodPosition){
-        // set fingers to the correct pitch, will need another nonlinear interpolation map
-        // This method will be called once per scheduler run
-            // HoodServo.set(hoodPosition);
-            // HoodServo2.set(hoodPosition); // Second servo follows the first
-        }
-        HoodServo.updateCurPos();
-        HoodServo2.updateCurPos();
-        dashboardPitchreadout.setDouble(HoodServo.getPosition());
-        dashboardPitchSetreadout.setDouble(hoodPosition);
-        LasthoodPosition = hoodPosition;
+        // double pitch = 0;
+        // if (pitchSupplierExists) {
+        //     pitch = pitchSupplier.get();
+        // }else{
+        //     pitch = dashboardPitchSupplier.getDouble(0);
+        // }
+        // if(hoodPosition != LasthoodPosition){
+        // // set fingers to the correct pitch, will need another nonlinear interpolation map
+        // // This method will be called once per scheduler run
+        //     // HoodServo.set(hoodPosition);
+        //     // HoodServo2.set(hoodPosition); // Second servo follows the first
+        // }
+        // HoodServo.updateCurPos();
+        // HoodServo2.updateCurPos();
+        // dashboardPitchreadout.setDouble(HoodServo.getPosition());
+        // dashboardPitchSetreadout.setDouble(hoodPosition);
+        // LasthoodPosition = hoodPosition;
     }
 }

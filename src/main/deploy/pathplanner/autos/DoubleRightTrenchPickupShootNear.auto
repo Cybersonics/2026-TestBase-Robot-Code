@@ -31,7 +31,7 @@
                           {
                             "type": "wait",
                             "data": {
-                              "waitTime": 10.0
+                              "waitTime": 6.0
                             }
                           },
                           {
@@ -64,8 +64,20 @@
                     }
                   ]
                 }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "AutoAim"
+                }
               }
             ]
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Right Close Second Pickup Under Trench Near"
           }
         }
       ]
