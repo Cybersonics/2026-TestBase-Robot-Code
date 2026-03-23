@@ -154,13 +154,13 @@ public class Constants extends SubsystemBase{
     public static final double INTAKE_ROLLER_PID_P           = 5.0 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double INTAKE_ROLLER_PID_I           = 0.0;
     public static final double INTAKE_ROLLER_PID_D           = 0.0;
-    public static double INTAKE_ROLLER_DUTY_CYCLE      = 0.9;      // duty cycle when running (tunable)
+    public static double INTAKE_ROLLER_DUTY_CYCLE      = 0.8;      // duty cycle when running (tunable)
 
     // Intake pickup arm motor config
     public static final double INTAKE_ARM_RAMP_RATE          = 1;      // seconds, open-loop ramp
     public static final int    INTAKE_ARM_CURRENT_LIMIT      = 45;       // amps (lower — safety for arm)
     public static double INTAKE_ARM_LIFT_DUTY_CYCLE    = 0.3;      // duty cycle to raise arm (tunable)
-    public static double INTAKE_ARM_LOWER_DUTY_CYCLE   = -0.2;     // duty cycle to lower arm (tunable)
+    public static double INTAKE_ARM_LOWER_DUTY_CYCLE   = -0.3;     // duty cycle to lower arm (tunable)
 
     // Intake arm gear ratio (motor turns : output turns)
     public static final double INTAKE_ARM_GEAR_RATIO         = 1.6;
@@ -522,21 +522,21 @@ public class Constants extends SubsystemBase{
     
     @Override
     public void periodic(){
-        // Magnus effect
-        MAGNUS_EFFECT_ACCEL = MAGNUS_EFFECT_ACCEL_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL);
-        MAGNUS_EFFECT_ACCEL_SIM = MAGNUS_EFFECT_ACCEL_SIM_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM);
-        MAGNUS_EFFECT_ACCEL_SIM_STDDEV = MAGNUS_EFFECT_ACCEL_SIM_STDDEV_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM_STDDEV);
-        // Radial velocity compensation scale
-        RADIAL_VELOCITY_SCALE = RADIAL_VELOCITY_SCALE_ENTRY.getDouble(RADIAL_VELOCITY_SCALE);
-        // Feeder motor duty cycles
-        FEEDER_DUTY_CYCLE        = FEEDER_DUTY_ENTRY.getDouble(FEEDER_DUTY_CYCLE);
-        FEEDER_BELT_DUTY_CYCLE   = FEEDER_BELT_DUTY_ENTRY.getDouble(FEEDER_BELT_DUTY_CYCLE);
-        FEEDER_ROLLER_DUTY_CYCLE = FEEDER_ROLLER_DUTY_ENTRY.getDouble(FEEDER_ROLLER_DUTY_CYCLE);
+    //     // Magnus effect
+    //     MAGNUS_EFFECT_ACCEL = MAGNUS_EFFECT_ACCEL_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL);
+    //     MAGNUS_EFFECT_ACCEL_SIM = MAGNUS_EFFECT_ACCEL_SIM_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM);
+    //     MAGNUS_EFFECT_ACCEL_SIM_STDDEV = MAGNUS_EFFECT_ACCEL_SIM_STDDEV_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM_STDDEV);
+    //     // Radial velocity compensation scale
+    //     RADIAL_VELOCITY_SCALE = RADIAL_VELOCITY_SCALE_ENTRY.getDouble(RADIAL_VELOCITY_SCALE);
+    //     // Feeder motor duty cycles
+    //     FEEDER_DUTY_CYCLE        = FEEDER_DUTY_ENTRY.getDouble(FEEDER_DUTY_CYCLE);
+    //     FEEDER_BELT_DUTY_CYCLE   = FEEDER_BELT_DUTY_ENTRY.getDouble(FEEDER_BELT_DUTY_CYCLE);
+    //     FEEDER_ROLLER_DUTY_CYCLE = FEEDER_ROLLER_DUTY_ENTRY.getDouble(FEEDER_ROLLER_DUTY_CYCLE);
 
-        // Intake motor duty cycles
-        INTAKE_ROLLER_DUTY_CYCLE   = INTAKE_ROLLER_DUTY_ENTRY.getDouble(INTAKE_ROLLER_DUTY_CYCLE);
-        INTAKE_ARM_LIFT_DUTY_CYCLE = INTAKE_ARM_LIFT_DUTY_ENTRY.getDouble(INTAKE_ARM_LIFT_DUTY_CYCLE);
-        INTAKE_ARM_LOWER_DUTY_CYCLE = INTAKE_ARM_LOWER_DUTY_ENTRY.getDouble(INTAKE_ARM_LOWER_DUTY_CYCLE);
+    //     // Intake motor duty cycles
+    //     INTAKE_ROLLER_DUTY_CYCLE   = INTAKE_ROLLER_DUTY_ENTRY.getDouble(INTAKE_ROLLER_DUTY_CYCLE);
+    //     INTAKE_ARM_LIFT_DUTY_CYCLE = INTAKE_ARM_LIFT_DUTY_ENTRY.getDouble(INTAKE_ARM_LIFT_DUTY_CYCLE);
+    //     INTAKE_ARM_LOWER_DUTY_CYCLE = INTAKE_ARM_LOWER_DUTY_ENTRY.getDouble(INTAKE_ARM_LOWER_DUTY_CYCLE);
     }
     
 }

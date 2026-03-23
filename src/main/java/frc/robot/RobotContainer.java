@@ -185,7 +185,7 @@ public class RobotContainer {
         _intake = new IntakeMotor();
         
         _shooterMotors = new shooterMotors();
-        _flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());
+        //_flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());
 
         Supplier<Double> shooterMuzzleV0Supplier = () -> _shooterMotors.getMuzzleVelocity(); // Get the current flywheel velocity with expected loss factor
         _aiming_subsystem = shooterAimingSubsystem.getInstance(robotPoseSupplier, robotVelocitySupplier,shooterMuzzleV0Supplier);
@@ -272,27 +272,27 @@ public class RobotContainer {
         
         // Configure PathPlanner logging callbacks for pose and path visualization
         // Logs current robot pose to the field display
-        PathPlannerLogging.setLogCurrentPoseCallback((pose) -> {
-            field.setRobotPose(_drive.getPose());
-        });
+        // PathPlannerLogging.setLogCurrentPoseCallback((pose) -> {
+        //     field.setRobotPose(_drive.getPose());
+        // });
 
-        // Logs target pose for path planning to the field display
-        PathPlannerLogging.setLogTargetPoseCallback((pose) -> {
-            field.getObject("target pose").setPose(pose);
-        });
+        // // Logs target pose for path planning to the field display
+        // PathPlannerLogging.setLogTargetPoseCallback((pose) -> {
+        //     field.getObject("target pose").setPose(pose);
+        // });
 
-        // Logs active path trajectory to the field display
-        PathPlannerLogging.setLogActivePathCallback((poses) -> {
-            field.getObject("path").setPoses(poses);
-        });
+        // // Logs active path trajectory to the field display
+        // PathPlannerLogging.setLogActivePathCallback((poses) -> {
+        //     field.getObject("path").setPoses(poses);
+        // });
         
-         /****************************************************************
-         * Initialize PID tuning utility for drive system
-         *****************************************************************/
-        PID_TUNING = new GeneticPP_PIDTuning(_drive);
-        PID_TUNING.setRunning(true);
+        //  /****************************************************************
+        //  * Initialize PID tuning utility for drive system
+        //  *****************************************************************/
+        // PID_TUNING = new GeneticPP_PIDTuning(_drive);
+        // PID_TUNING.setRunning(true);
 
-        _drive.addPIDTUNING(PID_TUNING);
+        // _drive.addPIDTUNING(PID_TUNING);
         
         /****************************************************************
          * Initialize driver controller for manual input

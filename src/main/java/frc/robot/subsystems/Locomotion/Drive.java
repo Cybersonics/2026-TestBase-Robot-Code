@@ -507,8 +507,8 @@ public class Drive extends SubsystemBase {
         }
 
         // Publish pose data to PathPlanner and Shuffleboard
-        PPLibTelemetry.setCurrentPose(getPose());
-        Shuffleboard.update();
+        //PPLibTelemetry.setCurrentPose(getPose());
+        //Shuffleboard.update();
     }
 
     // Convert field-relative speeds to module commands for autonomous

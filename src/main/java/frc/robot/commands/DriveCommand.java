@@ -32,7 +32,7 @@ public class DriveCommand extends Command {
     private JoystickButton _rightBumper; // Precision mode (25% speed)
     private JoystickButton _aButton; // Precision mode (25% speed)
     // Joystick control constants
-    public static final double OMEGA_SCALE = 1.0 / 2.0; // Scaling factor for rotation speed to limit yaw rate
+    public static final double OMEGA_SCALE = 1.0 / 1.5; // Scaling factor for rotation speed to limit yaw rate
     public static final double DEADZONE_LSTICK = 0.1; // Left joystick deadzone; prevents drift from stick centering errors
     private static final double DEADZONE_RSTICK = 0.1; // Right joystick deadzone for rotation
 

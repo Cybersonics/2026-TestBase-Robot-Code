@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.6145115894039734,
-        "y": 1.2254056291390725
+        "x": 2.599991721854305,
+        "y": 1.1673261589403978
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.825049668874172,
-        "y": 0.1944950331125812
+        "x": 2.8105298013245035,
+        "y": 0.13641556291390655
       },
       "isLocked": false,
       "linkedName": "Right Side Close Shoot Position"
@@ -125,7 +125,7 @@
   "eventMarkers": [
     {
       "name": "lowerIntake",
-      "waypointRelativePos": 0.85,
+      "waypointRelativePos": 0.0,
       "endWaypointRelativePos": 5.0,
       "command": {
         "type": "named",
@@ -136,7 +136,7 @@
     },
     {
       "name": "RunIntake",
-      "waypointRelativePos": 1.1491166077738608,
+      "waypointRelativePos": 0.0,
       "endWaypointRelativePos": 5.0,
       "command": {
         "type": "named",
@@ -162,7 +162,7 @@
   "folder": "Right Trench Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 56.79342968491053
+    "rotation": 55.14554443389628
   },
   "useDefaultConstraints": true
 }

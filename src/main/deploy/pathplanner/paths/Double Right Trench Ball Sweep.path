@@ -89,7 +89,7 @@
   "eventMarkers": [
     {
       "name": "lowerIntake",
-      "waypointRelativePos": 0.2,
+      "waypointRelativePos": 0.15,
       "endWaypointRelativePos": 3.0,
       "command": {
         "type": "named",
@@ -100,7 +100,7 @@
     },
     {
       "name": "RunIntake",
-      "waypointRelativePos": 0.2077738515901002,
+      "waypointRelativePos": 0.19929328621907932,
       "endWaypointRelativePos": 3.0,
       "command": {
         "type": "named",

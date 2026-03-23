@@ -17,7 +17,7 @@ public class PigeonGyro extends SubsystemBase implements Gyro {
     /** Creates a new PigeonGyro. */
     private PigeonGyro() {
         pigeon = new Pigeon2(DriveConstants.PigeonCANId);
-
+        
         zeroHeading = getGyroHeading();
         zeroAngle = getGyroAngle();
         // System.out.println("Setup ZeroAngle " + zeroAngle);

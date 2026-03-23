@@ -20,12 +20,12 @@
         "y": 7.631226114649682
       },
       "prevControl": {
-        "x": 4.215790792309224,
-        "y": 7.665240744288686
+        "x": 2.9629884105960267,
+        "y": 7.839205298013244
       },
       "nextControl": {
-        "x": 6.551321656050955,
-        "y": 7.530127388535032
+        "x": 6.54317641289791,
+        "y": 7.434698076277392
       },
       "isLocked": false,
       "linkedName": null
@@ -109,7 +109,7 @@
   "eventMarkers": [
     {
       "name": "lowerIntake",
-      "waypointRelativePos": 0.3646643109540566,
+      "waypointRelativePos": 0.0,
       "endWaypointRelativePos": 4.0,
       "command": {
         "type": "named",
@@ -120,7 +120,7 @@
     },
     {
       "name": "RunIntake",
-      "waypointRelativePos": 0.5003533568904595,
+      "waypointRelativePos": 0.0,
       "endWaypointRelativePos": 4.0,
       "command": {
         "type": "named",
