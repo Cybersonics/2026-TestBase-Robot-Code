@@ -172,8 +172,6 @@ import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.DriveFeedforwards;
 import com.pathplanner.lib.util.PPLibTelemetry;
 
-import java.util.Arrays;
-import java.util.Collections;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.RobotConfig;
@@ -203,6 +201,9 @@ public class Drive extends SubsystemBase {
     public static final double kMaxSpeed = 3.0; // 3 meters per second
     // Maximum achievable robot angular velocity
     public static final double kMaxAngularSpeed = Math.PI; // 1/2 rotation per second
+    // Precomputed ratio used every cycle in processInput() to avoid repeated division
+    private static final double kWheelRadiusOverTorqueConstant =
+        (ModuleConstants.kWheelDiameterMeters / 2.0) / ModuleConstants.kWheelTorqueConstantNmPerA;
     // Robot configuration loaded from Path Planner
     public RobotConfig robotConfig;
 
@@ -608,11 +609,11 @@ public class Drive extends SubsystemBase {
         forceBL = 60 * accelBL / 4;
         forceBR = 60 * accelBR / 4;
 
-        // Calculate current draw for each motor
-        currentFL = (forceFL * ModuleConstants.kWheelDiameterMeters/2) / ModuleConstants.kWheelTorqueConstantNmPerA;
-        currentFR = (forceFR * ModuleConstants.kWheelDiameterMeters/2) / ModuleConstants.kWheelTorqueConstantNmPerA;
-        currentBL = (forceBL * ModuleConstants.kWheelDiameterMeters/2) / ModuleConstants.kWheelTorqueConstantNmPerA;
-        currentBR = (forceBR * ModuleConstants.kWheelDiameterMeters/2) / ModuleConstants.kWheelTorqueConstantNmPerA;
+        // Calculate current draw for each motor (precomputed ratio avoids repeated division)
+        currentFL = forceFL * kWheelRadiusOverTorqueConstant;
+        currentFR = forceFR * kWheelRadiusOverTorqueConstant;
+        currentBL = forceBL * kWheelRadiusOverTorqueConstant;
+        currentBR = forceBR * kWheelRadiusOverTorqueConstant;
 
         // Apply current limiting by scaling acceleration
         totalCurrent = currentFL + currentFR + currentBL + currentBR;
@@ -634,8 +635,9 @@ public class Drive extends SubsystemBase {
         angleBL = angle(A, C);
         angleFR = angle(B, D);
         angleBR = angle(A, D);
-        // Find maximum speed and normalize all speeds if needed
-        maxSpeed = Collections.max(Arrays.asList(Math.abs(speedFL), Math.abs(speedBL), Math.abs(speedFR), Math.abs(speedBR)));
+        // Find maximum speed and normalize all speeds if needed (no-alloc Math.max chain)
+        maxSpeed = Math.max(Math.max(Math.abs(speedFL), Math.abs(speedFR)),
+                            Math.max(Math.abs(speedBL), Math.abs(speedBR)));
         if(maxSpeed > DriveConstants.FrameConstants.kPhysicalMaxSpeedMetersPerSecond){
             double speedratio = maxSpeed / DriveConstants.FrameConstants.kPhysicalMaxSpeedMetersPerSecond;
             speedFL = speedFL / speedratio;

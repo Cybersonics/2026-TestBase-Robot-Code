@@ -70,8 +70,8 @@ public class DriveCommand extends Command {
     // Processes joystick input and forwards velocity commands to the drive subsystem every scheduler cycle.
     @Override
     public void execute() {
-        // Get field-centric mode toggle: Button 1 enables field-centric; when false, use robot-centric
-        boolean stickFieldCentric = this._driveController.leftTrigger().getAsBoolean();
+        // Left trigger held = robot-centric mode (overrides default field-centric driving)
+        boolean leftTriggerHeld = this._driveController.leftTrigger().getAsBoolean();
 
         // Speed mode selection via bumpers:
         // - Left bumper: 100% speed (turbo mode)
@@ -109,7 +109,7 @@ public class DriveCommand extends Command {
         // For example: "forward" always means toward the wall, not toward robot's nose.
         // Robot-centric mode: Forward moves in the direction the robot is facing.
         
-        if (!stickFieldCentric) { // Field-centric enabled
+        if (!leftTriggerHeld) { // Default: field-centric (trigger NOT held)
             // Create velocity vector in field coordinates using raw joystick input
             FieldVelocity = new Translation2d(forward, strafe);
             
@@ -140,7 +140,7 @@ public class DriveCommand extends Command {
         if(this._aButton.getAsBoolean()){
             this._drive.x_out_drives();
         } else {
-            this._drive.processInput(forward, strafe, omega, this.deadStick, !stickFieldCentric, false);
+            this._drive.processInput(forward, strafe, omega, this.deadStick, !leftTriggerHeld, false);
         }
     }
 
