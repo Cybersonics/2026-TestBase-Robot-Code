@@ -24,7 +24,7 @@ import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardLayout;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
 import edu.wpi.first.wpilibj.shuffleboard.BuiltInLayouts;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
 import edu.wpi.first.apriltag.AprilTag;
 
 // import edu.wpi.first.units.measure.LinearVelocity;
@@ -34,7 +34,7 @@ import edu.wpi.first.apriltag.AprilTag;
 // import static edu.wpi.first.units.Units.*;
 
 
-public class Constants extends SubsystemBase{
+public class Constants {
     private static ShuffleboardTab tab = Shuffleboard.getTab("Tuning");
 
     /****************************************************************
@@ -93,7 +93,7 @@ public class Constants extends SubsystemBase{
      * Shooter Motor Configuration
      *****************************************************************/
     // Flywheel motor config
-    public static final double FLYWHEEL_RAMP_RATE          = 0.5;        // seconds, open-loop ramp
+    public static final double FLYWHEEL_RAMP_RATE          = 1.0;        // seconds, open-loop ramp (increased from 0.5 to reduce brownout risk)
     public static final int    FLYWHEEL_CURRENT_LIMIT      = 75;         // amps, smart current limit
     public static final double FLYWHEEL_SVA_S              = 0.037212;   // SVA feedforward – static
     public static final double FLYWHEEL_SVA_V              = 0.47969;    // SVA feedforward – velocity
@@ -518,25 +518,6 @@ public class Constants extends SubsystemBase{
         public Transform3d getRobotToCamera(){
             return RobotToCamera;
         }
-    }
-    
-    @Override
-    public void periodic(){
-    //     // Magnus effect
-    //     MAGNUS_EFFECT_ACCEL = MAGNUS_EFFECT_ACCEL_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL);
-    //     MAGNUS_EFFECT_ACCEL_SIM = MAGNUS_EFFECT_ACCEL_SIM_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM);
-    //     MAGNUS_EFFECT_ACCEL_SIM_STDDEV = MAGNUS_EFFECT_ACCEL_SIM_STDDEV_ENTRY.getDouble(MAGNUS_EFFECT_ACCEL_SIM_STDDEV);
-    //     // Radial velocity compensation scale
-    //     RADIAL_VELOCITY_SCALE = RADIAL_VELOCITY_SCALE_ENTRY.getDouble(RADIAL_VELOCITY_SCALE);
-    //     // Feeder motor duty cycles
-    //     FEEDER_DUTY_CYCLE        = FEEDER_DUTY_ENTRY.getDouble(FEEDER_DUTY_CYCLE);
-    //     FEEDER_BELT_DUTY_CYCLE   = FEEDER_BELT_DUTY_ENTRY.getDouble(FEEDER_BELT_DUTY_CYCLE);
-    //     FEEDER_ROLLER_DUTY_CYCLE = FEEDER_ROLLER_DUTY_ENTRY.getDouble(FEEDER_ROLLER_DUTY_CYCLE);
-
-    //     // Intake motor duty cycles
-    //     INTAKE_ROLLER_DUTY_CYCLE   = INTAKE_ROLLER_DUTY_ENTRY.getDouble(INTAKE_ROLLER_DUTY_CYCLE);
-    //     INTAKE_ARM_LIFT_DUTY_CYCLE = INTAKE_ARM_LIFT_DUTY_ENTRY.getDouble(INTAKE_ARM_LIFT_DUTY_CYCLE);
-    //     INTAKE_ARM_LOWER_DUTY_CYCLE = INTAKE_ARM_LOWER_DUTY_ENTRY.getDouble(INTAKE_ARM_LOWER_DUTY_CYCLE);
     }
     
 }

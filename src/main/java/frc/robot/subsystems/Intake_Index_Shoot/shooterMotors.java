@@ -43,9 +43,7 @@ public class shooterMotors extends SubsystemBase {
     
     
     private SparkMaxConfig FeederConfig;
-    private SparkMaxConfig FeederFollowerConfig;
     private SparkMax Feeder;
-    private SparkMax FeederFollower;
 
     private SparkFlexConfig FeederBeltConfig;
     private SparkFlex FeederBelt;
@@ -110,15 +108,23 @@ public class shooterMotors extends SubsystemBase {
         //     .maxAcceleration(Constants.FLYWHEEL_MAX_ACCELERATION)  // RPM/s or m/s² 
         //     .allowedProfileError(Constants.FLYWHEEL_ALLOWED_ERROR);
         // Follower configs (same direction and inverted)
+        // Status frame periods are set high (500ms) on followers since only the lead
+        // motor's encoder data is used — this reduces unnecessary CAN bus traffic.
         FlywheelFollowerConfig = new SparkFlexConfig();
         FlywheelFollowerConfig.disableVoltageCompensation();
         FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
         FlywheelFollowerConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
-        
+        FlywheelFollowerConfig.signals.primaryEncoderVelocityPeriodMs(500);
+        FlywheelFollowerConfig.signals.primaryEncoderPositionPeriodMs(500);
+        FlywheelFollowerConfig.signals.appliedOutputPeriodMs(500);
+
         FlywheelFollowerConfigInverted = new SparkFlexConfig();
         FlywheelFollowerConfigInverted.disableVoltageCompensation();
         FlywheelFollowerConfigInverted.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
         FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
+        FlywheelFollowerConfigInverted.signals.primaryEncoderVelocityPeriodMs(500);
+        FlywheelFollowerConfigInverted.signals.primaryEncoderPositionPeriodMs(500);
+        FlywheelFollowerConfigInverted.signals.appliedOutputPeriodMs(500);
 
         // Instantiate lead flywheel motor
         try {
@@ -174,10 +180,6 @@ public class shooterMotors extends SubsystemBase {
         FeederConfig.encoder.velocityConversionFactor(1);
         
 
-        // Feeder follower config (currently unused)
-        FeederFollowerConfig = new SparkMaxConfig();
-        FeederFollowerConfig.idleMode(IdleMode.kCoast);
-
         // Instantiate feeder lead motor
         try {
             Feeder = new SparkMax(Constants.SHOOTER_FEEDER_CAN_ID1, MotorType.kBrushless);
@@ -188,9 +190,6 @@ public class shooterMotors extends SubsystemBase {
             FeederSparkInitialized = false;
         }
 
-        // Feeder follower config needs lead device ID
-        FeederFollowerConfig.follow(Feeder.getDeviceId(), true);
-       
 
         // Feeder encoder & closed-loop controller
         FeederEncoder = Feeder.getEncoder();
@@ -317,7 +316,12 @@ public class shooterMotors extends SubsystemBase {
         double distance = distanceToTargetSupplier.get();
         double height = Constants.HopperPose.getZ();
         double g = 9.8-Constants.MAGNUS_EFFECT_ACCEL;
-        double OptimalBallSpeed = 0.3+(distance)*Math.sqrt(g/(Math.sqrt(Math.pow(distance,2) + Math.pow(height,2)) - height));
+        double denominator = Math.sqrt(Math.pow(distance, 2) + Math.pow(height, 2)) - height;
+        if (Math.abs(denominator) < 0.01) {
+            // Robot is essentially on top of the target; fall back to default speed
+            return Constants.DEFAULT_FLYWHEEL_SPEED_MPS;
+        }
+        double OptimalBallSpeed = 0.3+(distance)*Math.sqrt(g/denominator);
 
         // Radial velocity compensation: if the robot is moving away from the target
         // (positive radialVelocity), add speed; if closing, subtract.

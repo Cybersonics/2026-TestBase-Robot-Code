@@ -57,10 +57,13 @@ public class IntakeMotor extends SubsystemBase {
         intakeConfig.closedLoop.pid(Constants.INTAKE_ROLLER_PID_P, Constants.INTAKE_ROLLER_PID_I, Constants.INTAKE_ROLLER_PID_D);
         intakeConfig.closedLoop.outputRange(-1, 1);
 
-        // Follower config
+        // Follower config — status frames slowed to 500ms since only the lead's data is used
         intakeFollowerConfig = new SparkFlexConfig();
         intakeFollowerConfig.idleMode(IdleMode.kCoast);
         intakeFollowerConfig.follow(Constants.IntakeCANID, true);
+        intakeFollowerConfig.signals.primaryEncoderVelocityPeriodMs(500);
+        intakeFollowerConfig.signals.primaryEncoderPositionPeriodMs(500);
+        intakeFollowerConfig.signals.appliedOutputPeriodMs(500);
 
         // Instantiate intake motors
         try {

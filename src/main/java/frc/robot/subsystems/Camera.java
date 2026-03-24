@@ -144,6 +144,8 @@ public class Camera extends SubsystemBase {
     // Timestamp of the last frame that contained at least one AprilTag target
     private double lastTargetTimestamp = 0.0;
     private double lastFrameTimestamp = 0.0;
+    // Counter used to throttle SmartDashboard writes to ~5 Hz (every 10 cycles)
+    private int periodicLoopCount = 0;
     // Supplier for current robot pose to validate vision estimates
     private Supplier<Pose2d> robotPoseGetter;
     private StructArrayPublisher<Translation3d> newTransformPublisher;
@@ -196,6 +198,7 @@ public class Camera extends SubsystemBase {
         if (this.periodic_paused) {
             return;
         }
+        periodicLoopCount++;
         Optional<EstimatedRobotPose> visionEst = Optional.empty();
         // Process all new camera frames since last update
         for (var change : camera.getAllUnreadResults()) {
@@ -232,13 +235,16 @@ public class Camera extends SubsystemBase {
             }
             if(!calibration_targets_found){
                 // Validate and send pose to drive subsystem
-                var pose3d = visionEst.get().estimatedPose;
-                SmartDashboard.putNumber("pose_" + name + "_X", pose3d.getX());
-                SmartDashboard.putNumber("pose_" + name + "_Y", pose3d.getY());
-                SmartDashboard.putNumber("pose_" + name + "_Z", pose3d.getZ());
-                SmartDashboard.putNumber("pose_" + name + "_Roll", pose3d.getRotation().getX());
-                SmartDashboard.putNumber("pose_" + name + "_Pitch", pose3d.getRotation().getY());
-                SmartDashboard.putNumber("pose_" + name + "_Yaw", pose3d.getRotation().getZ());
+                // Throttle dashboard writes to ~5 Hz to reduce NetworkTables bandwidth
+                if (periodicLoopCount % 10 == 0) {
+                    var pose3d = visionEst.get().estimatedPose;
+                    SmartDashboard.putNumber("pose_" + name + "_X", pose3d.getX());
+                    SmartDashboard.putNumber("pose_" + name + "_Y", pose3d.getY());
+                    SmartDashboard.putNumber("pose_" + name + "_Z", pose3d.getZ());
+                    SmartDashboard.putNumber("pose_" + name + "_Roll", pose3d.getRotation().getX());
+                    SmartDashboard.putNumber("pose_" + name + "_Pitch", pose3d.getRotation().getY());
+                    SmartDashboard.putNumber("pose_" + name + "_Yaw", pose3d.getRotation().getZ());
+                }
                 visionEst.ifPresent(
                         est -> {
                             // Adjust confidence based on tag detection quality

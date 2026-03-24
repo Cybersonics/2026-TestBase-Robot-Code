@@ -76,7 +76,6 @@ public class RobotContainer {
     private IntakeMotor _intake;
     private shooterMotors _shooterMotors;
     private FlywheelSysId _flywheelSysId;
-    private Constants _constants; // Instantiated so periodic() runs and Shuffleboard values update
 
     /****************************************************************
      * Manual Pose Override (Tuning tab)
@@ -181,7 +180,6 @@ public class RobotContainer {
         /****************************************************************
          * Initialize Motor Subsystems
          *****************************************************************/
-        _constants = new Constants(); // Register Constants as a subsystem so periodic() updates Shuffleboard values
         _intake = new IntakeMotor();
         
         _shooterMotors = new shooterMotors();
