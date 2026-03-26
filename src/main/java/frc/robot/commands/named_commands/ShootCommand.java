@@ -39,7 +39,7 @@ public class ShootCommand extends Command {
             m_feedingStarted = true;
             m_shooterMotors.setFeederSpeed();
             m_intake.setIntakeSpeed();
-            m_intake.liftIntakeSlow();
+            //m_intake.liftIntakeSlow();
         }
     }
 

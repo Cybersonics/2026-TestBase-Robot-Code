@@ -31,7 +31,7 @@
                           {
                             "type": "wait",
                             "data": {
-                              "waitTime": 5.0
+                              "waitTime": 7.0
                             }
                           },
                           {
@@ -72,12 +72,6 @@
                 }
               }
             ]
-          }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "Right Close Second Pickup Under Trench Near"
           }
         }
       ]

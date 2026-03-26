@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 1.8594784768211925,
-        "y": 4.9207119205298
+        "x": 1.474701986754967,
+        "y": 4.957011589403972
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.685240066221536,
-        "y": 6.111341059602648
+        "x": 1.3004635761553107,
+        "y": 6.14764072847682
       },
       "isLocked": false,
       "linkedName": "Left Side Shoot Position"
