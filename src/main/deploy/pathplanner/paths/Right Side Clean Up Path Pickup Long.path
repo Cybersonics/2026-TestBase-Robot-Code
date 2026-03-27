@@ -1,0 +1,157 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 8.524097682119205,
+        "y": 0.513932119205299
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 9.540488410596026,
+        "y": 0.9495281456953648
+      },
+      "isLocked": false,
+      "linkedName": "Right Side Clean Up Path Start"
+    },
+    {
+      "anchor": {
+        "x": 9.642127483443709,
+        "y": 2.270836092715232
+      },
+      "prevControl": {
+        "x": 9.316099158357027,
+        "y": 1.528638318093419
+      },
+      "nextControl": {
+        "x": 9.96815580853039,
+        "y": 3.013033867337045
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 9.467889072847683,
+        "y": 5.0296109271523175
+      },
+      "prevControl": {
+        "x": 10.469759933774833,
+        "y": 5.13125
+      },
+      "nextControl": {
+        "x": 8.357234853531201,
+        "y": 4.916935861424558
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 8.415198675496688,
+        "y": 3.004089403973509
+      },
+      "prevControl": {
+        "x": 8.837122415900321,
+        "y": 3.3597108423137136
+      },
+      "nextControl": {
+        "x": 7.907003311258277,
+        "y": 2.575753311258278
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.8960016556291395,
+        "y": 2.553973509933775
+      },
+      "prevControl": {
+        "x": 6.1355794701986754,
+        "y": 2.4595943708609265
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Right Side Clean Up Long End"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.3,
+      "rotationDegrees": 75.0
+    },
+    {
+      "waypointRelativePos": 1.15,
+      "rotationDegrees": 82.0
+    },
+    {
+      "waypointRelativePos": 1.4043583535108966,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 1.9467312348668289,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 2.556900726392253,
+      "rotationDegrees": -90.0
+    },
+    {
+      "waypointRelativePos": 2.648910411622277,
+      "rotationDegrees": -100.0
+    },
+    {
+      "waypointRelativePos": 3.326876513317203,
+      "rotationDegrees": 180.0
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.4,
+      "maxWaypointRelativePos": 4.0,
+      "constraints": {
+        "maxVelocity": 1.2,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 540.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "RunIntake",
+      "waypointRelativePos": 0.0,
+      "endWaypointRelativePos": 4.0,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "RunIntake"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "reversed": false,
+  "folder": "Right Clean Up Autos",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 90.0
+  },
+  "useDefaultConstraints": true
+}

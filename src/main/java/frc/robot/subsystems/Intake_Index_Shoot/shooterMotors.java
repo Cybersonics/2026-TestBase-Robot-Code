@@ -96,13 +96,14 @@ public class shooterMotors extends SubsystemBase {
         MainFlywheelConfig.idleMode(IdleMode.kCoast);
         MainFlywheelConfig.openLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
         MainFlywheelConfig.closedLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
-        MainFlywheelConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
+        MainFlywheelConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT,Constants.FLYWHEEL_CURRENT_LIMIT);
         MainFlywheelConfig.disableVoltageCompensation();
         MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF);
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         MainFlywheelConfig.closedLoop.feedForward.sva(Constants.FLYWHEEL_SVA_S, Constants.FLYWHEEL_SVA_V, Constants.FLYWHEEL_SVA_A);
         MainFlywheelConfig.closedLoop.pid(Constants.FLYWHEEL_PID_P, Constants.FLYWHEEL_PID_I, Constants.FLYWHEEL_PID_D);
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
+        
         // MainFlywheelConfig.closedLoop.maxMotion
         //     .cruiseVelocity(Constants.FLYWHEEL_MAX_VELOCITY)  // RPM or m/s depending on your conversion factor
         //     .maxAcceleration(Constants.FLYWHEEL_MAX_ACCELERATION)  // RPM/s or m/s² 
@@ -113,14 +114,14 @@ public class shooterMotors extends SubsystemBase {
         FlywheelFollowerConfig = new SparkFlexConfig();
         FlywheelFollowerConfig.disableVoltageCompensation();
         FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
-        FlywheelFollowerConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
+        FlywheelFollowerConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT,Constants.FLYWHEEL_CURRENT_LIMIT);
         FlywheelFollowerConfig.signals.primaryEncoderVelocityPeriodMs(500);
         FlywheelFollowerConfig.signals.primaryEncoderPositionPeriodMs(500);
         FlywheelFollowerConfig.signals.appliedOutputPeriodMs(500);
 
         FlywheelFollowerConfigInverted = new SparkFlexConfig();
         FlywheelFollowerConfigInverted.disableVoltageCompensation();
-        FlywheelFollowerConfigInverted.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
+        FlywheelFollowerConfigInverted.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT,Constants.FLYWHEEL_CURRENT_LIMIT);
         FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
         FlywheelFollowerConfigInverted.signals.primaryEncoderVelocityPeriodMs(500);
         FlywheelFollowerConfigInverted.signals.primaryEncoderPositionPeriodMs(500);
@@ -232,6 +233,17 @@ public class shooterMotors extends SubsystemBase {
          *****************************************************************/
         ShuffleboardLayout shooterLayout = compTab.getLayout("Shooter", BuiltInLayouts.kList);
         shooterLayout.addDouble("Flywheel MPS", () -> FlywheelEncoder.getVelocity());
+        shooterLayout.addDouble("Flywheel M40 Amps", () -> MainFlywheelMotor.getOutputCurrent());
+        shooterLayout.addDouble("Flywheel2 M41 Amps", () -> Flywheel2.getOutputCurrent());
+        shooterLayout.addDouble("Flywheel3 M42 Amps", () -> Flywheel3.getOutputCurrent());
+        shooterLayout.addDouble("Flywheel4 M43 Amps", () -> Flywheel4.getOutputCurrent());
+        // shooterLayout.addDouble("Flywheel M40 Vin", () -> MainFlywheelMotor.getBusVoltage());
+        // shooterLayout.addDouble("Flywheel M40 Vout", () -> MainFlywheelMotor.getAppliedOutput());
+        // shooterLayout.addDouble("Flywheel M40 Temp", () -> MainFlywheelMotor.getMotorTemperature());
+
+
+
+
         shooterLayout.addDouble("Feeder RPM", () -> FeederEncoder.getVelocity());
     }    
 

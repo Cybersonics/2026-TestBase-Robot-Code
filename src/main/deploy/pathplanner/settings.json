@@ -4,13 +4,15 @@
   "holonomicMode": true,
   "pathFolders": [
     "Left Trench Auto",
-    "Right Trench Auto",
+    "Right Clean Up Autos",
     "PID Tuning",
+    "Right Trench Auto",
     "collect and shoot"
   ],
   "autoFolders": [
     "Calibration Autos",
     "Left",
+    "Clean Up",
     "Right"
   ],
   "defaultMaxVel": 4.0,

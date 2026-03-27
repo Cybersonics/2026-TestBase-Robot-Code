@@ -50,7 +50,7 @@ public class IntakeMotor extends SubsystemBase {
         intakeConfig = new SparkFlexConfig();
         intakeConfig.idleMode(IdleMode.kCoast);
         intakeConfig.openLoopRampRate(Constants.INTAKE_ROLLER_RAMP_RATE);
-        intakeConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT);
+        intakeConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT,55);
         intakeConfig.inverted(true);
         intakeConfig.encoder.velocityConversionFactor(1);
         intakeConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
@@ -60,6 +60,7 @@ public class IntakeMotor extends SubsystemBase {
         // Follower config — status frames slowed to 500ms since only the lead's data is used
         intakeFollowerConfig = new SparkFlexConfig();
         intakeFollowerConfig.idleMode(IdleMode.kCoast);
+        intakeFollowerConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT,55);
         intakeFollowerConfig.follow(Constants.IntakeCANID, true);
         intakeFollowerConfig.signals.primaryEncoderVelocityPeriodMs(500);
         intakeFollowerConfig.signals.primaryEncoderPositionPeriodMs(500);
@@ -141,7 +142,11 @@ public class IntakeMotor extends SubsystemBase {
         /****************************************************************
          * Shuffleboard Telemetry
          *****************************************************************/
-        intakeLayout.addDouble("Roller RPM", () -> intakeEncoder.getVelocity());
+        // intakeLayout.addDouble("Intake RPM", () -> intakeEncoder.getVelocity());
+        // intakeLayout.addDouble("Intake M40 Amps", () -> Intake.getOutputCurrent());
+        // intakeLayout.addDouble("Intake M40 Vin", () -> Intake.getBusVoltage());
+        // intakeLayout.addDouble("Intake M40 Vout", () -> Intake.getAppliedOutput());
+        // intakeLayout.addDouble("Intake M40 Temp", () -> Intake.getMotorTemperature());
     }    
     
     public void setIntakeSpeed(){

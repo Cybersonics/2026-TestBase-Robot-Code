@@ -236,15 +236,15 @@ public class Camera extends SubsystemBase {
             if(!calibration_targets_found){
                 // Validate and send pose to drive subsystem
                 // Throttle dashboard writes to ~5 Hz to reduce NetworkTables bandwidth
-                if (periodicLoopCount % 10 == 0) {
-                    var pose3d = visionEst.get().estimatedPose;
-                    SmartDashboard.putNumber("pose_" + name + "_X", pose3d.getX());
-                    SmartDashboard.putNumber("pose_" + name + "_Y", pose3d.getY());
-                    SmartDashboard.putNumber("pose_" + name + "_Z", pose3d.getZ());
-                    SmartDashboard.putNumber("pose_" + name + "_Roll", pose3d.getRotation().getX());
-                    SmartDashboard.putNumber("pose_" + name + "_Pitch", pose3d.getRotation().getY());
-                    SmartDashboard.putNumber("pose_" + name + "_Yaw", pose3d.getRotation().getZ());
-                }
+                // if (periodicLoopCount % 10 == 0) {
+                //     var pose3d = visionEst.get().estimatedPose;
+                //     SmartDashboard.putNumber("pose_" + name + "_X", pose3d.getX());
+                //     SmartDashboard.putNumber("pose_" + name + "_Y", pose3d.getY());
+                //     SmartDashboard.putNumber("pose_" + name + "_Z", pose3d.getZ());
+                //     SmartDashboard.putNumber("pose_" + name + "_Roll", pose3d.getRotation().getX());
+                //     SmartDashboard.putNumber("pose_" + name + "_Pitch", pose3d.getRotation().getY());
+                //     SmartDashboard.putNumber("pose_" + name + "_Yaw", pose3d.getRotation().getZ());
+                // }
                 visionEst.ifPresent(
                         est -> {
                             // Adjust confidence based on tag detection quality
@@ -260,7 +260,7 @@ public class Camera extends SubsystemBase {
                             }
                         });
                 if(visionEst.isPresent()){
-                    break;
+                    return;
                 }
             }else{
                 guessMyOwnLocation(Constants.ROBOT_POSE_FOR_CALIBRATION, visionEst);

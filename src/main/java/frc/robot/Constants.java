@@ -150,7 +150,7 @@ public class Constants {
      *****************************************************************/
     // Intake roller motor config
     public static final double INTAKE_ROLLER_RAMP_RATE       = 1;      // seconds, open-loop ramp
-    public static final int    INTAKE_ROLLER_CURRENT_LIMIT   = 55;       // amps, smart current limit
+    public static final int    INTAKE_ROLLER_CURRENT_LIMIT   = 75;       // amps, smart current limit
     public static final double INTAKE_ROLLER_PID_P           = 5.0 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double INTAKE_ROLLER_PID_I           = 0.0;
     public static final double INTAKE_ROLLER_PID_D           = 0.0;

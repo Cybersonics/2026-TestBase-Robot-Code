@@ -224,7 +224,7 @@ public class aimingCalculator extends SubsystemBase {
     // Supplier for projectile muzzle velocity
     private Supplier<Double> shooterMuzzleV0Supplier;
     // Minimum time between solution recalculations to avoid excessive computation
-    private double RefreshRate = 0.02; // 20 ms
+    private double RefreshRate = 0.5; // 20 ms
     // Timestamp of last kinematics solution calculation
     private double lastTimeSolved = 0.0;
     // Smoothed required robot yaw angle with rate limiting

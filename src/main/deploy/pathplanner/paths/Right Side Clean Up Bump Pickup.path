@@ -1,0 +1,190 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 2.643551324506942,
+        "y": 1.2399254966851116
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 3.0428476821192048,
+        "y": 2.858890728476821
+      },
+      "isLocked": false,
+      "linkedName": "Right Side Clean Up Starting Shoot End"
+    },
+    {
+      "anchor": {
+        "x": 5.663683774834437,
+        "y": 2.43055463576159
+      },
+      "prevControl": {
+        "x": 5.359646109272432,
+        "y": 2.1328973509924705
+      },
+      "nextControl": {
+        "x": 5.967721440396443,
+        "y": 2.7282119205307094
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.870703642384106,
+        "y": 3.9188410596026486
+      },
+      "prevControl": {
+        "x": 6.982721546569268,
+        "y": 3.601542540974519
+      },
+      "nextControl": {
+        "x": 8.758685738198944,
+        "y": 4.2361395782307785
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 10.542359271523178,
+        "y": 4.296357615894039
+      },
+      "prevControl": {
+        "x": 10.353600993377484,
+        "y": 5.0586506622516545
+      },
+      "nextControl": {
+        "x": 10.738855466135083,
+        "y": 3.5028152914998034
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 9.446109271523179,
+        "y": 2.648352649006623
+      },
+      "prevControl": {
+        "x": 10.486096729450908,
+        "y": 3.2472314976502177
+      },
+      "nextControl": {
+        "x": 8.40612181359545,
+        "y": 2.0494738003630286
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 5.8960016556291395,
+        "y": 2.553973509933775
+      },
+      "prevControl": {
+        "x": 7.195529801324504,
+        "y": 2.394254966887417
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Right Side Clean Up Long End"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.46489104116222896,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 0.759079903147705,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1.2348668280871582,
+      "rotationDegrees": 35.0
+    },
+    {
+      "waypointRelativePos": 2.4092009685230122,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 2.935835351089584,
+      "rotationDegrees": -70.0
+    },
+    {
+      "waypointRelativePos": 3.3958837772397077,
+      "rotationDegrees": -119.99999999999999
+    },
+    {
+      "waypointRelativePos": 3.9769975786924854,
+      "rotationDegrees": -145.0
+    },
+    {
+      "waypointRelativePos": 4.376513317191279,
+      "rotationDegrees": -170.0
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.08480565371024734,
+      "maxWaypointRelativePos": 1.1,
+      "constraints": {
+        "maxVelocity": 2.0,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 540.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    },
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 1.1,
+      "maxWaypointRelativePos": 5.0,
+      "constraints": {
+        "maxVelocity": 2.0,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 540.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "RunIntake",
+      "waypointRelativePos": 0.551236749116636,
+      "endWaypointRelativePos": 4.9681978798586615,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "RunIntake"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0.0,
+    "rotation": 180.0
+  },
+  "reversed": false,
+  "folder": "Right Clean Up Autos",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 57.52880770915151
+  },
+  "useDefaultConstraints": true
+}

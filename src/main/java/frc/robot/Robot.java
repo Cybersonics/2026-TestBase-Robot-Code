@@ -105,13 +105,13 @@ public class Robot extends TimedRobot {
         }
 
         // Check if the user pushed a manual pose override from the dashboard
-        m_robotContainer.checkPoseOverride();
+        // m_robotContainer.checkPoseOverride();
 
         // Monitor camera health — auto-pause vision & rumble controllers if all cameras go stale
-        if(cam_health_count % 10 == 0){
-            m_robotContainer.checkCameraHealth();
-        }
-        cam_health_count = cam_health_count + 1;
+        // if(cam_health_count % 10 == 0){
+        //     m_robotContainer.checkCameraHealth();
+        // }
+        // cam_health_count = cam_health_count + 1;
 
         // Monitor CAN bus health — disable aiming if shooter is lost, rumble controllers
         // m_robotContainer.checkCANHealth();
