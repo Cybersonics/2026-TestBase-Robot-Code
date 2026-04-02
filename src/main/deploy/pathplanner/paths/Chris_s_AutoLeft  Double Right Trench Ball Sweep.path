@@ -1,0 +1,118 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 4.4,
+        "y": 7.2700000000000005
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 7.620670454545225,
+        "y": 7.951590909089605
+      },
+      "isLocked": false,
+      "linkedName": "Chris_s_AutoLeft - Chris_s_AutoRight -StartPoint"
+    },
+    {
+      "anchor": {
+        "x": 8.280306818181817,
+        "y": 6.199431818181818
+      },
+      "prevControl": {
+        "x": 8.280306818181817,
+        "y": 7.078477132437267
+      },
+      "nextControl": {
+        "x": 8.280306818181817,
+        "y": 5.199670454545455
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.868034090909092,
+        "y": 4.529727272727273
+      },
+      "prevControl": {
+        "x": 8.259693181818182,
+        "y": 4.674022727272727
+      },
+      "nextControl": {
+        "x": 7.463955676510728,
+        "y": 4.380856277948929
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.167409090909091,
+        "y": 5.220284090909091
+      },
+      "prevControl": {
+        "x": 6.847659090909091,
+        "y": 4.179295454545455
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Chris_s_AutoLeft - Chris_s_AutoRight - Double Right Trench Sweep End"
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.5538089480048365,
+      "rotationDegrees": -135.0
+    },
+    {
+      "waypointRelativePos": 0.8174123337363967,
+      "rotationDegrees": -135.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "lowerIntake",
+      "waypointRelativePos": 0.1,
+      "endWaypointRelativePos": 3.0,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "lowerIntake"
+        }
+      }
+    },
+    {
+      "name": "RunIntake",
+      "waypointRelativePos": 0.1,
+      "endWaypointRelativePos": 3.0,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "RunIntake"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 3.0,
+    "rotation": -135.0
+  },
+  "reversed": false,
+  "folder": "Chris_s_AutoLeft",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -90.0
+  },
+  "useDefaultConstraints": true
+}

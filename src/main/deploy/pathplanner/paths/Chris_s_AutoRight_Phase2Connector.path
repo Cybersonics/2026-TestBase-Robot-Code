@@ -1,0 +1,59 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 2.714625,
+        "y": 1.4273750000000007
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.446647727272727,
+        "y": 0.376079545454546
+      },
+      "isLocked": false,
+      "linkedName": "Chris_s_AutoRight - Right Side Close Shoot Position"
+    },
+    {
+      "anchor": {
+        "x": 4.435863636363636,
+        "y": 0.5719090909090914
+      },
+      "prevControl": {
+        "x": 3.239863636363636,
+        "y": 0.5719090909090914
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.496551724137931,
+      "rotationDegrees": 0.0
+    }
+  ],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 4.0,
+    "rotation": 0.0
+  },
+  "reversed": false,
+  "folder": "Chris_s_AutoRight",
+  "idealStartingState": {
+    "velocity": 0.0,
+    "rotation": 55.14554443389628
+  },
+  "useDefaultConstraints": true
+}

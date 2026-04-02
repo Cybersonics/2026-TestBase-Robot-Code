@@ -3,10 +3,12 @@
   "robotLength": 0.9,
   "holonomicMode": true,
   "pathFolders": [
+    "Chris_s_AutoRight",
     "Left Trench Auto",
-    "Right Trench Auto",
     "PID Tuning",
-    "collect and shoot"
+    "Right Trench Auto",
+    "collect and shoot",
+    "Chris_s_AutoLeft"
   ],
   "autoFolders": [
     "Calibration Autos",
