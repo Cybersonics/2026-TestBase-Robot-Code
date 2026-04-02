@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 2.599991721854305,
-        "y": 1.1673261589403978
+        "x": 2.6798509933774834,
+        "y": 1.2907450331125825
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.8105298013245035,
-        "y": 0.13641556291390655
+        "x": 2.803269867549669,
+        "y": 0.027516556291389715
       },
       "isLocked": false,
       "linkedName": "Right Side Close Shoot Position"

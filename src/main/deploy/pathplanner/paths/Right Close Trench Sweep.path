@@ -8,20 +8,20 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.703725165562915,
-        "y": 0.020256622516555134
+        "x": 7.355248344370861,
+        "y": -0.12494205298013317
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 5.997640728476821,
-        "y": 5.276448675496688
+        "x": 5.983120860927153,
+        "y": 3.294486754966887
       },
       "prevControl": {
-        "x": 6.070240066225165,
-        "y": 4.673874172185431
+        "x": 6.070240066225166,
+        "y": 2.6773923841059593
       },
       "nextControl": null,
       "isLocked": false,
@@ -53,7 +53,7 @@
   "eventMarkers": [
     {
       "name": "lowerIntake",
-      "waypointRelativePos": 0.0,
+      "waypointRelativePos": 0.16678445229682715,
       "endWaypointRelativePos": 1.0,
       "command": {
         "type": "named",
@@ -64,7 +64,7 @@
     },
     {
       "name": "RunIntake",
-      "waypointRelativePos": 0.08763250883392112,
+      "waypointRelativePos": 0.16961130742049557,
       "endWaypointRelativePos": 1.0,
       "command": {
         "type": "named",
@@ -90,7 +90,7 @@
   "folder": "Right Trench Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 90.0
   },
   "useDefaultConstraints": true
 }

@@ -64,6 +64,12 @@
                     }
                   ]
                 }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "AutoAim"
+                }
               }
             ]
           }
