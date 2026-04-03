@@ -79,14 +79,14 @@ public class DriveCommand extends Command {
         // - Neither: 60% speed (default)
         double speedMultiplier;
         if (_leftBumper.getAsBoolean()) {
-            speedMultiplier = 0.9;
+            speedMultiplier = 1;
             // speedMultiplier = 0.60;
         } else if (this._driveController.rightTrigger().getAsBoolean()) { // slow down for shooting
             speedMultiplier = 0.5;
         } else if (_rightBumper.getAsBoolean()) {
             speedMultiplier = 0.25;
         } else {
-            speedMultiplier = 0.50;
+            speedMultiplier = 0.60;
         }
 
         // Extract raw joystick inputs and apply speed scaling.

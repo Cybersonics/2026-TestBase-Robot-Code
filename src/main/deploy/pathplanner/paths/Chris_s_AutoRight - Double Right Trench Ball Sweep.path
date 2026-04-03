@@ -112,7 +112,7 @@
   "folder": "Chris_s_AutoRight",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 90.0
+    "rotation": 0.0
   },
   "useDefaultConstraints": true
 }

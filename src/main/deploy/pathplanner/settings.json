@@ -24,7 +24,7 @@
   "robotMOI": 4.0,
   "robotTrackwidth": 0.546,
   "driveWheelRadius": 0.05128,
-  "driveGearing": 6.429,
+  "driveGearing": 6.92,
   "maxDriveSpeed": 5.0,
   "driveMotorType": "vortex",
   "driveCurrentLimit": 55.0,

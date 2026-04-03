@@ -269,6 +269,7 @@ public class GeneticPP_PIDTuning extends Command {
   // Initialize GA population and begin first evaluation
   @Override
   public void initialize() {
+    System.out.println("[GA] ========== INITIALIZING GENETIC ALGORITHM ==========");
     // Create initial population with elites and random candidates
     initPopulation();
     generation = 0;
@@ -276,6 +277,8 @@ public class GeneticPP_PIDTuning extends Command {
     pathIndex = 0;
     accumCostForIndividual = 0.0;
 
+    System.out.printf("[GA]____Starting Generation %d with %d individuals\n", generation, population.size());
+    System.out.printf("[GA]________Evaluating Individual %d/%d\n", indIdx + 1, population.size());
     // Apply first individual's genome and start evaluation
     applyGenome(population.get(indIdx).g);
     schedulePath(pathIndex);
@@ -284,91 +287,93 @@ public class GeneticPP_PIDTuning extends Command {
   // Execute evaluation cycle: run paths, accumulate costs, advance generation
   @Override
   public void execute() {
-    if (!running || activeCmd == null) return;
+    if (!running || activeCmd == null) {
+      if (!running) System.out.println("[GA]________GA not running, idle");
+      return;
+    }
 
     // Path still executing - check for cost threshold
     if (!activeCmd.isFinished()) {
-      double cost = activeCmd.getCostFunctionAccumulator();
-      // Abort if path performance degrades beyond threshold
-      if (cost > ALLOWABLE_COST) {
-        activeCmd.cancel();
-        drive.stopModules();
-        HIGH_COST_FLAG = true;
-        // Fast-forward to end of individual evaluation
-        pathIndex = NUM_PATHS - 1;
-        return;
-      }
+      // Optionally add debug logging on first frame
       return; // Continue path execution
     }
 
-    // Path finished - handle end-of-path bookkeeping and progress to next
-    if (homeCommand == null || !homeCommand.isScheduled() || homeCommand.isFinished()) {
-      double cost = activeCmd.getCostFunctionAccumulator();
+    // Path FINISHED - handle end-of-path bookkeeping and progress to next
+    System.out.printf("[GA]________Path command finished, processing results...\n");
+    double cost = activeCmd.getCostFunctionAccumulator();
 
-      // Accumulate cost for this individual
-      accumCostForIndividual += cost;
-      if (HIGH_COST_FLAG) {
-        accumCostForIndividual += HIGH_COST_PENALTY;
-        HIGH_COST_FLAG = false;
-      }
+    // Accumulate cost for this individual
+    accumCostForIndividual += cost;
+    if (HIGH_COST_FLAG) {
+      accumCostForIndividual += HIGH_COST_PENALTY;
+      HIGH_COST_FLAG = false;
+      System.out.printf("[GA]________Path %d FAILED (high cost penalty applied)\n", pathIndex);
+    } else {
+      System.out.printf("[GA]________Path %d finished with cost: %.4f\n", pathIndex, cost);
+    }
 
-      pathIndex++;
+    pathIndex++;
 
-      // Schedule next path if available
-      if (pathIndex < NUM_PATHS) {
-        schedulePath(pathIndex);
+    // Schedule next path if available
+    if (pathIndex < NUM_PATHS) {
+      System.out.printf("[GA]________Starting Path %d/%d\n", pathIndex + 1, NUM_PATHS);
+      schedulePath(pathIndex);
+      return;
+    }
+
+    // Finished evaluating all paths for this individual
+    if (pathIndex == NUM_PATHS) {
+      population.get(indIdx).fitness = accumCostForIndividual;
+      var g = population.get(indIdx).g;
+
+      // Publish best PID values to SmartDashboard
+      SmartDashboard.putNumber("PID/transP", g.tP);
+      SmartDashboard.putNumber("PID/transI", g.tI);
+      SmartDashboard.putNumber("PID/transD", g.tD);
+      SmartDashboard.putNumber("PID/rotP", g.rP);
+      SmartDashboard.putNumber("PID/rotI", g.rI);
+      SmartDashboard.putNumber("PID/rotD", g.rD);
+      SmartDashboard.putNumber("PID/cost", population.get(indIdx).fitness);
+
+      System.out.printf("[GA]________Individual %d complete - Total Fitness: %.4f\n", 
+          indIdx + 1, population.get(indIdx).fitness);
+      SmartDashboard.putNumber("individualCost", accumCostForIndividual);
+      SmartDashboard.putNumber("individualIndex", indIdx);
+
+      return;
+    }
+
+    // Advance to next individual
+    indIdx++;
+    if (indIdx < population.size()) {
+      System.out.printf("[GA]________Moving to Individual %d/%d\n", indIdx + 1, population.size());
+      pathIndex = 0;
+      accumCostForIndividual = 0.0;
+      applyGenome(population.get(indIdx).g);
+      schedulePath(pathIndex);
+    } else {
+      // Generation complete - evolve to next generation
+      System.out.printf("[GA]____Generation %d complete - Evolving to next generation...\n", generation);
+      saveBestToPreferences();
+      evolvePopulation();
+      generation++;
+      
+      // Check if reached max generations
+      if (generation >= GENERATIONS) {
+        running = false;
+        System.out.printf("[GA] ========== COMPLETED %d GENERATIONS ==========\n", GENERATIONS);
+        System.out.printf("[GA] Best PID gains saved to Preferences\n");
         return;
       }
-
-      // Finished evaluating all paths for this individual
-      if (pathIndex == NUM_PATHS) {
-        population.get(indIdx).fitness = accumCostForIndividual;
-        var g = population.get(indIdx).g;
-
-        // Publish best PID values to SmartDashboard
-        SmartDashboard.putNumber("PID/transP", g.tP);
-        SmartDashboard.putNumber("PID/transI", g.tI);
-        SmartDashboard.putNumber("PID/transD", g.tD);
-        SmartDashboard.putNumber("PID/rotP", g.rP);
-        SmartDashboard.putNumber("PID/rotI", g.rI);
-        SmartDashboard.putNumber("PID/rotD", g.rD);
-        SmartDashboard.putNumber("PID/cost", population.get(indIdx).fitness);
-
-        System.out.printf("\n[GA] Fitness=%.4f (sum of %d paths)\n", 
-            population.get(indIdx).fitness, NUM_PATHS);
-        SmartDashboard.putNumber("individualCost", cost);
-        SmartDashboard.putNumber("individualIndex", indIdx);
-
-        return;
-      }
-
-      // Advance to next individual
-      indIdx++;
-      if (indIdx < population.size()) {
-        pathIndex = 0;
-        accumCostForIndividual = 0.0;
-        applyGenome(population.get(indIdx).g);
-        schedulePath(pathIndex);
-      } else {
-        // Generation complete - evolve to next generation
-        saveBestToPreferences();
-        evolvePopulation();
-        generation++;
-        
-        // Check if reached max generations
-        if (generation >= GENERATIONS) {
-          running = false;
-          System.out.printf("[GA] Completed %d generations. Best saved to Preferences.", GENERATIONS);
-          return;
-        }
-        
-        // Start evaluating new generation
-        indIdx = 0;
-        pathIndex = 0;
-        accumCostForIndividual = 0.0;
-        applyGenome(population.get(indIdx).g);
-        schedulePath(pathIndex);
-      }
+      
+      System.out.printf("[GA]____Starting Generation %d with %d individuals\n", generation, population.size());
+      // Start evaluating new generation
+      indIdx = 0;
+      pathIndex = 0;
+      accumCostForIndividual = 0.0;
+      System.out.printf("[GA]________Evaluating Individual %d/%d\n", indIdx + 1, population.size());
+      applyGenome(population.get(indIdx).g);
+      schedulePath(pathIndex);
     }
   }
 
@@ -389,8 +394,15 @@ public class GeneticPP_PIDTuning extends Command {
       DriverStation.reportError("[GA] Bad path index " + idx, false);
       return;
     }
+    System.out.printf("[GA]________Scheduling path %d: %s\n", idx, paths.get(idx).name);
     activeCmd = drive.PathCommandBuilder103(paths.get(idx), tunableController);
+    if (activeCmd == null) {
+      System.out.printf("[GA]________ERROR: PathCommandBuilder103 returned null!\n");
+      return;
+    }
+    System.out.printf("[GA]________Scheduling activeCmd with CommandScheduler\n");
     CommandScheduler.getInstance().schedule(activeCmd);
+    System.out.printf("[GA]________Path command scheduled, waiting for isFinished()...\n");
   }
 
   // Push genome's PID gains into controller before path execution
@@ -447,19 +459,20 @@ public class GeneticPP_PIDTuning extends Command {
 
     // Report best individual of generation
     Individual best = population.get(0);
-    DriverStation.reportWarning(String.format(
-        "[GA] Gen %d best cost=%.5f  tP=%.3f tI=%.3f tD=%.3f  rP=%.3f rI=%.3f rD=%.3f",
-        generation, best.fitness,
-        best.g.tP, best.g.tI, best.g.tD, best.g.rP, best.g.rI, best.g.rD),
-        false);
+    System.out.printf("[GA]____Generation %d Results:\n", generation);
+    System.out.printf("[GA]________Best Cost: %.5f\n", best.fitness);
+    System.out.printf("[GA]________Best Gains: tP=%.3f tI=%.3f tD=%.3f  rP=%.3f rI=%.3f rD=%.3f\n",
+        best.g.tP, best.g.tI, best.g.tD, best.g.rP, best.g.rI, best.g.rD);
 
     // Preserve elite individuals unchanged
+    System.out.printf("[GA]________Preserving %d elite individuals\n", ELITES);
     List<Individual> nextPop = new ArrayList<>();
     for (int i = 0; i < ELITES; i++) {
       nextPop.add(new Individual(population.get(i).g.copy()));
     }
 
     // Fill remainder via tournament selection + crossover + mutation
+    System.out.printf("[GA]________Generating %d offspring via selection/crossover/mutation\n", POP_SIZE - ELITES);
     while (nextPop.size() < POP_SIZE) {
       // Select two parents via tournament
       Individual p1 = tournamentSelect(3);

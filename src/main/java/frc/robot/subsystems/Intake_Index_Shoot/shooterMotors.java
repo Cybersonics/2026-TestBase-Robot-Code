@@ -14,11 +14,11 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkBase.ControlType;
+import com.revrobotics.spark.SparkBase.Faults;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import java.lang.Math;
 import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.Servo;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardLayout;
 import edu.wpi.first.wpilibj.shuffleboard.ShuffleboardTab;
@@ -105,20 +105,33 @@ public class shooterMotors extends SubsystemBase {
         MainFlywheelConfig.closedLoop.feedForward.sva(Constants.FLYWHEEL_SVA_S, Constants.FLYWHEEL_SVA_V, Constants.FLYWHEEL_SVA_A);
         MainFlywheelConfig.closedLoop.pid(Constants.FLYWHEEL_PID_P, Constants.FLYWHEEL_PID_I, Constants.FLYWHEEL_PID_D);
         MainFlywheelConfig.closedLoop.outputRange(-1, 1);
+
+        FlywheelFollowerConfigInverted = new SparkFlexConfig();
+        FlywheelFollowerConfigInverted.inverted(true);
+        FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
+        FlywheelFollowerConfigInverted.openLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
+        FlywheelFollowerConfigInverted.closedLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
+        FlywheelFollowerConfigInverted.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
+        FlywheelFollowerConfigInverted.disableVoltageCompensation();
+        FlywheelFollowerConfigInverted.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF);
+        FlywheelFollowerConfigInverted.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
+        FlywheelFollowerConfigInverted.closedLoop.feedForward.sva(Constants.FLYWHEEL_SVA_S, Constants.FLYWHEEL_SVA_V, Constants.FLYWHEEL_SVA_A);
+        FlywheelFollowerConfigInverted.closedLoop.pid(Constants.FLYWHEEL_PID_P, Constants.FLYWHEEL_PID_I, Constants.FLYWHEEL_PID_D);
+        FlywheelFollowerConfigInverted.closedLoop.outputRange(-1, 1);
         // MainFlywheelConfig.closedLoop.maxMotion
         //     .cruiseVelocity(Constants.FLYWHEEL_MAX_VELOCITY)  // RPM or m/s depending on your conversion factor
         //     .maxAcceleration(Constants.FLYWHEEL_MAX_ACCELERATION)  // RPM/s or m/s² 
         //     .allowedProfileError(Constants.FLYWHEEL_ALLOWED_ERROR);
         // Follower configs (same direction and inverted)
-        FlywheelFollowerConfig = new SparkFlexConfig();
-        FlywheelFollowerConfig.disableVoltageCompensation();
-        FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
-        FlywheelFollowerConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
+        // FlywheelFollowerConfig = new SparkFlexConfig();
+        // FlywheelFollowerConfig.disableVoltageCompensation();
+        // FlywheelFollowerConfig.idleMode(IdleMode.kCoast);
+        // FlywheelFollowerConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
         
-        FlywheelFollowerConfigInverted = new SparkFlexConfig();
-        FlywheelFollowerConfigInverted.disableVoltageCompensation();
-        FlywheelFollowerConfigInverted.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
-        FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
+        // FlywheelFollowerConfigInverted = new SparkFlexConfig();
+        // FlywheelFollowerConfigInverted.disableVoltageCompensation();
+        // FlywheelFollowerConfigInverted.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
+        // FlywheelFollowerConfigInverted.idleMode(IdleMode.kCoast);
 
         // Instantiate lead flywheel motor
         try {
@@ -131,13 +144,13 @@ public class shooterMotors extends SubsystemBase {
         }
 
         // Finish follower configs now that lead motor exists
-        FlywheelFollowerConfig.follow(MainFlywheelMotor.getDeviceId(), false);
-        FlywheelFollowerConfigInverted.follow(MainFlywheelMotor.getDeviceId(), true);
+        // FlywheelFollowerConfig.follow(MainFlywheelMotor.getDeviceId(), false);
+        // FlywheelFollowerConfigInverted.follow(MainFlywheelMotor.getDeviceId(), true);
 
         // Instantiate flywheel follower motors
         try {
             Flywheel2 = new SparkFlex(Constants.SHOOTER_FLYWHEEL_CAN_ID2, MotorType.kBrushless);
-            Flywheel2.configure(FlywheelFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+            Flywheel2.configure(MainFlywheelConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         } catch (Exception e) {
             System.out.println("Shooter Flywheel Follower Motor 2 Failed to Initialize");
             e.printStackTrace();
@@ -261,11 +274,17 @@ public class shooterMotors extends SubsystemBase {
             MPS = getOptimalFlywheelSpeed();
         }
         FlywheelPIClosedLoopController.setSetpoint(MPS,ControlType.kVelocity);
+        Flywheel2.getClosedLoopController().setSetpoint(MPS,ControlType.kVelocity);
+        Flywheel3.getClosedLoopController().setSetpoint(MPS,ControlType.kVelocity);
+        Flywheel4.getClosedLoopController().setSetpoint(MPS,ControlType.kVelocity);
         
     }
     public void setFlywheelSpeed14_5(){
         ShooterMotorMPS.setDouble(Constants.DEFAULT_FLYWHEEL_SPEED_MPS);
         FlywheelPIClosedLoopController.setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
+        Flywheel2.getClosedLoopController().setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
+        Flywheel3.getClosedLoopController().setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
+        Flywheel4.getClosedLoopController().setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
 
     }
     public void stopFlywheel(){
@@ -273,6 +292,10 @@ public class shooterMotors extends SubsystemBase {
             return;
         }
         MainFlywheelMotor.set(0);
+        Flywheel2.set(0);
+        Flywheel3.set(0);
+        Flywheel4.set(0);
+
         // FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
     }
 
@@ -435,7 +458,7 @@ public class shooterMotors extends SubsystemBase {
     
     @Override
     public void periodic() {
-        // double pitch = 0;
+                // double pitch = 0;
         // if (pitchSupplierExists) {
         //     pitch = pitchSupplier.get();
         // }else{
@@ -452,5 +475,26 @@ public class shooterMotors extends SubsystemBase {
         // dashboardPitchreadout.setDouble(HoodServo.getPosition());
         // dashboardPitchSetreadout.setDouble(hoodPosition);
         // LasthoodPosition = hoodPosition;
+
+        checkMotorFaults(MainFlywheelMotor, "Flywheel Motor 1");
+        checkMotorFaults(Flywheel2, "Flywheel Motor 2");
+        checkMotorFaults(Flywheel3, "Flywheel Motor 3");
+        checkMotorFaults(Flywheel4, "Flywheel Motor 4");
+    }
+
+    private void checkMotorFaults(SparkFlex motor, String motorName) {
+        var faults = motor.getWarnings();
+        StringBuilder faultString = new StringBuilder();
+        if (faults.brownout) faultString.append("Brownout ");
+        if (faults.other) faultString.append("Other ");
+        if (faults.overcurrent) faultString.append("OverCurrent ");
+        var stickyFaults = motor.getStickyFaults();
+        if (stickyFaults.gateDriver) faultString.append("GateDriver ");
+        if (stickyFaults.temperature) faultString.append("OverTemp ");
+        
+        if (faultString.length() > 0) {
+            System.out.println(motorName + " \t\tSticky Faults: " + faultString.toString().trim());
+            motor.clearFaults();
+        }
     }
 }

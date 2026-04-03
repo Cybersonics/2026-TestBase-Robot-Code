@@ -51,26 +51,39 @@ public class IntakeMotor extends SubsystemBase {
         intakeConfig.idleMode(IdleMode.kCoast);
         intakeConfig.openLoopRampRate(Constants.INTAKE_ROLLER_RAMP_RATE);
         intakeConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT);
-        intakeConfig.inverted(true);
+        intakeConfig.inverted(false);
         intakeConfig.encoder.velocityConversionFactor(1);
         intakeConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         intakeConfig.closedLoop.pid(Constants.INTAKE_ROLLER_PID_P, Constants.INTAKE_ROLLER_PID_I, Constants.INTAKE_ROLLER_PID_D);
         intakeConfig.closedLoop.outputRange(-1, 1);
 
-        // Follower config
         intakeFollowerConfig = new SparkFlexConfig();
         intakeFollowerConfig.idleMode(IdleMode.kCoast);
-        intakeFollowerConfig.follow(Constants.IntakeCANID, true);
+        intakeFollowerConfig.openLoopRampRate(Constants.INTAKE_ROLLER_RAMP_RATE);
+        intakeFollowerConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT);
+        intakeFollowerConfig.inverted(false);
+        intakeFollowerConfig.encoder.velocityConversionFactor(1);
+        intakeFollowerConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
+        intakeFollowerConfig.closedLoop.pid(Constants.INTAKE_ROLLER_PID_P, Constants.INTAKE_ROLLER_PID_I, Constants.INTAKE_ROLLER_PID_D);
+        intakeFollowerConfig.closedLoop.outputRange(-1, 1);
+        intakeFollowerConfig = new SparkFlexConfig();
+        intakeFollowerConfig.idleMode(IdleMode.kCoast);
+        intakeFollowerConfig.openLoopRampRate(Constants.INTAKE_ROLLER_RAMP_RATE);
+        intakeFollowerConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT);
+        intakeFollowerConfig.inverted(true);
+        intakeFollowerConfig.encoder.velocityConversionFactor(1);
+        intakeFollowerConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
+        intakeFollowerConfig.closedLoop.pid(Constants.INTAKE_ROLLER_PID_P, Constants.INTAKE_ROLLER_PID_I, Constants.INTAKE_ROLLER_PID_D);
+        intakeFollowerConfig.closedLoop.outputRange(-1, 1);
+
+        // Follower config
+        
+        // intakeFollowerConfig.follow(Constants.IntakeCANID, true);
 
         // Instantiate intake motors
-        try {
-            Intake = new SparkFlex(Constants.IntakeCANID, MotorType.kBrushless);
-            IntakeFollower = new SparkFlex(Constants.IntakeFollowerCANID, MotorType.kBrushless);
-        } catch (Exception e) {
-            System.out.println("Intake Motor Failed to Initialize");
-            e.printStackTrace();
-            IntakeSparkInitialized = false;
-        }
+        Intake = new SparkFlex(Constants.IntakeCANID, MotorType.kBrushless);
+        IntakeFollower = new SparkFlex(Constants.IntakeFollowerCANID, MotorType.kBrushless);
+        
 
         // Apply configs
         Intake.configure(intakeConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
@@ -147,6 +160,7 @@ public class IntakeMotor extends SubsystemBase {
         }
         // System.out.println("Intake Speed Set");
         Intake.set(Constants.INTAKE_ROLLER_DUTY_CYCLE);
+        IntakeFollower.set(Constants.INTAKE_ROLLER_DUTY_CYCLE);
         
     }
     public void setIntakeSpeed_reverse(){
@@ -155,6 +169,7 @@ public class IntakeMotor extends SubsystemBase {
         }
         // System.out.println("Intake Speed Set");
         Intake.set(-Constants.INTAKE_ROLLER_DUTY_CYCLE);
+        IntakeFollower.set(-Constants.INTAKE_ROLLER_DUTY_CYCLE);
         
     }
     public void stopIntake(){
@@ -163,6 +178,7 @@ public class IntakeMotor extends SubsystemBase {
         }
         // System.out.println("Intake Stopped");
         Intake.set(0.0);
+        IntakeFollower.set(0.0);
     }
     public void liftIntake(){
         if (!IntakeSparkInitialized){

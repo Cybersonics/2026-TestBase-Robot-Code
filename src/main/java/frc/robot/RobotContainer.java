@@ -289,10 +289,10 @@ public class RobotContainer {
         //  /****************************************************************
         //  * Initialize PID tuning utility for drive system
         //  *****************************************************************/
-        // PID_TUNING = new GeneticPP_PIDTuning(_drive);
+        PID_TUNING = new GeneticPP_PIDTuning(_drive);
         // PID_TUNING.setRunning(true);
 
-        // _drive.addPIDTUNING(PID_TUNING);
+        _drive.addPIDTUNING(PID_TUNING);
         
         /****************************************************************
          * Initialize driver controller for manual input

@@ -154,7 +154,7 @@ public class Constants extends SubsystemBase{
     public static final double INTAKE_ROLLER_PID_P           = 5.0 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double INTAKE_ROLLER_PID_I           = 0.0;
     public static final double INTAKE_ROLLER_PID_D           = 0.0;
-    public static double INTAKE_ROLLER_DUTY_CYCLE      = 0.8;      // duty cycle when running (tunable)
+    public static double INTAKE_ROLLER_DUTY_CYCLE      = 1;      // duty cycle when running (tunable)
 
     // Intake pickup arm motor config
     public static final double INTAKE_ARM_RAMP_RATE          = 1;      // seconds, open-loop ramp
@@ -187,6 +187,7 @@ public class Constants extends SubsystemBase{
     public static final int SHOOTER_FLYWHEEL_CAN_ID2  = 41;
     public static final int SHOOTER_FLYWHEEL_CAN_ID3  = 43;
     public static final int SHOOTER_FLYWHEEL_CAN_ID4  = 44;
+    
     public static final int SHOOTER_FEEDER_CAN_ID1    = 45;
     public static final int SHOOTER_FEEDER_ROLLER_ID  = 50;
     public static final int SHOOTER_FEEDER_BELT_ID    = 33;
@@ -236,7 +237,7 @@ public class Constants extends SubsystemBase{
             // Wheel geometry
             public static final double kWheelDiameterMeters      = Units.inchesToMeters(4);
             public static final double kWheelCircumferenceMeters = kWheelDiameterMeters * Math.PI;
-            public static final double kDriveMotorGearRatio      = 1 / 6.429;
+            public static final double kDriveMotorGearRatio      = 1 / 6.92;
 
             // Turning encoder
             public static final boolean kTurningEncoderInverted         = false;
@@ -273,7 +274,7 @@ public class Constants extends SubsystemBase{
 
             // Derived torque constants
             public static final double kMotorTorqueConstantNmPerA = kNeoStallTorqueNm / kNeoStallCurrentA;
-            public static final double kMotorToWheelReduction     = 1.0 / kDriveMotorGearRatio;               // ≈ 6.429
+            public static final double kMotorToWheelReduction     = 1.0 / kDriveMotorGearRatio;               // ≈ 6.92
             public static final double kWheelTorqueConstantNmPerA = kMotorTorqueConstantNmPerA * kMotorToWheelReduction;
         }
 
