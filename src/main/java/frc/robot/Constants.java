@@ -93,7 +93,7 @@ public class Constants extends SubsystemBase{
      * Shooter Motor Configuration
      *****************************************************************/
     // Flywheel motor config
-    public static final double FLYWHEEL_RAMP_RATE          = 0.5;        // seconds, open-loop ramp
+    public static final double FLYWHEEL_RAMP_RATE          = 0.00;        // seconds, open-loop ramp
     public static final int    FLYWHEEL_CURRENT_LIMIT      = 75;         // amps, smart current limit
     public static final double FLYWHEEL_SVA_S              = 0.037212;   // SVA feedforward – static
     public static final double FLYWHEEL_SVA_V              = 0.47969;    // SVA feedforward – velocity
@@ -108,7 +108,7 @@ public class Constants extends SubsystemBase{
     public static final double FLYWHEEL_ALLOWED_ERROR = 0.5;     // m/s – how close to target is "close enough" for PID
 
     // Feeder motor config
-    public static final double FEEDER_RAMP_RATE            = 1;        // 1seconds, open-loop ramp
+    public static final double FEEDER_RAMP_RATE            = .6;        // 1seconds, open-loop ramp
     public static final int    FEEDER_CURRENT_LIMIT        = 55;         // amps, smart current limit
 
     // Feeder / belt / roller duty-cycle setpoints (tunable via Shuffleboard)
@@ -149,7 +149,7 @@ public class Constants extends SubsystemBase{
      * Intake Motor Configuration
      *****************************************************************/
     // Intake roller motor config
-    public static final double INTAKE_ROLLER_RAMP_RATE       = 1;      // seconds, open-loop ramp
+    public static final double INTAKE_ROLLER_RAMP_RATE       = .1;      // seconds, open-loop ramp
     public static final int    INTAKE_ROLLER_CURRENT_LIMIT   = 55;       // amps, smart current limit
     public static final double INTAKE_ROLLER_PID_P           = 5.0 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double INTAKE_ROLLER_PID_I           = 0.0;
@@ -157,8 +157,8 @@ public class Constants extends SubsystemBase{
     public static double INTAKE_ROLLER_DUTY_CYCLE      = 1;      // duty cycle when running (tunable)
 
     // Intake pickup arm motor config
-    public static final double INTAKE_ARM_RAMP_RATE          = 1;      // seconds, open-loop ramp
-    public static final int    INTAKE_ARM_CURRENT_LIMIT      = 45;       // amps (lower — safety for arm)
+    public static final double INTAKE_ARM_RAMP_RATE          = .5;      // seconds, open-loop ramp
+    public static final int    INTAKE_ARM_CURRENT_LIMIT      = 55;       // amps (lower — safety for arm)
     public static double INTAKE_ARM_LIFT_DUTY_CYCLE    = 0.3;      // duty cycle to raise arm (tunable)
     public static double INTAKE_ARM_LOWER_DUTY_CYCLE   = -0.3;     // duty cycle to lower arm (tunable)
 

@@ -52,29 +52,14 @@ public class IntakeMotor extends SubsystemBase {
         intakeConfig.openLoopRampRate(Constants.INTAKE_ROLLER_RAMP_RATE);
         intakeConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT);
         intakeConfig.inverted(false);
-        intakeConfig.encoder.velocityConversionFactor(1);
-        intakeConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        intakeConfig.closedLoop.pid(Constants.INTAKE_ROLLER_PID_P, Constants.INTAKE_ROLLER_PID_I, Constants.INTAKE_ROLLER_PID_D);
-        intakeConfig.closedLoop.outputRange(-1, 1);
+    
 
         intakeFollowerConfig = new SparkFlexConfig();
         intakeFollowerConfig.idleMode(IdleMode.kCoast);
         intakeFollowerConfig.openLoopRampRate(Constants.INTAKE_ROLLER_RAMP_RATE);
         intakeFollowerConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT);
-        intakeFollowerConfig.inverted(false);
-        intakeFollowerConfig.encoder.velocityConversionFactor(1);
-        intakeFollowerConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        intakeFollowerConfig.closedLoop.pid(Constants.INTAKE_ROLLER_PID_P, Constants.INTAKE_ROLLER_PID_I, Constants.INTAKE_ROLLER_PID_D);
-        intakeFollowerConfig.closedLoop.outputRange(-1, 1);
-        intakeFollowerConfig = new SparkFlexConfig();
-        intakeFollowerConfig.idleMode(IdleMode.kCoast);
-        intakeFollowerConfig.openLoopRampRate(Constants.INTAKE_ROLLER_RAMP_RATE);
-        intakeFollowerConfig.smartCurrentLimit(Constants.INTAKE_ROLLER_CURRENT_LIMIT);
         intakeFollowerConfig.inverted(true);
-        intakeFollowerConfig.encoder.velocityConversionFactor(1);
-        intakeFollowerConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
-        intakeFollowerConfig.closedLoop.pid(Constants.INTAKE_ROLLER_PID_P, Constants.INTAKE_ROLLER_PID_I, Constants.INTAKE_ROLLER_PID_D);
-        intakeFollowerConfig.closedLoop.outputRange(-1, 1);
+        
 
         // Follower config
         
@@ -122,10 +107,10 @@ public class IntakeMotor extends SubsystemBase {
         // Soft limits use the primary (relative) encoder so they never see a wrap.
         intakePickupConfig.softLimit
             .forwardSoftLimitEnabled(true)
-            .forwardSoftLimit(15)
+            .forwardSoftLimit(170)  //was 15
             // .forwardSoftLimit(Constants.INTAKE_ARM_MAX_DEG)
             .reverseSoftLimitEnabled(true)
-            .reverseSoftLimit(-148);
+            .reverseSoftLimit(-0.3);   //was -148
             // .reverseSoftLimit(Constants.INTAKE_ARM_MIN_DEG);
 
         // Instantiate pickup motor
@@ -177,8 +162,8 @@ public class IntakeMotor extends SubsystemBase {
             return;
         }
         // System.out.println("Intake Stopped");
-        Intake.set(0.0);
-        IntakeFollower.set(0.0);
+        Intake.stopMotor();
+        IntakeFollower.stopMotor();
     }
     public void liftIntake(){
         if (!IntakeSparkInitialized){
@@ -202,7 +187,7 @@ public class IntakeMotor extends SubsystemBase {
         if (!IntakeSparkInitialized){
             return;
         }
-        IntakePickup.set(0);
+        IntakePickup.stopMotor();
     }
 
     public double getIntakePosition() {
@@ -242,8 +227,8 @@ public class IntakeMotor extends SubsystemBase {
     
     @Override
     public void periodic() {
-        // This method will be called once per scheduler run
-        // IntakeEncoderPosition.setDouble(getIntakePickupEncoder().getPosition());
+        //This method will be called once per scheduler run
+        IntakeEncoderPosition.setDouble(getIntakePickupEncoder().getPosition());
     }
 
 }

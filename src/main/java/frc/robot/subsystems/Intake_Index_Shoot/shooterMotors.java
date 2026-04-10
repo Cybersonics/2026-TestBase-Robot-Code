@@ -99,7 +99,7 @@ public class shooterMotors extends SubsystemBase {
         MainFlywheelConfig.openLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
         MainFlywheelConfig.closedLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
         MainFlywheelConfig.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
-        MainFlywheelConfig.disableVoltageCompensation();
+        // MainFlywheelConfig.disableVoltageCompensation();
         MainFlywheelConfig.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF);
         MainFlywheelConfig.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         MainFlywheelConfig.closedLoop.feedForward.sva(Constants.FLYWHEEL_SVA_S, Constants.FLYWHEEL_SVA_V, Constants.FLYWHEEL_SVA_A);
@@ -112,7 +112,7 @@ public class shooterMotors extends SubsystemBase {
         FlywheelFollowerConfigInverted.openLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
         FlywheelFollowerConfigInverted.closedLoopRampRate(Constants.FLYWHEEL_RAMP_RATE);
         FlywheelFollowerConfigInverted.smartCurrentLimit(Constants.FLYWHEEL_CURRENT_LIMIT);
-        FlywheelFollowerConfigInverted.disableVoltageCompensation();
+        // FlywheelFollowerConfigInverted.disableVoltageCompensation();
         FlywheelFollowerConfigInverted.encoder.velocityConversionFactor(Constants.FLYWHEEL_RPM_TO_MPS_CF);
         FlywheelFollowerConfigInverted.closedLoop.feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         FlywheelFollowerConfigInverted.closedLoop.feedForward.sva(Constants.FLYWHEEL_SVA_S, Constants.FLYWHEEL_SVA_V, Constants.FLYWHEEL_SVA_A);
@@ -285,16 +285,16 @@ public class shooterMotors extends SubsystemBase {
         Flywheel2.getClosedLoopController().setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
         Flywheel3.getClosedLoopController().setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
         Flywheel4.getClosedLoopController().setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
-
+        
     }
     public void stopFlywheel(){
         if (!FlywheelSparkInitialized){
             return;
         }
-        MainFlywheelMotor.set(0);
-        Flywheel2.set(0);
-        Flywheel3.set(0);
-        Flywheel4.set(0);
+        MainFlywheelMotor.stopMotor();
+        Flywheel2.stopMotor();
+        Flywheel3.stopMotor();
+        Flywheel4.stopMotor();
 
         // FlywheelPIClosedLoopController.setSetpoint(0, ControlType.kVelocity);
     }
@@ -476,10 +476,10 @@ public class shooterMotors extends SubsystemBase {
         // dashboardPitchSetreadout.setDouble(hoodPosition);
         // LasthoodPosition = hoodPosition;
 
-        checkMotorFaults(MainFlywheelMotor, "Flywheel Motor 1");
-        checkMotorFaults(Flywheel2, "Flywheel Motor 2");
-        checkMotorFaults(Flywheel3, "Flywheel Motor 3");
-        checkMotorFaults(Flywheel4, "Flywheel Motor 4");
+        // checkMotorFaults(MainFlywheelMotor, "Flywheel Motor 1");
+        // checkMotorFaults(Flywheel2, "Flywheel Motor 2");
+        // checkMotorFaults(Flywheel3, "Flywheel Motor 3");
+        // checkMotorFaults(Flywheel4, "Flywheel Motor 4");
     }
 
     private void checkMotorFaults(SparkFlex motor, String motorName) {
