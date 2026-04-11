@@ -13,7 +13,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Right Trench New Intake pickup"
+            "pathName": "Copy of Right Trench New Intake pickup"
           }
         },
         {
@@ -52,14 +52,14 @@
                                 }
                               ]
                             }
-                          },
-                          {
-                            "type": "named",
-                            "data": {
-                              "name": "Shoot"
-                            }
                           }
                         ]
+                      }
+                    },
+                    {
+                      "type": "named",
+                      "data": {
+                        "name": "Shoot"
                       }
                     }
                   ]

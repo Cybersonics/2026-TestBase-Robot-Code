@@ -107,7 +107,7 @@ public class IntakeMotor extends SubsystemBase {
         // Soft limits use the primary (relative) encoder so they never see a wrap.
         intakePickupConfig.softLimit
             .forwardSoftLimitEnabled(true)
-            .forwardSoftLimit(170)  //was 15
+            .forwardSoftLimit(170)  //was 170  //was 15
             // .forwardSoftLimit(Constants.INTAKE_ARM_MAX_DEG)
             .reverseSoftLimitEnabled(true)
             .reverseSoftLimit(-0.3);   //was -148

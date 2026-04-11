@@ -18,7 +18,7 @@ public class ShootCommand extends Command {
     private final shooterMotors m_shooterMotors;
     private final IntakeMotor m_intake;
     private final Timer m_timer = new Timer();
-    private boolean m_feedingStarted;
+    private boolean m_feedingStarted, m_liftSlowStarted;
 
     public ShootCommand(shooterMotors shooterMotors, IntakeMotor intake) {
         m_shooterMotors = shooterMotors;
@@ -29,6 +29,7 @@ public class ShootCommand extends Command {
     public void initialize() {
         m_timer.restart();
         m_feedingStarted = false;
+        m_liftSlowStarted = false;
         // m_shooterMotors.setFlywheelSpeed();
         m_shooterMotors.setFlywheelSpeed14_5();
     }
@@ -40,6 +41,12 @@ public class ShootCommand extends Command {
             m_shooterMotors.setFeederSpeed();
             m_intake.setIntakeSpeed();
             //m_intake.liftIntakeSlow();
+        }
+
+        if (m_feedingStarted && !m_liftSlowStarted && m_timer.hasElapsed(SPINUP_DELAY_SECONDS + 2))
+        {
+            m_liftSlowStarted = true;
+            m_intake.liftIntakeSlow();
         }
     }
 

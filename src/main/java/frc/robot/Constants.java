@@ -66,7 +66,7 @@ public class Constants extends SubsystemBase{
      *****************************************************************/
     public static final double FLYWHEEL_RPM_TO_MPS_CF = 0.3292 * 0.7 / 60;       // RPM → m/s (circumference * gear ratio / 60)
     public static final double FLYWHEEL_SPEED_RANGE_MPS = 5;                      // m/s subtracted at close range to prevent overshooting
-    public static final double DEFAULT_FLYWHEEL_SPEED_MPS = 15.0;                 // Default flywheel target (Shuffleboard initial value) was 14.5
+    public static final double DEFAULT_FLYWHEEL_SPEED_MPS = 15.0;                 //Default flywheel target (Shuffleboard initial value) was 14.5
 
     // Shooter mount position relative to robot center (meters)
     public static final double SHOOTER_OFFSET_X_METERS   = -Units.inchesToMeters(9.5);   // behind center
@@ -160,7 +160,7 @@ public class Constants extends SubsystemBase{
     public static final double INTAKE_ARM_RAMP_RATE          = .5;      // seconds, open-loop ramp
     public static final int    INTAKE_ARM_CURRENT_LIMIT      = 55;       // amps (lower — safety for arm)
     public static double INTAKE_ARM_LIFT_DUTY_CYCLE    = 0.3;      // duty cycle to raise arm (tunable)
-    public static double INTAKE_ARM_LOWER_DUTY_CYCLE   = -0.3;     // duty cycle to lower arm (tunable)
+    public static double INTAKE_ARM_LOWER_DUTY_CYCLE   = -0.5;     // was -0.3 //duty cycle to lower arm (tunable)
 
     // Intake arm gear ratio (motor turns : output turns)
     public static final double INTAKE_ARM_GEAR_RATIO         = 1.6;
