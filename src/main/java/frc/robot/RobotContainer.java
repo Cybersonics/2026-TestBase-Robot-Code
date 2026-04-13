@@ -364,6 +364,16 @@ public class RobotContainer {
         ).finallyDo(() -> _shooterMotors.stopFlywheel()));
 
 
+        //Button for lobbing across field.
+        this.operatorController.rightBumper().whileTrue(new RunCommand(
+            () -> _shooterMotors.setFlywheelSpeedLobbing()  // runs every cycle (~20ms) to continuously update speed
+        ).finallyDo(() -> _shooterMotors.stopFlywheel()));
+
+        this.operatorController.a().whileTrue(new RunCommand(
+            () -> _intake.flutterIntake()  // runs every cycle (~20ms) to continuously update speed
+        ).finallyDo(() -> _intake.stopRaiseMotor()));
+
+
 
         this.operatorController.rightTrigger().and(this.operatorController.x().negate()).whileTrue(new StartEndCommand(
             () ->{ _shooterMotors.setFeederSpeed(); //_intake.setIntakeSpeed();

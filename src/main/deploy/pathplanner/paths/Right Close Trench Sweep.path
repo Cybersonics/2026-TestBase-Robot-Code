@@ -3,25 +3,41 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 4.182657284768212,
-        "y": 0.7898096026490067
+        "x": 4.327855960264901,
+        "y": 0.4703725165562923
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.703725165562915,
-        "y": 0.020256622516555356
+        "x": 6.854312913907284,
+        "y": 0.3614735099337758
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 5.997640728476821,
-        "y": 5.276448675496688
+        "x": 6.106539735099338,
+        "y": 1.8642798013245034
       },
       "prevControl": {
-        "x": 6.070240066225165,
-        "y": 4.673874172185431
+        "x": 6.111301281004347,
+        "y": 1.1929018287181261
+      },
+      "nextControl": {
+        "x": 6.099279801324504,
+        "y": 2.8879304635761596
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 6.106539735099338,
+        "y": 4.36169701986755
+      },
+      "prevControl": {
+        "x": 6.106539735099338,
+        "y": 3.8172019867549674
       },
       "nextControl": null,
       "isLocked": false,
@@ -30,7 +46,7 @@
   ],
   "rotationTargets": [
     {
-      "waypointRelativePos": 0.4673123486682821,
+      "waypointRelativePos": 0.95,
       "rotationDegrees": 90.0
     }
   ],
@@ -38,7 +54,7 @@
     {
       "name": "Constraints Zone",
       "minWaypointRelativePos": 0,
-      "maxWaypointRelativePos": 1.0,
+      "maxWaypointRelativePos": 2.0,
       "constraints": {
         "maxVelocity": 0.8,
         "maxAcceleration": 2.5,
@@ -53,8 +69,8 @@
   "eventMarkers": [
     {
       "name": "lowerIntake",
-      "waypointRelativePos": 0.0,
-      "endWaypointRelativePos": 1.0,
+      "waypointRelativePos": 0.10411311053984401,
+      "endWaypointRelativePos": 2.0,
       "command": {
         "type": "named",
         "data": {
@@ -64,8 +80,8 @@
     },
     {
       "name": "RunIntake",
-      "waypointRelativePos": 0.08763250883392112,
-      "endWaypointRelativePos": 1.0,
+      "waypointRelativePos": 0.2,
+      "endWaypointRelativePos": 2.0,
       "command": {
         "type": "named",
         "data": {
@@ -89,8 +105,8 @@
   "reversed": false,
   "folder": "Right Trench Auto",
   "idealStartingState": {
-    "velocity": 0,
-    "rotation": 0.0
+    "velocity": 0.0,
+    "rotation": 90.0
   },
   "useDefaultConstraints": true
 }

@@ -7,13 +7,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Right Close Trench Sweep"
+            "pathName": "NewIntakeCloseLeft - Right Close Trench Sweep"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "CLOSE Right Close Back Over Bump Shoot"
+            "pathName": "NewIntakeCloseLeft - CLOSE Right Close Back Over Bump Shoot"
           }
         },
         {
@@ -31,7 +31,7 @@
                           {
                             "type": "wait",
                             "data": {
-                              "waitTime": 5.0
+                              "waitTime": 3.0
                             }
                           },
                           {
@@ -64,6 +64,12 @@
                     }
                   ]
                 }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "AutoAim"
+                }
               }
             ]
           }
@@ -71,13 +77,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Right Close Second Pickup Under Trench Near"
+            "pathName": "NewIntakeCloseLeft - Right Close Second Pickup Under Trench Near"
           }
         }
       ]
     }
   },
   "resetOdom": true,
-  "folder": "Right",
+  "folder": "New Intake",
   "choreoAuto": false
 }

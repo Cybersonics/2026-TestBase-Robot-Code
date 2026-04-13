@@ -8,24 +8,24 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.8812582781456952,
-        "y": 1.6900413907284748
+        "x": 2.4184933774834434,
+        "y": -0.2628807947019878
       },
       "isLocked": false,
       "linkedName": "Right Side Close Shoot Position"
     },
     {
       "anchor": {
-        "x": 6.349124203821656,
-        "y": 0.8576114649681528
+        "x": 6.087,
+        "y": 0.6954304635761581
       },
       "prevControl": {
-        "x": 5.848798614333319,
-        "y": 0.49862108238073133
+        "x": 5.658663907284767,
+        "y": 0.74625
       },
       "nextControl": {
-        "x": 6.685662137802942,
-        "y": 1.099081987790449
+        "x": 6.498320174810621,
+        "y": 0.6466297648698127
       },
       "isLocked": false,
       "linkedName": null
@@ -80,16 +80,32 @@
     },
     {
       "anchor": {
-        "x": 8.589437086092714,
-        "y": 3.4614652317880785
+        "x": 7.391548013245033,
+        "y": 3.294486754966887
       },
       "prevControl": {
-        "x": 8.015902317880792,
-        "y": 3.4614652317880785
+        "x": 7.398807947019868,
+        "y": 3.642963576158939
+      },
+      "nextControl": {
+        "x": 7.3797376810955955,
+        "y": 2.727590811793972
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.391548013245033,
+        "y": 1.9441390728476815
+      },
+      "prevControl": {
+        "x": 7.34072847682119,
+        "y": 2.641092715231788
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Right Second Trench Near Pickup"
+      "linkedName": null
     }
   ],
   "rotationTargets": [
@@ -99,18 +115,30 @@
     },
     {
       "waypointRelativePos": 0.7239709443099273,
-      "rotationDegrees": 3.6300433297297663
+      "rotationDegrees": 0.0
     },
     {
       "waypointRelativePos": 1.5932203389830524,
       "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 3.349135527049646,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 4.1394311210262105,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 5.016174010039048,
+      "rotationDegrees": -90.0
     }
   ],
   "constraintZones": [
     {
       "name": "Constraints Zone",
-      "minWaypointRelativePos": 1.140636042402817,
-      "maxWaypointRelativePos": 5.0,
+      "minWaypointRelativePos": 0.29241645244215175,
+      "maxWaypointRelativePos": 0.75192802056554,
       "constraints": {
         "maxVelocity": 2.0,
         "maxAcceleration": 2.5,
@@ -126,7 +154,7 @@
     {
       "name": "lowerIntake",
       "waypointRelativePos": 0.0,
-      "endWaypointRelativePos": 5.0,
+      "endWaypointRelativePos": 6.0,
       "command": {
         "type": "named",
         "data": {
@@ -137,7 +165,7 @@
     {
       "name": "RunIntake",
       "waypointRelativePos": 0.0,
-      "endWaypointRelativePos": 5.0,
+      "endWaypointRelativePos": 6.0,
       "command": {
         "type": "named",
         "data": {
@@ -156,7 +184,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": -90.0
   },
   "reversed": false,
   "folder": "Right Trench Auto",

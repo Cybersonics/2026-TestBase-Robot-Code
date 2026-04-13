@@ -7,25 +7,19 @@
         {
           "type": "path",
           "data": {
-            "pathName": "NewIntakeLeftTrench - Right Trench Speed To Center"
+            "pathName": "Copy of NewIntakeRightTrench - Copy of NewIntakeLeftTrench - Copy of NewIntakeLeftTrench - Right Trench Speed To Center"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "NewIntakeLeftTrench - Copy of Right Trench New Intake pickup"
+            "pathName": "Copy of NewIntakeRightTrench - Copy of NewIntakeLeftTrench - Copy of NewIntakeLeftTrench - Copy of Right Trench New Intake pickup"
           }
         },
         {
           "type": "race",
           "data": {
             "commands": [
-              {
-                "type": "named",
-                "data": {
-                  "name": "AutoAim"
-                }
-              },
               {
                 "type": "deadline",
                 "data": {
@@ -37,7 +31,7 @@
                           {
                             "type": "wait",
                             "data": {
-                              "waitTime": 5.0
+                              "waitTime": 6.0
                             }
                           },
                           {
@@ -70,8 +64,20 @@
                     }
                   ]
                 }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "AutoAim"
+                }
               }
             ]
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Copy of NewIntakeRightTrench - Right Close Second Pickup Under Trench Near"
           }
         }
       ]

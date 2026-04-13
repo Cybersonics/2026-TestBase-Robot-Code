@@ -7,13 +7,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Right Trench Speed To Center"
+            "pathName": "Copy of NewIntakeLeftTrench - Copy of NewIntakeLeftTrench - Right Trench Speed To Center"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "Copy of Right Trench New Intake pickup"
+            "pathName": "Copy of NewIntakeLeftTrench - Copy of NewIntakeLeftTrench - Copy of Right Trench New Intake pickup"
           }
         },
         {
@@ -31,7 +31,7 @@
                           {
                             "type": "wait",
                             "data": {
-                              "waitTime": 5.0
+                              "waitTime": 6.0
                             }
                           },
                           {
@@ -72,6 +72,12 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Right Close Second Pickup Under Trench Near"
           }
         }
       ]

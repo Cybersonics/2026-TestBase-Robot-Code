@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 5.997640728476821,
-        "y": 5.276448675496688
+        "x": 6.106539735099338,
+        "y": 4.36169701986755
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.544006622516555,
-        "y": 1.0511672185430454
+        "x": 7.297168874172185,
+        "y": 1.6319619205298
       },
       "isLocked": false,
       "linkedName": "RightCloseSweep"
@@ -20,8 +20,8 @@
         "y": 2.720951986754966
       },
       "prevControl": {
-        "x": 3.4530512612308613,
-        "y": 4.370508499599273
+        "x": 3.638162251655629,
+        "y": 2.6773923841059593
       },
       "nextControl": null,
       "isLocked": false,
@@ -45,6 +45,19 @@
       "maxWaypointRelativePos": 0.75,
       "constraints": {
         "maxVelocity": 2.0,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 540.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    },
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.75,
+      "maxWaypointRelativePos": 1.0,
+      "constraints": {
+        "maxVelocity": 1.0,
         "maxAcceleration": 2.5,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 540.0,

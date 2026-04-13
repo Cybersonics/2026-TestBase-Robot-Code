@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 7.9578228476821185,
-        "y": 6.677615894039737
+        "x": 8.153841059602648,
+        "y": 6.641316225165562
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.9796026490066225,
-        "y": 6.205720198675497
+        "x": 8.175620860927152,
+        "y": 6.1694205298013225
       },
       "isLocked": false,
       "linkedName": "NewIntakeLeftTrench - NewIntakeRightTrenchMiddlePoint"
@@ -80,12 +80,12 @@
     },
     {
       "anchor": {
-        "x": 2.7669701986754967,
-        "y": 6.655836092715234
+        "x": 1.6707201986754967,
+        "y": 5.349048013245034
       },
       "prevControl": {
-        "x": 2.4620529801324507,
-        "y": 5.051390728476822
+        "x": 1.3658029801324507,
+        "y": 3.744602649006622
       },
       "nextControl": null,
       "isLocked": false,
@@ -217,7 +217,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -55.14554443389628
+    "rotation": -29.999999999999996
   },
   "reversed": false,
   "folder": "New Intake",

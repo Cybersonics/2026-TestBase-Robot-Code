@@ -287,6 +287,16 @@ public class shooterMotors extends SubsystemBase {
         Flywheel4.getClosedLoopController().setSetpoint(Constants.DEFAULT_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
         
     }
+
+    public void setFlywheelSpeedLobbing(){
+        ShooterMotorMPS.setDouble(Constants.LOBBING_FLYWHEEL_SPEED_MPS);
+        FlywheelPIClosedLoopController.setSetpoint(Constants.LOBBING_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
+        Flywheel2.getClosedLoopController().setSetpoint(Constants.LOBBING_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
+        Flywheel3.getClosedLoopController().setSetpoint(Constants.LOBBING_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
+        Flywheel4.getClosedLoopController().setSetpoint(Constants.LOBBING_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);
+        
+    }
+
     public void stopFlywheel(){
         if (!FlywheelSparkInitialized){
             return;

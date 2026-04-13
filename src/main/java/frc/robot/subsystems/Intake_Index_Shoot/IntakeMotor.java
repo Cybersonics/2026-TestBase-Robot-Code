@@ -36,6 +36,7 @@ public class IntakeMotor extends SubsystemBase {
     private AbsoluteEncoder intakePickupAbsEncoder;
     private RelativeEncoder intakePickupRelEncoder;
     private boolean IntakeSparkInitialized = true;
+    private boolean IntakeFlutterState = true;
 
     private ShuffleboardTab compTab = Shuffleboard.getTab("Competition");
     private ShuffleboardLayout intakeLayout = compTab.getLayout("Intake", BuiltInLayouts.kList);
@@ -177,6 +178,41 @@ public class IntakeMotor extends SubsystemBase {
         }
         IntakePickup.set(-Constants.INTAKE_ARM_LOWER_DUTY_CYCLE);
     }
+
+    public void flutterIntake(){
+        if (!IntakeSparkInitialized){
+            return;
+        }
+        if (IntakeFlutterState){
+            while(getIntakePickupEncoder().getPosition() > 140 && IntakeFlutterState){
+            IntakePickup.set(-Constants.INTAKE_ARM_LIFT_FLUTTER_DUTY_CYCLE);
+            
+            if(Math.abs(140-getIntakePickupEncoder().getPosition()) <= 5){
+                IntakeFlutterState = false;
+            }
+            }
+
+            while(getIntakePickupEncoder().getPosition() < 140 && IntakeFlutterState){
+            IntakePickup.set(-Constants.INTAKE_ARM_LOWER_FLUTTER_DUTY_CYCLE);
+
+            if(Math.abs(140-getIntakePickupEncoder().getPosition()) <= 5){
+                IntakeFlutterState = false;
+            }
+            }
+        }
+
+        else{
+            while(getIntakePickupEncoder().getPosition() < 170 && !IntakeFlutterState){
+            IntakePickup.set(-Constants.INTAKE_ARM_LOWER_FLUTTER_DUTY_CYCLE);
+
+            if(Math.abs(170-getIntakePickupEncoder().getPosition()) <= 5){
+                IntakeFlutterState = true;
+            }
+            }
+        }
+    }
+
+
     public void liftIntakeSlow(){
         if (!IntakeSparkInitialized){
             return;

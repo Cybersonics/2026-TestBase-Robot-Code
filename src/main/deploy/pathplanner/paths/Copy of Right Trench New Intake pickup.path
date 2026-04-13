@@ -48,16 +48,16 @@
     },
     {
       "anchor": {
-        "x": 6.919652317880795,
-        "y": 3.432425496688742
+        "x": 7.195529801324503,
+        "y": 3.0549089403973504
       },
       "prevControl": {
-        "x": 7.616605960264901,
-        "y": 3.9696605960264892
+        "x": 7.289908940397352,
+        "y": 3.7083029801324496
       },
       "nextControl": {
-        "x": 6.504619638658996,
-        "y": 3.11250447312194
+        "x": 7.120614871493566,
+        "y": 2.5362671184908634
       },
       "isLocked": false,
       "linkedName": null
@@ -111,19 +111,19 @@
     },
     {
       "waypointRelativePos": 2.4,
-      "rotationDegrees": -170.0
+      "rotationDegrees": -130.0
     },
     {
       "waypointRelativePos": 3.031232571109868,
-      "rotationDegrees": -160.0
+      "rotationDegrees": -100.0
     },
     {
       "waypointRelativePos": 3.990518683770214,
-      "rotationDegrees": 180.0
+      "rotationDegrees": 0.0
     },
     {
       "waypointRelativePos": 4.503625209146679,
-      "rotationDegrees": 180.0
+      "rotationDegrees": 0.0
     },
     {
       "waypointRelativePos": 5.0,
@@ -146,10 +146,10 @@
     },
     {
       "name": "Constraints Zone",
-      "minWaypointRelativePos": 3.5,
+      "minWaypointRelativePos": 4.007069408740385,
       "maxWaypointRelativePos": 4.60861182519281,
       "constraints": {
-        "maxVelocity": 3.0,
+        "maxVelocity": 2.5,
         "maxAcceleration": 2.5,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 540.0,
@@ -176,7 +176,7 @@
     {
       "name": "RunIntake",
       "waypointRelativePos": 0,
-      "endWaypointRelativePos": 4.225578406169661,
+      "endWaypointRelativePos": 3.846401028277648,
       "command": {
         "type": "named",
         "data": {
