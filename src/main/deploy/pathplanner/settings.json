@@ -6,6 +6,7 @@
     "Chris_s_AutoLeft",
     "Chris_s_AutoRight",
     "Left Trench Auto",
+    "Third Bot",
     "New Intake",
     "PID Tuning",
     "Right Trench Auto",
@@ -14,6 +15,7 @@
   "autoFolders": [
     "Calibration Autos",
     "Left",
+    "Third Bot",
     "New Intake",
     "Right"
   ],

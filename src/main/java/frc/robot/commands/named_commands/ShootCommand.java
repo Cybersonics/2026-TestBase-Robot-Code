@@ -43,7 +43,7 @@ public class ShootCommand extends Command {
             //m_intake.liftIntakeSlow();
         }
 
-        if (m_feedingStarted && m_timer.hasElapsed(SPINUP_DELAY_SECONDS + 1))
+        if (m_feedingStarted && m_timer.hasElapsed(SPINUP_DELAY_SECONDS + 2))
         {
             m_intake.flutterIntake();
         }

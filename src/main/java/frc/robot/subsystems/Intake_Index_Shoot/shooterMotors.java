@@ -288,6 +288,11 @@ public class shooterMotors extends SubsystemBase {
         
     }
 
+    // For testing: set flywheel speed directly from Shuffleboard without calculating optimal speed from distance
+    public void setDefaultFlywheelSpeedValue(){
+    ShooterMotorMPS.setDouble(Constants.DEFAULT_FLYWHEEL_SPEED_MPS);
+    }
+
     public void setFlywheelSpeedLobbing(){
         ShooterMotorMPS.setDouble(Constants.LOBBING_FLYWHEEL_SPEED_MPS);
         FlywheelPIClosedLoopController.setSetpoint(Constants.LOBBING_FLYWHEEL_SPEED_MPS,ControlType.kVelocity);

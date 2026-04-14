@@ -155,7 +155,7 @@ public class Constants extends SubsystemBase{
     public static final double INTAKE_ROLLER_PID_P           = 5.0 / VortexMotorConstants.kFreeSpeedRpm;
     public static final double INTAKE_ROLLER_PID_I           = 0.0;
     public static final double INTAKE_ROLLER_PID_D           = 0.0;
-    public static double INTAKE_ROLLER_DUTY_CYCLE      = 1;      // duty cycle when running (tunable)
+    public static double INTAKE_ROLLER_DUTY_CYCLE      = 0.9;      // duty cycle when running (tunable)
 
     // Intake pickup arm motor config
     public static final double INTAKE_ARM_RAMP_RATE          = .5;      // seconds, open-loop ramp
@@ -244,8 +244,8 @@ public class Constants extends SubsystemBase{
 
             // Turning encoder
             public static final boolean kTurningEncoderInverted         = false;
-            public static final double  kTurningEncoderPositionFactor   = (2 * Math.PI);           // radians
-            public static final double  kTurningEncoderVelocityFactor   = (2 * Math.PI) / 60.0;    // rad/s
+            public static final double  kTurningEncoderPositionFactor   = (2 * Math.PI);           // radians  
+            public static final double  kTurningEncoderVelocityFactor   = (2 * Math.PI) / 60.0;    // rad/s    
             public static final double  kTurningEncoderPositionPIDMinInput = 0;                     // radians
             public static final double  kTurningEncoderPositionPIDMaxInput = kTurningEncoderPositionFactor;
 

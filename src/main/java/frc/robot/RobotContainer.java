@@ -365,9 +365,14 @@ public class RobotContainer {
 
 
         //Button for lobbing across field.
-        this.operatorController.rightBumper().whileTrue(new RunCommand(
-            () -> _shooterMotors.setFlywheelSpeedLobbing()  // runs every cycle (~20ms) to continuously update speed
-        ).finallyDo(() -> _shooterMotors.stopFlywheel()));
+       this.operatorController.rightBumper().whileTrue(
+    new RunCommand(
+        () -> _shooterMotors.setFlywheelSpeedLobbing()
+    ).finallyDo(() -> {
+        _shooterMotors.setDefaultFlywheelSpeedValue();
+        _shooterMotors.stopFlywheel();
+    })
+);
 
         this.operatorController.a().whileTrue(new RunCommand(
             () -> _intake.flutterIntake()  // runs every cycle (~20ms) to continuously update speed
