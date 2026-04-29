@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 1.6707201986754967,
-        "y": 2.720951986754966
+        "x": 0.937,
+        "y": 2.721
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.4184933774834434,
-        "y": -0.2628807947019878
+        "x": 1.7037260503785228,
+        "y": -0.1793674187369696
       },
       "isLocked": false,
-      "linkedName": "Right Side Close Shoot Position"
+      "linkedName": null
     },
     {
       "anchor": {
@@ -190,7 +190,7 @@
   "folder": "Right Trench Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 29.999999999999996
+    "rotation": 27.0
   },
   "useDefaultConstraints": true
 }

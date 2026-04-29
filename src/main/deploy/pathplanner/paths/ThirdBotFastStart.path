@@ -1,0 +1,96 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.6018625827814574,
+        "y": 2.0167384105960275
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.3168543046357617,
+        "y": 1.6029221854304636
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.6018625827814574,
+        "y": 0.5937913907284769
+      },
+      "prevControl": {
+        "x": 3.1553716668741068,
+        "y": 0.6397536908954107
+      },
+      "nextControl": {
+        "x": 4.095538079470199,
+        "y": 0.5429718543046351
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 8.066721854304635,
+        "y": 0.5
+      },
+      "prevControl": {
+        "x": 7.066721854304635,
+        "y": 0.5
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "ThirdBotEnd"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0,
+      "maxWaypointRelativePos": 1.2897077509529924,
+      "constraints": {
+        "maxVelocity": 2.0,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 540.0,
+        "maxAngularAcceleration": 540.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "LiftIntake",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": 1.4,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "LiftIntake"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 90.0
+  },
+  "reversed": false,
+  "folder": "Third Bot",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 90.0
+  },
+  "useDefaultConstraints": true
+}

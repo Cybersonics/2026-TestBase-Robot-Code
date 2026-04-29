@@ -11,6 +11,7 @@ import frc.robot.subsystems.Gyros.NavXGyro;
 import frc.robot.subsystems.Gyros.PigeonGyro;
 import frc.robot.subsystems.Intake_Index_Shoot.FlywheelSysId;
 import frc.robot.subsystems.Intake_Index_Shoot.IntakeMotor;
+import frc.robot.subsystems.Flipper;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterAimingSubsystem;
 import frc.robot.subsystems.Intake_Index_Shoot.shooterMotors;
 import frc.robot.subsystems.Locomotion.Drive;
@@ -74,6 +75,7 @@ public class RobotContainer {
     private ShuffleboardTab compTab = Shuffleboard.getTab("Competition");
     private final Field2d field;
     private IntakeMotor _intake;
+    private Flipper _flipper;
     private shooterMotors _shooterMotors;
     private FlywheelSysId _flywheelSysId;
     private Constants _constants; // Instantiated so periodic() runs and Shuffleboard values update
@@ -183,6 +185,7 @@ public class RobotContainer {
          *****************************************************************/
         _constants = new Constants(); // Register Constants as a subsystem so periodic() updates Shuffleboard values
         _intake = new IntakeMotor();
+        _flipper = new Flipper();
         
         _shooterMotors = new shooterMotors();
         //_flywheelSysId = new FlywheelSysId(_shooterMotors.getMainFlywheelMotor());
@@ -409,6 +412,16 @@ public class RobotContainer {
         this.operatorController.axisLessThan(0, -0.5).whileTrue(new RunCommand(
                     () -> _intake.liftIntake()  // runs every cycle (~20ms) to continuously update speed
                 ).finallyDo(() -> _intake.stopRaiseMotor()));
+
+
+
+        //Flipper Motor Controls
+        this.operatorController.axisGreaterThan(4, 0.5).whileTrue(new RunCommand(
+                    () -> _flipper.lowerFlipper()  // runs every cycle (~20ms) to continuously update speed
+                ).finallyDo(() -> _flipper.stopFlipperMotor()));
+        this.operatorController.axisLessThan(4, -0.5).whileTrue(new RunCommand(
+                    () -> _flipper.liftFlipper()  // runs every cycle (~20ms) to continuously update speed
+                ).finallyDo(() -> _flipper.stopFlipperMotor()));
 
 
         this.operatorController.povLeft().whileTrue(new RunCommand(

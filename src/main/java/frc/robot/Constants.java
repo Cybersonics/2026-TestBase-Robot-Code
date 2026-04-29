@@ -111,6 +111,9 @@ public class Constants extends SubsystemBase{
     // Feeder motor config
     public static final double FEEDER_RAMP_RATE            = .6;        // 1seconds, open-loop ramp
     public static final int    FEEDER_CURRENT_LIMIT        = 55;         // amps, smart current limit
+    // Flipper motor config
+    public static final double FLIPPER_RAMP_RATE            = .6;        // 1seconds, open-loop ramp
+    public static final int    FLIPPER_CURRENT_LIMIT        = 35;         // amps, smart current limit
 
     // Feeder / belt / roller duty-cycle setpoints (tunable via Shuffleboard)
     public static double FEEDER_DUTY_CYCLE           = -0.95;
@@ -183,6 +186,12 @@ public class Constants extends SubsystemBase{
     private static final GenericEntry INTAKE_ARM_LIFT_DUTY_ENTRY = intakeLayout.add("Arm Lift (%)", INTAKE_ARM_LIFT_DUTY_CYCLE).getEntry();
     private static final GenericEntry INTAKE_ARM_LOWER_DUTY_ENTRY = intakeLayout.add("Arm Lower (%)", INTAKE_ARM_LOWER_DUTY_CYCLE).getEntry();
 
+
+
+    //Flipper Speeds
+    public static double FLIPPER_LIFT_DUTY_CYCLE    = -0.08;      // duty cycle to raise arm (tunable) (In)
+    public static double FLIPPER_LOWER_DUTY_CYCLE   = 0.1;     // was -0.3 //duty cycle to lower arm (tunable)  (This is for putting the flipper out)
+
     /****************************************************************
      * CAN IDs – Shooter
      *****************************************************************/
@@ -201,6 +210,12 @@ public class Constants extends SubsystemBase{
     public static final int IntakeCANID         = 31;
     public static final int IntakeFollowerCANID = 32;
     public static final int IntakePickupCANID   = 30;
+
+    /****************************************************************
+     * CAN IDs – Flipper
+     *****************************************************************/
+    public static final int FlipperCANID         = 60;
+
 
     /****************************************************************
      * Motor Specs

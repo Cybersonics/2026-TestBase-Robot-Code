@@ -3,45 +3,45 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 8.153841059602648,
-        "y": 6.641316225165562
+        "x": 7.943302980132451,
+        "y": 6.597756622516556
       },
       "prevControl": null,
       "nextControl": {
-        "x": 8.175620860927152,
-        "y": 6.169420529801323
+        "x": 7.965082781456955,
+        "y": 6.125860927152317
       },
       "isLocked": false,
       "linkedName": "Copy of NewIntakeRightTrench - Copy of NewIntakeLeftTrench - NewIntakeLeftTrench - NewIntakeRightTrenchMiddlePoint"
     },
     {
       "anchor": {
-        "x": 8.153841059602648,
-        "y": 5.225629139072847
+        "x": 7.943302980132451,
+        "y": 5.349048013245034
       },
       "prevControl": {
-        "x": 8.139053698733333,
-        "y": 5.506588995589821
+        "x": 7.928515619263136,
+        "y": 5.630007869762008
       },
       "nextControl": {
-        "x": 8.175620860927152,
-        "y": 4.811812913907285
+        "x": 7.965082781456955,
+        "y": 4.935231788079472
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 8.153841059602648,
-        "y": 4.397996688741722
+        "x": 7.827144039735099,
+        "y": 4.659354304635761
       },
       "prevControl": {
-        "x": 8.323276155765964,
-        "y": 4.623910150292811
+        "x": 7.996579135898415,
+        "y": 4.885267766186849
       },
       "nextControl": {
-        "x": 7.936043046357616,
-        "y": 4.107599337748345
+        "x": 7.609346026490067,
+        "y": 4.368956953642384
       },
       "isLocked": false,
       "linkedName": null
@@ -68,24 +68,24 @@
         "y": 5.349048013245034
       },
       "prevControl": {
-        "x": 6.467371424662503,
-        "y": 5.1690749403897
+        "x": 6.492935806550295,
+        "y": 5.230598555706106
       },
       "nextControl": {
-        "x": 5.199048013241404,
-        "y": 5.828203642380474
+        "x": 5.140968543046357,
+        "y": 5.6612251655629136
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 1.518261589400344,
-        "y": 5.225629139072847
+        "x": 1.177044701986755,
+        "y": 5.349048013245034
       },
       "prevControl": {
-        "x": 2.1208360927116017,
-        "y": 5.595885761585773
+        "x": 1.8376986754966889,
+        "y": 5.385347682119204
       },
       "nextControl": null,
       "isLocked": false,
@@ -126,8 +126,8 @@
       "rotationDegrees": -0.0
     },
     {
-      "waypointRelativePos": 5.0,
-      "rotationDegrees": -0.0
+      "waypointRelativePos": 4.7,
+      "rotationDegrees": -18.0
     }
   ],
   "constraintZones": [
@@ -149,8 +149,8 @@
       "minWaypointRelativePos": 4.007069408740385,
       "maxWaypointRelativePos": 4.60861182519281,
       "constraints": {
-        "maxVelocity": 2.0,
-        "maxAcceleration": 2.5,
+        "maxVelocity": 3.5,
+        "maxAcceleration": 3.0,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 540.0,
         "nominalVoltage": 12.0,
@@ -206,7 +206,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": -20.556045219191038
+    "rotation": -29.000000000000004
   },
   "reversed": false,
   "folder": "New Intake",

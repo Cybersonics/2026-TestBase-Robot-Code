@@ -3,16 +3,16 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 1.6707201986754967,
-        "y": 5.349048013245034
+        "x": 1.177,
+        "y": 5.349
       },
       "prevControl": null,
       "nextControl": {
-        "x": 2.4184933774834434,
-        "y": 8.332880794701989
+        "x": 1.9247710887918972,
+        "y": 8.332833305231487
       },
       "isLocked": false,
-      "linkedName": "Copy of NewIntakeRightTrench - Right Side Close Shoot Position"
+      "linkedName": null
     },
     {
       "anchor": {
@@ -190,7 +190,7 @@
   "folder": "Right Trench Auto",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": -29.999999999999996
+    "rotation": -20.5
   },
   "useDefaultConstraints": true
 }
