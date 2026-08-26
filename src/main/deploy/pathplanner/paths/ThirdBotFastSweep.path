@@ -16,16 +16,16 @@
     },
     {
       "anchor": {
-        "x": 8.132061258278146,
-        "y": 5.726564569536423
+        "x": 8.219180463576159,
+        "y": 6.706655629139073
       },
       "prevControl": {
-        "x": 8.211920529801324,
-        "y": 4.993311258278145
+        "x": 8.299039735099337,
+        "y": 5.973402317880795
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "ThirdBotFastSweepEnd"
     }
   ],
   "rotationTargets": [],
@@ -35,7 +35,7 @@
       "minWaypointRelativePos": 0,
       "maxWaypointRelativePos": 1.0,
       "constraints": {
-        "maxVelocity": 3.0,
+        "maxVelocity": 2.0,
         "maxAcceleration": 2.5,
         "maxAngularVelocity": 540.0,
         "maxAngularAcceleration": 540.0,
@@ -67,7 +67,7 @@
     "unlimited": false
   },
   "goalEndState": {
-    "velocity": 0,
+    "velocity": 2.0,
     "rotation": 90.0
   },
   "reversed": false,

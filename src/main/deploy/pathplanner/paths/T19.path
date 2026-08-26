@@ -1,0 +1,80 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 8.066721854304635,
+        "y": 0.5
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 8.45149834437086,
+        "y": 0.7105380794701978
+      },
+      "isLocked": false,
+      "linkedName": "Copy of CenterLineTrenchThirdBotFastRight - ThirdBotEnd"
+    },
+    {
+      "anchor": {
+        "x": 8.219180463576159,
+        "y": 6.706655629139073
+      },
+      "prevControl": {
+        "x": 8.299039735099337,
+        "y": 5.973402317880795
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Copy of CenterLineTrenchThirdBotFastRight - ThirdBotFastSweepEnd"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0,
+      "maxWaypointRelativePos": 1.0,
+      "constraints": {
+        "maxVelocity": 2.0,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 100.0,
+        "maxAngularAcceleration": 200.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "RunIntake",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": 1.0,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "RunIntake"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 2.0,
+    "rotation": 90.0
+  },
+  "reversed": false,
+  "folder": "Third Bot",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 90.0
+  },
+  "useDefaultConstraints": true
+}

@@ -1,0 +1,140 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 8.219180463576159,
+        "y": 4.760993377483443
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 8.524097682119205,
+        "y": 4.848112582781456
+      },
+      "isLocked": false,
+      "linkedName": "Copy of CenterLineTrenchThirdBotFastRight - CenterlineTrenchThirdBotSweep"
+    },
+    {
+      "anchor": {
+        "x": 8.5023178807947,
+        "y": 5.835463576158941
+      },
+      "prevControl": {
+        "x": 8.443961648785715,
+        "y": 5.592369869564729
+      },
+      "nextControl": {
+        "x": 8.569755859374997,
+        "y": 6.116388982305465
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.558526490066225,
+        "y": 5.9806622516556285
+      },
+      "prevControl": {
+        "x": 7.827144039735099,
+        "y": 6.154900662251655
+      },
+      "nextControl": {
+        "x": 7.2640752598094425,
+        "y": 5.789666859056635
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 7.558526490066225,
+        "y": 4.652094370860926
+      },
+      "prevControl": {
+        "x": 7.297168874172185,
+        "y": 4.5577152317880785
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.4,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 0.819988956377701,
+      "rotationDegrees": 90.0
+    },
+    {
+      "waypointRelativePos": 1.456101601325246,
+      "rotationDegrees": 180.0
+    },
+    {
+      "waypointRelativePos": 2.2943125345113264,
+      "rotationDegrees": -90.0
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0,
+      "maxWaypointRelativePos": 3.0,
+      "constraints": {
+        "maxVelocity": 2.0,
+        "maxAcceleration": 2.5,
+        "maxAngularVelocity": 100.0,
+        "maxAngularAcceleration": 200.0,
+        "nominalVoltage": 12.0,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [
+    {
+      "name": "lowerIntake",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": 3.0,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "lowerIntake"
+        }
+      }
+    },
+    {
+      "name": "RunIntake",
+      "waypointRelativePos": 0,
+      "endWaypointRelativePos": 3.0,
+      "command": {
+        "type": "named",
+        "data": {
+          "name": "RunIntake"
+        }
+      }
+    }
+  ],
+  "globalConstraints": {
+    "maxVelocity": 4.0,
+    "maxAcceleration": 2.5,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 540.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "reversed": false,
+  "folder": "Third Bot",
+  "idealStartingState": {
+    "velocity": 2.0,
+    "rotation": -90.0
+  },
+  "useDefaultConstraints": true
+}

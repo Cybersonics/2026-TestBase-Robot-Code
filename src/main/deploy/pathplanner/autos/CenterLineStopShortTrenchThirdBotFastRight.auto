@@ -1,0 +1,43 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T5"
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 1.0
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T19"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T18"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "T17"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": "Third Bot",
+  "choreoAuto": false
+}

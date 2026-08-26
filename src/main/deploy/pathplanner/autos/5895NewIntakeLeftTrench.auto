@@ -13,13 +13,13 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Copy of NewIntakeRightTrench - Copy of NewIntakeLeftTrench - Copy of NewIntakeLeftTrench - Right Trench Speed To Center"
+            "pathName": "N6"
           }
         },
         {
           "type": "path",
           "data": {
-            "pathName": "Copy of NewIntakeRightTrench - Copy of NewIntakeLeftTrench - Copy of NewIntakeLeftTrench - Copy of Right Trench New Intake pickup"
+            "pathName": "N5"
           }
         },
         {
@@ -77,7 +77,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "Copy of NewIntakeRightTrench - Right Close Second Pickup Under Trench Near"
+            "pathName": "C1"
           }
         }
       ]
