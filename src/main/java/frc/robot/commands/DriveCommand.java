@@ -39,9 +39,9 @@ public class DriveCommand extends Command {
     private JoystickButton _rightBumper; // Precision mode (25% speed)
     private JoystickButton _aButton; // Precision mode (25% speed)
     // Joystick control constants
-    public static final double OMEGA_SCALE = 1.0 / 1.5; // Scaling factor for rotation speed to limit yaw rate
-    public static final double DEADZONE_LSTICK = 0.1; // Left joystick deadzone; prevents drift from stick centering errors
-    private static final double DEADZONE_RSTICK = 0.1; // Right joystick deadzone for rotation
+    public static final double OMEGA_SCALE = 1.0 / 1.0; // Scaling factor for rotation speed to limit yaw rate
+    public static final double DEADZONE_LSTICK = 0.01; // Left joystick deadzone; prevents drift from stick centering errors
+    private static final double DEADZONE_RSTICK = 0.01; // Right joystick deadzone for rotation
 
     // Joystick curve exponents: Higher values create "soft" response near center, sharp response at extremes.
     // This allows precise control at low speeds while maintaining quick response at full deflection.
@@ -93,7 +93,8 @@ public class DriveCommand extends Command {
     @Override
     public void execute() {
         // Get field-centric mode toggle: Button 1 enables field-centric; when false, use robot-centric
-        boolean stickFieldCentric = this._driveController.leftTrigger().getAsBoolean();
+        // boolean stickFieldCentric = this._driveController.leftTrigger().getAsBoolean();
+        boolean stickFieldCentric = leftStick.button(1).getAsBoolean();
 
         // Speed mode selection via bumpers:
         // - Left bumper: 100% speed (turbo mode)
@@ -103,7 +104,8 @@ public class DriveCommand extends Command {
         if (_leftBumper.getAsBoolean()) {
             speedMultiplier = 1;
             // speedMultiplier = 0.60;
-        } else if (this._driveController.rightTrigger().getAsBoolean()) { // slow down for shooting
+        // } else if (this._driveController.rightTrigger().getAsBoolean())
+        } else if (rightStick.button(1).getAsBoolean()) { // slow down for shooting 
             speedMultiplier = 0.5;
         } else if (_rightBumper.getAsBoolean()) {
             speedMultiplier = 0.25;
