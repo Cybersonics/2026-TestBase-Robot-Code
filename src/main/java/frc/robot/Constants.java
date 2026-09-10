@@ -57,8 +57,12 @@ public class Constants extends SubsystemBase{
      * Operator / Controller Ports
      *****************************************************************/
     public static class OperatorConstants {
-        public static final int DriveController = 0;
-        public static final int OpController = 1;
+        //public static final int DriveController = 0;
+        //public static final int OpController = 1;
+        public static final int LeftStick = 0;
+        public static final int RightStick = 1;
+        public static final int OpController = 2;
+        //public static final int xboxDriveController = 1;
     }
 
     /****************************************************************

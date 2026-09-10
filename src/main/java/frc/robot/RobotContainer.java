@@ -51,8 +51,10 @@ import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 
-// import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
+import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
+import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -143,8 +145,12 @@ public class RobotContainer {
 
     // Operator input device(s)
     // Replace with CommandPS4Controller or CommandXboxController if you change controllers
-    private final CommandXboxController driverController;
+    //private final CommandXboxController driverController;
     private final CommandXboxController operatorController;
+    public final CommandJoystick leftStick;
+    public final Joystick leftStick_HID;
+    public final CommandJoystick rightStick;
+    public final Joystick rightStick_HID;
 
     // Drive default command instance
     private static DriveCommand _driveCommand;
@@ -300,7 +306,11 @@ public class RobotContainer {
         /****************************************************************
          * Initialize driver controller for manual input
          *****************************************************************/
-        driverController = new CommandXboxController(OperatorConstants.DriveController);
+        //driverController = new CommandJoystick(OperatorConstants.DriveController);
+        leftStick = new CommandJoystick(OperatorConstants.LeftStick);
+        leftStick_HID = leftStick.getHID();
+        rightStick = new CommandJoystick(OperatorConstants.RightStick);
+        rightStick_HID = rightStick.getHID();
         operatorController = new CommandXboxController(OperatorConstants.OpController);
 
         /****************************************************************
@@ -328,7 +338,8 @@ public class RobotContainer {
         /****************************************************************
          * Configure default drive command and bindings for driver control
          *****************************************************************/
-        _driveCommand = new DriveCommand(_drive, driverController);
+        //_driveCommand = new DriveCommand(_drive, driverController);
+        _driveCommand = new DriveCommand(_drive, leftStick, rightStick);
         CommandScheduler.getInstance()
                 .setDefaultCommand(_drive, _driveCommand);
         _drive.angleCommandNotSet = true;  
@@ -343,17 +354,29 @@ public class RobotContainer {
     *****************************************************************/
     private void configureBindings() {
         // Zero Gyro on Drive B press
-        
-        this.driverController.b().onTrue(new InstantCommand(() -> _drive.resetPoseRotation())); // changed this to reset pose rotation, so that field centric can tie to pose info
-        this.driverController.start().onTrue(new InstantCommand(() -> toggleCameraPoseUpdate())); // added this to give   driver a means of disabling camera updates IE bad camera
-        
+        //this._leftBumper = new JoystickButton(this.leftStick.getHID(), 4);
+        //this.driverController.b().onTrue(new InstantCommand(() -> _drive.resetPoseRotation())); // changed this to reset pose rotation, so that field centric can tie to pose info
+        this.leftStick.button(7).onTrue(new InstantCommand(() -> _drive.resetPoseRotation()));
+        //this.driverController.start().onTrue(new InstantCommand(() -> toggleCameraPoseUpdate())); // added this to give   driver a means of disabling camera updates IE bad camera
+        this.leftStick.button(8).onTrue(new InstantCommand(() -> toggleCameraPoseUpdate()));
+
         // this.driverController.a().onTrue(new InstantCommand(()-> _intake.setIntakeSpeed()));
         // this.driverController.a().onFalse(new InstantCommand(()-> _intake.stopIntake()));
 
         // Line-Align: hold X to lock the robot to the nearest waypoint line
-        this.driverController.x().whileTrue(new LineAlignCommand(_drive, driverController));
+        //this.driverController.x().whileTrue(new LineAlignCommand(_drive, driverController));
+        this.rightStick.button(8).whileTrue(new LineAlignCommand(_drive, leftStick, rightStick));
 
-        this.driverController.rightTrigger().whileTrue(new StartEndCommand( // startEndCommands protects against sticky functions over disable cycles.
+        // this.driverController.rightTrigger().whileTrue(new StartEndCommand( // startEndCommands protects against sticky functions over disable cycles.
+        //     () -> {
+        //         if(!cameras_paused || RobotBase.isSimulation()) { // Allow aiming even if cameras are paused in simulation for testing purposes
+        //             _aiming_subsystem.AllowAiming(true);
+        //         }
+        //     },
+        //     () -> _aiming_subsystem.AllowAiming(false)
+        // ));
+            
+        this.leftStick.button(1).whileTrue(new StartEndCommand( // startEndCommands protects against sticky functions over disable cycles.
             () -> {
                 if(!cameras_paused || RobotBase.isSimulation()) { // Allow aiming even if cameras are paused in simulation for testing purposes
                     _aiming_subsystem.AllowAiming(true);
@@ -361,6 +384,9 @@ public class RobotContainer {
             },
             () -> _aiming_subsystem.AllowAiming(false)
         ));
+
+
+
 
         this.operatorController.leftTrigger().whileTrue(new RunCommand(
             () -> _shooterMotors.setFlywheelSpeed()  // runs every cycle (~20ms) to continuously update speed
@@ -689,7 +715,7 @@ public class RobotContainer {
             if (elapsed >= RUMBLE_DURATION_SECONDS) {
                 // Pulse finished — turn off
                 rumbleActive = false;
-                driverController.getHID().setRumble(RumbleType.kBothRumble, 0.0);
+                //driverController.getHID().setRumble(RumbleType.kBothRumble, 0.0);
                 operatorController.getHID().setRumble(RumbleType.kBothRumble, 0.0);
             }
             // else: rumble is already on, let it continue until the duration expires
@@ -704,7 +730,7 @@ public class RobotContainer {
         double intensity = 0.7;
         rumbleStartTimestamp = Timer.getFPGATimestamp();
         rumbleActive = true;
-        driverController.getHID().setRumble(RumbleType.kBothRumble, intensity);
+        //driverController.getHID().setRumble(RumbleType.kBothRumble, intensity);
         operatorController.getHID().setRumble(RumbleType.kBothRumble, intensity);
         
     }

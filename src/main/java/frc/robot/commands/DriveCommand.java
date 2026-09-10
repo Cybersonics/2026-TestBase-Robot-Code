@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.XboxController;
+import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.math.geometry.Translation2d;
 
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -15,7 +16,11 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import frc.robot.Constants.DriveConstants;
+import frc.robot.subsystems.Camera;
+import frc.robot.subsystems.Gyros.NavXGyro;
 import frc.robot.subsystems.Locomotion.Drive;
+import edu.wpi.first.wpilibj2.command.button.JoystickButton;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 // import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 
@@ -28,6 +33,8 @@ public class DriveCommand extends Command {
 
     private Drive _drive;
     private CommandXboxController _driveController; // Primary input device for driving (left stick: forward/strafe, right stick: rotation)
+    private CommandJoystick leftStick;
+    private CommandJoystick rightStick;
     private JoystickButton _leftBumper;  // Turbo mode (100% speed)
     private JoystickButton _rightBumper; // Precision mode (25% speed)
     private JoystickButton _aButton; // Precision mode (25% speed)
@@ -54,6 +61,21 @@ public class DriveCommand extends Command {
         this._rightBumper = new JoystickButton(this._driveController.getHID(),
                 XboxController.Button.kRightBumper.value);
         this._aButton = new JoystickButton(this._driveController.getHID(), XboxController.Button.kA.value);
+        this.deadStick = false;
+        // Use addRequirements() here to declare subsystem dependencies.
+        addRequirements(drive);
+    }
+
+    public DriveCommand(Drive drive, CommandJoystick leftStick, CommandJoystick rightStick) {
+        this._drive = drive;
+        this.leftStick = leftStick;
+        this.rightStick = rightStick;
+    
+        this._leftBumper = new JoystickButton(this.leftStick.getHID(), 4);
+        this._rightBumper = new JoystickButton(this.rightStick.getHID(), 3);
+
+        this._aButton = new JoystickButton(this.rightStick.getHID(), 2);
+
         this.deadStick = false;
         // Use addRequirements() here to declare subsystem dependencies.
         addRequirements(drive);
@@ -92,9 +114,13 @@ public class DriveCommand extends Command {
         // Extract raw joystick inputs and apply speed scaling.
         // Inverted (negated) to align drive directions with PathPlanner's coordinate system.
         // Deadzone filtering prevents motor noise from stick centering errors.
-        double stickForward = -MathUtil.applyDeadband(this._driveController.getLeftY() * speedMultiplier, DEADZONE_LSTICK);
-        double stickStrafe = -MathUtil.applyDeadband(this._driveController.getLeftX() * speedMultiplier, DEADZONE_LSTICK);
-        double stickOmega = -MathUtil.applyDeadband(this._driveController.getRightX() * speedMultiplier*OMEGA_SCALE, DEADZONE_RSTICK);
+        // double stickForward = -MathUtil.applyDeadband(this._driveController.getLeftY() * speedMultiplier, DEADZONE_LSTICK);
+        // double stickStrafe = -MathUtil.applyDeadband(this._driveController.getLeftX() * speedMultiplier, DEADZONE_LSTICK);
+        // double stickOmega = -MathUtil.applyDeadband(this._driveController.getRightX() * speedMultiplier*OMEGA_SCALE, DEADZONE_RSTICK);
+
+        double stickForward = -MathUtil.applyDeadband(this.leftStick.getY() * speedMultiplier, DEADZONE_LSTICK);
+        double stickStrafe = -MathUtil.applyDeadband(this.leftStick.getX() * speedMultiplier, DEADZONE_LSTICK);
+        double stickOmega = -MathUtil.applyDeadband(this.rightStick.getX() * speedMultiplier*OMEGA_SCALE, DEADZONE_RSTICK);
 
         // Apply joystick curve exponents to enable fine control near center and sharp response at extremes.
         // Math.pow(|value|, exponent) raises magnitude to a power, then Math.signum restores the sign.
@@ -108,6 +134,8 @@ public class DriveCommand extends Command {
         // This makes the robot move in absolute directions regardless of its heading.
         // For example: "forward" always means toward the wall, not toward robot's nose.
         // Robot-centric mode: Forward moves in the direction the robot is facing.
+
+        stickFieldCentric = leftStick.trigger().getAsBoolean();
         
         if (!stickFieldCentric) { // Field-centric enabled
             // Create velocity vector in field coordinates using raw joystick input

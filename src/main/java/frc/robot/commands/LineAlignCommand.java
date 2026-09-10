@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import frc.robot.Constants.DriveConstants;
@@ -42,9 +43,11 @@ public class LineAlignCommand extends Command {
 
     // --- Subsystem & input ---
     private final Drive _drive;
-    private final CommandXboxController _controller;
+    private CommandXboxController _controller;
     private final JoystickButton _leftBumper;
     private final JoystickButton _rightBumper;
+    private CommandJoystick _leftstick;
+    private CommandJoystick _rightstick;
 
     // --- Joystick tuning (mirrors DriveCommand) ---
     private static final double DEADZONE_LSTICK = DriveCommand.DEADZONE_LSTICK;
@@ -60,7 +63,6 @@ public class LineAlignCommand extends Command {
 
     // --- Safety flag: true when no valid waypoint was found ---
     private boolean noWaypoint;
-
     /**
      * @param drive      the swerve drive subsystem
      * @param controller the driver's Xbox controller
@@ -70,6 +72,26 @@ public class LineAlignCommand extends Command {
         _controller = controller;
         _leftBumper  = new JoystickButton(controller.getHID(), XboxController.Button.kLeftBumper.value);
         _rightBumper = new JoystickButton(controller.getHID(), XboxController.Button.kRightBumper.value);
+
+        crossTrackPID = new PIDController(
+            LineAlignConstants.kCrossTrackP,
+            LineAlignConstants.kCrossTrackI,
+            LineAlignConstants.kCrossTrackD);
+        crossTrackPID.setTolerance(0.02); // 2 cm
+
+        addRequirements(drive);
+    }
+    /**
+     * @param drive      the swerve drive subsystem
+     * @param leftStick  the driver's left joystick
+     * @param rightStick the driver's right joystick
+     */
+    public LineAlignCommand(Drive drive, CommandJoystick leftStick, CommandJoystick rightStick) {
+        _drive      = drive;
+        _leftstick = leftStick;
+        _rightstick = rightStick;
+        _leftBumper  = new JoystickButton(leftStick.getHID(), 4);
+        _rightBumper = new JoystickButton(rightStick.getHID(), 3);
 
         crossTrackPID = new PIDController(
             LineAlignConstants.kCrossTrackP,
