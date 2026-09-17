@@ -376,7 +376,7 @@ public class RobotContainer {
         //     () -> _aiming_subsystem.AllowAiming(false)
         // ));
             
-        this.leftStick.button(1).whileTrue(new StartEndCommand( // startEndCommands protects against sticky functions over disable cycles.
+        this.rightStick.button(1).whileTrue(new StartEndCommand( // startEndCommands protects against sticky functions over disable cycles.
             () -> {
                 if(!cameras_paused || RobotBase.isSimulation()) { // Allow aiming even if cameras are paused in simulation for testing purposes
                     _aiming_subsystem.AllowAiming(true);
